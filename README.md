@@ -3,7 +3,7 @@
 **English** | [Русский](README.ru.md)
 
 BlueOS is a fan-made Android ROM inspired by **Blue Archive**, based on **LineageOS 24.0 (Android 17)**.
-It is developed on the **Google Pixel 6a**. BlueOS 1.0 for Pixel 6a includes Google Play.
+It is developed on the **Google Pixel 6a**. BlueOS 1.0 includes Google Play.
 
 Find news, release announcements and files for import in the [BlueOS Telegram channel](https://t.me/BlueOSfirmware).
 
@@ -12,17 +12,17 @@ Find news, release announcements and files for import in the [BlueOS Telegram ch
 | Device | Latest build | Instructions |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-bluejay) | [Install](INSTALL.md) |
-| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-r8q) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v0.9.0-r8q/INSTALL-S20FE.md) |
+| **Google Pixel 6** (`oriole`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-oriole/INSTALL-Pixel6.ru.md) |
+| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-r8q/INSTALL-S20FE.ru.md) |
+| **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-ginkgo/INSTALL-RedmiNote8.ru.md) |
+| **Xiaomi 12 Pro** (`zeus`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-zeus/INSTALL-Xiaomi12Pro.ru.md) |
+| **TrebleDroid GSI** (`arm64_bvN4`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble) | [DSU guide](https://github.com/m89wppy/BlueOS/releases/download/v1.0-gsi-treble/GSI.md) |
 | **POCO X3 Pro** (`vayu`, `bhima`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-vayu) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v0.9.0-vayu/INSTALL-POCOX3Pro.md) |
-| **TrebleDroid GSI** (`arm64_bvN4`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-gsi-treble) · experimental | [DSU guide](https://github.com/m89wppy/BlueOS/releases/download/v0.9.0-gsi-treble/GSI.md) |
-| **Google Pixel 6** (`oriole`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-oriole) · test build | [Install](INSTALL-Pixel6-0.9.md) |
-| **Xiaomi Mi 9 Transparent Edition** (`cepheus`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-cepheus) · test build | [Install](INSTALL-Mi9.md) |
-| **OnePlus 9 Pro** (`lemonadep`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-lemonadep) · test build | [Install](INSTALL-OnePlus9Pro.md) |
+| **Xiaomi Mi 9 Transparent Edition** (`cepheus`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-cepheus) | [Install](INSTALL-Mi9.md) |
+| **OnePlus 9 Pro** (`lemonadep`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-lemonadep) | [Install](INSTALL-OnePlus9Pro.md) |
 | **Google Pixel 6 Pro** (`raven`) | [0.8.1](https://github.com/m89wppy/BlueOS/releases/tag/v0.8.1-raven) | [Install](INSTALL-Pixel6Pro.md) |
 
-First boot on the Pixel 6, Mi 9 Transparent Edition and OnePlus 9 Pro is pending. Pixel 6 owners can also download the [device-tested 0.8.1 release](https://github.com/m89wppy/BlueOS/releases/tag/v0.8.1-oriole).
-
-The 0.9.0 GSI was tested through DSU on a Pixel 6a. Compatibility varies by device.
+GSI compatibility varies by device.
 Follow the guide for your model and back up your data before installing. Unlocking the bootloader and formatting erase user data.
 
 ## BlueOS 1.0 changelog
@@ -103,7 +103,7 @@ BlueOS is an unofficial fan project and is unaffiliated with Nexon, Yostar or NE
 
 ## Source and documentation
 
-- [BlueOS 0.9.0 source](https://github.com/m89wppy/BlueOS/tree/0.9.0)
+- [BlueOS 1.0 source](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay)
 - [Build BlueOS](BUILDING.md) and [port it to another device](PORTING.md)
 - [Guide for AI coding agents](AGENTS.md)
 - [Acknowledgements](THANKS.md)
