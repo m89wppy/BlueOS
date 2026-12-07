@@ -12,10 +12,10 @@ Find news, release announcements and files for import in the [BlueOS Telegram ch
 | Device | Latest build | Instructions |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-bluejay) | [Install](INSTALL.md) |
-| **Google Pixel 6** (`oriole`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-oriole/INSTALL-Pixel6.ru.md) |
-| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-r8q/INSTALL-S20FE.ru.md) |
-| **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-ginkgo/INSTALL-RedmiNote8.ru.md) |
-| **Xiaomi 12 Pro** (`zeus`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install (RU)](https://github.com/m89wppy/BlueOS/releases/download/v1.0-zeus/INSTALL-Xiaomi12Pro.ru.md) |
+| **Google Pixel 6** (`oriole`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-oriole/INSTALL-Pixel6.md) |
+| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-r8q/INSTALL-S20FE.md) |
+| **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-ginkgo/INSTALL-RedmiNote8.md) |
+| **Xiaomi 12 Pro** (`zeus`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-zeus/INSTALL-Xiaomi12Pro.md) |
 | **TrebleDroid GSI** (`arm64_bvN4`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble) | [DSU guide](https://github.com/m89wppy/BlueOS/releases/download/v1.0-gsi-treble/GSI.md) |
 | **POCO X3 Pro** (`vayu`, `bhima`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-vayu) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v0.9.0-vayu/INSTALL-POCOX3Pro.md) |
 | **Xiaomi Mi 9 Transparent Edition** (`cepheus`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-cepheus) | [Install](INSTALL-Mi9.md) |
