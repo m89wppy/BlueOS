@@ -257,7 +257,7 @@ dialog .btn{position:fixed;top:14px;right:14px}
 <div class="hd"><div><h2>What it looks like</h2><p class="lead">Real screenshots from a phone, nothing drawn on top. Tap any image to view full size.</p></div>
 <button class="ib st" type="button" data-scroll="-1" aria-label="Back"><span class="ms" aria-hidden="true">chevron_left</span></button><button class="ib st" type="button" data-scroll="1" aria-label="More"><span class="ms" aria-hidden="true">chevron_right</span></button></div>
 <div class="shots"><button class="shot" type="button" data-full="img/full/home-chibi.jpg"><img src="img/home-chibi.jpg" width="190" height="422" loading="lazy" alt="BlueOS: 3D chibi and widgets"><span>3D chibi and widgets*</span></button><button class="shot" type="button" data-full="img/full/lobby.jpg"><img src="img/lobby.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Lock-screen lobby"><span>Lock-screen lobby*</span></button><button class="shot" type="button" data-full="img/full/lock-plana.jpg"><img src="img/lock-plana.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Plana and the halo clock"><span>Plana and the halo clock*</span></button><button class="shot" type="button" data-full="img/full/home-widgets.jpg"><img src="img/home-widgets.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Widgets and the equalizer"><span>Widgets and the equalizer</span></button><button class="shot" type="button" data-full="img/full/lock-arona.jpg"><img src="img/lock-arona.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Arona on the lock screen"><span>Arona on the lock screen*</span></button><button class="shot" type="button" data-full="img/full/home-plana.jpg"><img src="img/home-plana.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Plana in a home screen widget"><span>Plana in a home screen widget*</span></button><button class="shot" type="button" data-full="img/full/lock-moe.jpg"><img src="img/lock-moe.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Moe pixel clock"><span>Moe pixel clock*</span></button><button class="shot" type="button" data-full="img/full/home-arona.jpg"><img src="img/home-arona.jpg" width="190" height="422" loading="lazy" alt="BlueOS: Arona in a home screen widget"><span>Arona in a home screen widget*</span></button></div>
-<div class="dots" aria-hidden="true"></div>
+<div class="dots"></div>
 <p class="note" style="margin-left:4px">* Characters, scenes, and custom wallpapers in these screenshots were added separately and are not part of the ROM.</p>
 </div></section>
 
@@ -330,7 +330,7 @@ dialog .btn{position:fixed;top:14px;right:14px}
   var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
   r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(K,r.dataset.theme)}catch(e){}});
  // screenshots
- var d=document.getElementById('big'),im=d&&d.querySelector('img'),cp=d&&d.querySelector('p'),row=document.querySelector('.shots');
+ var d=document.getElementById('big'),im=d&&d.querySelector('img'),cp=d&&d.querySelector('p'),track=document.querySelector('.shots');
  var shots=[].slice.call(document.querySelectorAll('.shot'));
  shots.forEach(function(b){b.addEventListener('click',function(){
   if(!d.showModal){window.open(b.dataset.full);return}
@@ -340,27 +340,27 @@ dialog .btn{position:fixed;top:14px;right:14px}
   d.addEventListener('close',function(){im.hidden=true;im.removeAttribute('src')});
  }
  var prevBtn=document.querySelector('[data-scroll="-1"]'),nextBtn=document.querySelector('[data-scroll="1"]'),dotsWrap=document.querySelector('.dots'),dots=[];
- if(row&&dotsWrap){
+ if(track&&dotsWrap){
   shots.forEach(function(b,i){
    var dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',b.querySelector('span').textContent);
-   dot.addEventListener('click',function(){row.scrollTo({left:b.offsetLeft-16,behavior:'smooth'})});
+   dot.addEventListener('click',function(){track.scrollTo({left:b.offsetLeft-16,behavior:'smooth'})});
    dotsWrap.appendChild(dot);dots.push(dot);
   });
  }
  function syncShots(){
-  if(!row)return;
-  var max=Math.max(0,row.scrollWidth-row.clientWidth);
-  if(prevBtn)prevBtn.disabled=row.scrollLeft<=2;
-  if(nextBtn)nextBtn.disabled=row.scrollLeft>=max-2;
+  if(!track)return;
+  var max=Math.max(0,track.scrollWidth-track.clientWidth);
+  if(prevBtn)prevBtn.disabled=track.scrollLeft<=2;
+  if(nextBtn)nextBtn.disabled=track.scrollLeft>=max-2;
   if(dots.length){
-   var best=0,bestD=1e9,left=row.scrollLeft+16;
+   var best=0,bestD=1e9,left=track.scrollLeft+16;
    shots.forEach(function(b,i){var dist=Math.abs(b.offsetLeft-left);if(dist<bestD){bestD=dist;best=i}});
    dots.forEach(function(dot,i){dot.setAttribute('aria-current',i===best?'true':'false')});
   }
  }
- if(row){row.addEventListener('scroll',syncShots,{passive:true});window.addEventListener('resize',syncShots,{passive:true});syncShots()}
+ if(track){track.addEventListener('scroll',syncShots,{passive:true});window.addEventListener('resize',syncShots,{passive:true});syncShots()}
  document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
-  row.scrollBy({left:(+b.dataset.scroll)*Math.max(240,row.clientWidth*.8),behavior:'smooth'})})});
+  if(track)track.scrollBy({left:(+b.dataset.scroll)*Math.max(240,track.clientWidth*.8),behavior:'smooth'})})});
  // FAQ
  document.querySelectorAll('.fq>button').forEach(function(b){b.addEventListener('click',function(){
   var o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)})});
