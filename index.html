@@ -181,7 +181,8 @@ a.row:active{border-radius:18px}
 .changelog-body ul{margin:0;padding-inline-start:22px}
 .changelog-body li+li{margin-top:8px}
 .changelog-links .row:first-child{border-top-left-radius:6px;border-top-right-radius:6px}
-.donors{background:var(--row);border-radius:26px;overflow:hidden}
+.donors{background:var(--row);border-radius:26px;overflow:hidden;margin-top:16px}
+.donors:first-child{margin-top:0}
 .donors summary{border-radius:26px;cursor:pointer;list-style:none}
 .donors summary::-webkit-details-marker{display:none}
 .donors summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
@@ -398,6 +399,10 @@ dialog .btn{position:fixed;top:14px;right:14px}
     var what=function(p){return (ru?p.ru:p.en)||p.en||p.ru||''};
     var donors=ps.filter(function(p){return p.kind==='donate'});
     var helpers=ps.filter(function(p){return p.kind!=='donate'});
+    if(helpers.length){
+     out.push(el('p','cat',X.helpers));
+     out.push(group(helpers.map(function(p){return row('handshake','blue',p.name,what(p),https(p.link))})));
+    }
     if(donors.length){
      var n=donors.length,sub;
      if(ru){var m10=n%10,m100=n%100;sub=n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · показать профили'}
@@ -415,10 +420,6 @@ dialog .btn{position:fixed;top:14px;right:14px}
      });
      det.appendChild(body);
      out.push(det);
-    }
-    if(helpers.length){
-     out.push(el('p','cat',X.helpers));
-     out.push(group(helpers.map(function(p){return row('handshake','blue',p.name,what(p),https(p.link))})));
     }
     if(!ps.length)out.push(group([row('favorite','pink',X.empty,'')]));
     var d=j.donate;
