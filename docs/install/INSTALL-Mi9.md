@@ -1,6 +1,6 @@
 # Install BlueOS 0.9.0 on Xiaomi Mi 9 Transparent Edition
 
-**English** | [Русский](https://github.com/m89wppy/BlueOS/blob/main/INSTALL-Mi9.ru.md)
+**English** | [Русский](INSTALL-Mi9.ru.md)
 
 This test build targets the Xiaomi Mi 9 Transparent Edition (`cepheus`). The signed OTA and recovery passed package checks. First boot and hardware still need testing on the phone. Google Play is included.
 

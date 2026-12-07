@@ -20,7 +20,7 @@ attribution header to new BlueOS source files.
 ## Ground rules
 - **No game files.** Never download Blue Archive assets for the user, never point them to other collections of ripped
   files, never add such files to a public repository (`scripts/check-public.sh` refuses them: run it before committing
-  here). The only pointer to give is the one in [ASSETS.md](ASSETS.md), the author's profile. The files can be added on
+  here). The only pointer to give is the one in [docs/ASSETS.md](docs/ASSETS.md) (the BlueOS Telegram channel). The files can be added on
   the phone (Wallpaper & style → Character → Character files, no build) or into the user's own build
   (`tools/import-assets.py <any folder>`); everything works without them.
 - **Credit BlueOS.** BlueOS is Apache 2.0 with an attribution condition ([LICENSE](LICENSE)): if the user will share
@@ -38,13 +38,13 @@ attribution header to new BlueOS source files.
    tree). If not, BlueOS is not the first problem — LineageOS for the device is.
 2. Check the machine: free disk (`df -h`; ~350 GB), RAM (32 GB + swap recommended), Ubuntu/WSL2.
 3. Sync LineageOS 24.0, set up the device per its wiki page, **build and boot plain LineageOS first**.
-4. Add BlueOS ([BUILDING.md](BUILDING.md)): local manifest for `vendor/blueos`, the hook line in
+4. Add BlueOS ([docs/BUILDING.md](docs/BUILDING.md)): local manifest for `vendor/blueos`, the hook line in
    `vendor/extra/product.mk`, optional MindTheGapps (`vendor/gapps`, branch `cinnamonbun`).
 5. `source build/envsetup.sh` → read the output: `BlueOS: applied …` / `BlueOS: FAILED …`. Fix failed patches before
    building: either port the patch to the new code (below), or — simpler for a beginner — pin the patched projects
    to the revisions the patches were made on: `manifests/blueos-pinned.xml` → `.repo/local_manifests/`, `repo sync`
    (BUILDING.md §4). `breakfast <device>`, `m bacon`.
-6. Flash, then go through the checklist in [PORTING.md](PORTING.md) on the phone.
+6. Flash, then go through the checklist in [docs/PORTING.md](docs/PORTING.md) on the phone.
 
 ## How the code is organised
 - `config/blueos.mk` — the product config (overlays, boot animations, fonts, sounds, characters, sepolicy, GApps).
@@ -103,5 +103,5 @@ attribution header to new BlueOS source files.
 - After a change to colours, check light **and** dark theme and several wallpapers.
 
 ## GSI
-A prebuilt experimental GSI exists for phones other than the Pixel 6a: [GSI.md](GSI.md) (tested only on a Pixel 6a through DSU; say so).
+A prebuilt experimental GSI exists for phones other than the Pixel 6a: [docs/install/GSI.md](docs/install/GSI.md) (tested only on a Pixel 6a through DSU; say so).
 To build one: `breakfast gsi_arm64`, `m systemimage` (BUILDING.md).

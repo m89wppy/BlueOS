@@ -15,7 +15,7 @@ So a "port" is usually one of these:
    of a build that already works.
 3. **It exists only for the previous version (23.2)**: sometimes you can take the device tree from 23.2 and the common
    part from 24.0, and port what is missing from related devices. That is how the Galaxy S20 FE was done:
-   [ports/r8q](ports/r8q/README.md).
+   [ports/r8q](../ports/r8q/README.md).
 
 ## What to check on a different screen
 Everything below was tuned and measured on a Pixel 6a (1080×2400, 420 dpi, a 4×5 home screen grid).
@@ -37,7 +37,7 @@ Everything below was tuned and measured on a Pixel 6a (1080×2400, 420 dpi, a 4�
 - **`BlueOS: FAILED to apply …`** on `source build/envsetup.sh`: the patch didn't apply, because LineageOS has moved
   on from the version it was made on. Go into the project (`cd frameworks/base`), run
   `git am --3way <path to the patch>`, resolve the conflict (`git status` shows the files), `git add`,
-  `git am --continue`. Fitting the change to the new code is a good task for an AI agent ([AGENTS.md](AGENTS.md)).
+  `git am --continue`. Fitting the change to the new code is a good task for an AI agent ([AGENTS.md](../AGENTS.md)).
 - **`duplicate sysprop`**: the device tree sets the same property (`ro.*`) as BlueOS. In the device tree make the
   assignment optional (`?=`) or remove the property.
 - **Our defaults don't take effect** (dark theme, AOD off, lock sound…): the device tree or LineageOS adds its own
@@ -57,4 +57,4 @@ If it worked on a new phone, share it (an issue / pull request with what you had
 
 ## You can try the GSI first
 Before building for your phone, you can start the ready-made experimental image: it isn't tied to a device, and
-through DSU it doesn't erase anything ([GSI.md](GSI.md)). It has been checked only on a Pixel 6a.
+through DSU it doesn't erase anything ([GSI.md](install/GSI.md)). It has been checked only on a Pixel 6a.

@@ -12,14 +12,14 @@ Check your model: Settings → About phone → Model number.
 | SM-G781B, SM-G781B/DS, SM-G781N, SM-G7810 (S20 FE 5G) | ✅ |
 | **SM-G780F** and other Exynos models | ❌ **not supported**, different hardware |
 
-Official LineageOS for the S20 FE is currently still on Android 16. BlueOS for it is built on Android 17: device tree from 16, common tree and kernel from 17, and the missing pieces ported from Samsung tablets with the same SoC ([ports/r8q](ports/r8q/README.md)).
+Official LineageOS for the S20 FE is currently still on Android 16. BlueOS for it is built on Android 17: device tree from 16, common tree and kernel from 17, and the missing pieces ported from Samsung tablets with the same SoC ([ports/r8q](../../ports/r8q/README.md)).
 
 ## ⚠️ Read before you start
 - **Unofficial fan ROM, no warranty of any kind.** Whatever you do to your phone is at your own risk. This is not a LineageOS build: don't report BlueOS bugs to LineageOS, report them here (Issues).
 - **Unlocking the bootloader permanently trips Samsung Knox:** Samsung Pay, Secure Folder and some banking apps will stop working even if you return to the stock firmware later. Warranty may also be voided.
 - **Everything on the phone will be erased**, more than once. Save your photos, chats and **two-factor codes** (Google Authenticator and the like). Remove your Google and Samsung accounts from the phone so it doesn't ask for the old accounts after a reset.
 - **Don't lock the bootloader while BlueOS is installed**: the phone will stop booting. The unlocked bootloader warning on every boot is normal and cannot be removed.
-- **This build has no Blue Archive character or sounds.** Everything else works. You can add the game files right on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel, [t.me/BlueOSfirmware](https://t.me/BlueOSfirmware), or put them together yourself from the game.
+- **This build has no Blue Archive character or sounds.** Everything else works. You can add the game files right on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](../ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel, [t.me/BlueOSfirmware](https://t.me/BlueOSfirmware), or put them together yourself from the game.
 - **Google Play is included** (MindTheGapps).
 
 ## What to download

@@ -1,6 +1,6 @@
 # Тестовая BlueOS для OnePlus 9 Pro
 
-[English](https://github.com/m89wppy/BlueOS/blob/main/INSTALL-OnePlus9Pro.md) | **Русский**
+[English](INSTALL-OnePlus9Pro.md) | **Русский**
 
 Это инструкция по чистой установке BlueOS на OnePlus 9 Pro (`lemonadep`). Загрузку этой сборки на телефоне ещё предстоит проверить.
 

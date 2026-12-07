@@ -1,6 +1,6 @@
 # BlueOS 0.9.0 для Xiaomi Mi 9 Transparent Edition
 
-[English](https://github.com/m89wppy/BlueOS/blob/main/INSTALL-Mi9.md) | **Русский**
+[English](INSTALL-Mi9.md) | **Русский**
 
 Это тестовая сборка на Android 17 для Xiaomi Mi 9 с кодовым именем `cepheus`. Google Play уже включён. ZIP и образы проверены на компьютере. Первую загрузку и работу оборудования нужно проверить на телефоне.
 

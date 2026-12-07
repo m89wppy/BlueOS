@@ -21,4 +21,4 @@ BlueOS itself: Copyright 2026 m89wppy, Apache License 2.0 with an attribution co
   (github.com/MisterZtr/LineageOS_gsi). Their patches are applied when the GSI is built and are not part of this
   repository.
 - **Blue Archive** is © NEXON Games / Yostar. BlueOS is an unofficial fan project, not affiliated with or endorsed by
-  them, and contains none of the game's files (see [ASSETS.md](ASSETS.md)).
+  them, and contains none of the game's files (see [ASSETS.md](docs/ASSETS.md)).

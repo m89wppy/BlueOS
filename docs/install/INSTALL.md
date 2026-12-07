@@ -3,10 +3,7 @@
 **English** | [Русский](INSTALL.ru.md)
 
 This guide and this zip are **only for the Pixel 6a** (codename `bluejay`); the build is on this repository's
-**Releases** page. Don't install it on any other phone: it won't boot. The Pixel 6, Pixel 6 Pro and Galaxy S20 FE have
-their own builds and guides: [INSTALL-Pixel6.md](INSTALL-Pixel6.md), [INSTALL-Pixel6Pro.md](INSTALL-Pixel6Pro.md),
-[INSTALL-S20FE.md](INSTALL-S20FE.md). For other phones there is an experimental image ([GSI.md](GSI.md)), or you can
-build BlueOS yourself ([BUILDING.md](BUILDING.md)).
+**Releases** page. Don't install it on any other phone: it won't boot. For other supported devices, see the table in [README](../../README.md). You can also try the TrebleDroid GSI ([GSI.md](GSI.md)) or build BlueOS yourself ([BUILDING.md](../BUILDING.md)).
 
 ## ⚠️ Read before you start
 - **Unofficial fan ROM, no warranty of any kind.** Whatever you do to your phone is at your own risk. This is not a
@@ -19,7 +16,7 @@ build BlueOS yourself ([BUILDING.md](BUILDING.md)).
 - **Some apps may not work:** tap to pay (Google Wallet) and some banking apps and games check that the firmware is
   "factory" (Play Integrity) and refuse to run on BlueOS. Check whether you need them.
 - **This build has no Blue Archive character or sounds.** Everything else works. You can add the game files right
-  on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel,
+  on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](../ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel,
   [t.me/BlueOSfirmware](https://t.me/BlueOSfirmware), or put them together yourself from the game.
 - **Google Play is included** (MindTheGapps).
 - **Updates** install without a wipe, but only builds from this page: they are signed with the same key. A build you

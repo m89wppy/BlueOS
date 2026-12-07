@@ -102,4 +102,4 @@ m systemimage
 ```
 The result: `out/target/product/generic_arm64/system.img`. In the same `out/` folder it takes about 65 GB on top of
 the phone build; in a separate one, as much as a full build. Switching between the GSI and a phone rebuilds the shared
-part. How to install it and what may not work: [GSI.md](GSI.md).
+part. How to install it and what may not work: [GSI.md](install/GSI.md).

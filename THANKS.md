@@ -19,4 +19,4 @@ BlueOS is made by one person in their free time. These people supported it or he
 - **[@neon_bit](https://t.me/neon_bit)** — Best friend
 - **[Claude](https://claude.ai/new)** — Simply the best
 
-This list is also on the phone («Settings → About phone → Thanks») and on the site. They all read [`thanks.json`](thanks.json), so a new name shows up everywhere without a new build.
+This list is also on the phone ("Settings → About phone → Thanks") and on the site. They all read [`thanks.json`](thanks.json), so a new name shows up everywhere without a new build.

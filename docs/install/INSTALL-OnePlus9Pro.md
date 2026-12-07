@@ -1,6 +1,6 @@
 # Install BlueOS 0.9.0 on OnePlus 9 Pro
 
-**English** | [Русский](https://github.com/m89wppy/BlueOS/blob/main/INSTALL-OnePlus9Pro.ru.md)
+**English** | [Русский](INSTALL-OnePlus9Pro.ru.md)
 
 This test build targets the OnePlus 9 Pro (`lemonadep`). The signed A/B OTA and matching images passed package checks. First boot and hardware still need testing on the phone. Google Play is included.
 

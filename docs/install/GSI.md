@@ -3,14 +3,14 @@
 **English** | [Русский](GSI.ru.md)
 
 A GSI is one system image that can run on many Android phones: it replaces only the system itself, and everything
-that belongs to the hardware stays from the phone's own firmware. The 1.0 test image is in the [BlueOS 1.0 GSI release](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble).
+that belongs to the hardware stays from the phone's own firmware. The BlueOS 1.0 GSI image is in the [BlueOS 1.0 GSI release](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble).
 
 The image is built on **TrebleDroid**: a set of fixes for GSIs that help the system boot and work on phones of
 different brands. The previous image (`v0.8.1-gsi`) didn't have them, and for testers it hung on boot and the camera
 and fingerprint didn't work.
 
 ## ⚠️ Read before you start
-- **1.0 test build.** Boot testing on a phone is pending.
+- **Experimental GSI.** Compatibility depends on your device and stock vendor firmware.
 - **Unofficial fan ROM, no warranty of any kind.** Everything is at your own risk. Report bugs here (Issues), not to
   LineageOS or TrebleDroid.
 - **Find the stock firmware for your exact phone beforehand and learn how to flash it.** That is the only way back.
@@ -45,7 +45,7 @@ for example for sound, brightness or the fingerprint sensor. If one of them help
 - **The kernel, recovery and boot logo** stay from your firmware: the GSI doesn't change them.
 
 Google Play is included (MindTheGapps). The image has no Blue Archive characters or sounds; you can add the game files
-right on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel,
+right on the phone: Wallpaper & style → Character → Character files ([ASSETS.md](../ASSETS.md)). Where to get them: the posts in the BlueOS Telegram channel,
 [t.me/BlueOSfirmware](https://t.me/BlueOSfirmware), or put them together yourself from the game.
 
 ## What to download
