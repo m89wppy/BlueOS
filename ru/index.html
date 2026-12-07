@@ -181,6 +181,20 @@ a.row:active{border-radius:18px}
 .changelog-body ul{margin:0;padding-inline-start:22px}
 .changelog-body li+li{margin-top:8px}
 .changelog-links .row:first-child{border-top-left-radius:6px;border-top-right-radius:6px}
+.donors{background:var(--row);border-radius:26px;overflow:hidden}
+.donors summary{border-radius:26px;cursor:pointer;list-style:none}
+.donors summary::-webkit-details-marker{display:none}
+.donors summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
+ border-right:2px solid var(--on-surface-variant);border-bottom:2px solid var(--on-surface-variant);
+ transform:rotate(45deg);transition:transform .25s ease}
+.donors[open] summary::after{transform:rotate(225deg)}
+.donors-body{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 20px 80px}
+@media (max-width:560px){.donors-body{padding:2px 16px 18px 16px}}
+.chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;
+ background:var(--surface-container-high);color:var(--on-surface);text-decoration:none;
+ font:750 14px/1 Nunito,sans-serif;transition:border-radius .45s var(--spring)}
+a.chip{color:var(--primary)}
+a.chip:active{border-radius:10px}
 
 /* screenshots = photo widgets */
 .shots{display:flex;gap:16px;overflow-x:auto;padding:4px 16px 16px;margin:0 -16px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:16px}
@@ -382,12 +396,30 @@ dialog .btn{position:fixed;top:14px;right:14px}
    .then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){
     var ps=(j.people||[]).filter(function(p){return p&&p.name}),out=[];
     var what=function(p){return (ru?p.ru:p.en)||p.en||p.ru||''};
-    [['donate',X.donors,'volunteer_activism','pink'],['help',X.helpers,'handshake','blue']].forEach(function(k){
-     var g=ps.filter(function(p){return (p.kind==='donate')===(k[0]==='donate')});
-     if(!g.length)return;
-     out.push(el('p','cat',k[1]));
-     out.push(group(g.map(function(p){return row(k[2],k[3],p.name,what(p),https(p.link))})));
-    });
+    var donors=ps.filter(function(p){return p.kind==='donate'});
+    var helpers=ps.filter(function(p){return p.kind!=='donate'});
+    if(donors.length){
+     var n=donors.length,sub;
+     if(ru){var m10=n%10,m100=n%100;sub=n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · показать профили'}
+     else{sub=n+(n===1?' person · show profile':' people · show profiles')}
+     var det=el('details','donors'),sum=el('summary','row st');
+     var ic=el('span','ti t-pink');ic.appendChild(el('span','ms','volunteer_activism')).setAttribute('aria-hidden','true');sum.appendChild(ic);
+     var tx=el('div','tx');tx.appendChild(el('b',null,X.donors));tx.appendChild(el('span',null,sub));sum.appendChild(tx);
+     det.appendChild(sum);
+     var body=el('div','donors-body');
+     donors.forEach(function(p){
+      var u=https(p.link),c=el(u?'a':'span','chip'+(u?' st':''),p.name);
+      if(u){c.href=u;c.rel='noopener';c.target='_blank'}
+      var tip=what(p);if(tip)c.title=tip;
+      body.appendChild(c);
+     });
+     det.appendChild(body);
+     out.push(det);
+    }
+    if(helpers.length){
+     out.push(el('p','cat',X.helpers));
+     out.push(group(helpers.map(function(p){return row('handshake','blue',p.name,what(p),https(p.link))})));
+    }
     if(!ps.length)out.push(group([row('favorite','pink',X.empty,'')]));
     var d=j.donate;
     if(d&&https(d.url)){out.push(el('p','cat',X.support));out.push(group([row('favorite','pink',X.support,(ru?d.ru:d.en)||'',d.url)]))}
