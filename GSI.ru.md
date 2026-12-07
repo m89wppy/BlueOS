@@ -3,14 +3,14 @@
 [English](GSI.md) | **Русский**
 
 GSI — это один образ системы, который можно запустить на многих телефонах с Android: он заменяет только саму систему,
-а всё, что относится к железу, остаётся от прошивки телефона. Тестовый образ доступен в [релизе BlueOS 0.9.0 GSI](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-gsi-treble).
+а всё, что относится к железу, остаётся от прошивки телефона. Тестовый образ 1.0 лежит в [релизе BlueOS 1.0 GSI](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble).
 
 Образ собран на **TrebleDroid**: это набор исправлений для GSI, с которыми система лучше загружается и работает на
 телефонах разных марок. Прошлый образ (`v0.8.1-gsi`) был без них, и у тестеров он зависал на загрузке, не работали камера
 и отпечаток.
 
 ## ⚠️ Прочитайте до начала
-- **Тестовая сборка 0.9.0.** Установлена через DSU на Pixel 6a. Владелец подтвердил загрузку и проверил работу системы.
+- **Тестовая сборка 1.0.** Загрузку на телефоне ещё предстоит проверить.
 - **Неофициальная фанатская прошивка, без каких-либо гарантий.** Всё — на ваш страх и риск. Об ошибках пишите сюда
   (Issues), а не в LineageOS или TrebleDroid.
 - **Заранее найдите заводскую прошивку именно для своего телефона и узнайте, как её поставить.** Только так можно будет
@@ -51,10 +51,10 @@ Google Play внутри (MindTheGapps). Персонажей и звуков и
 ## Что скачать
 | Файл | Зачем |
 |---|---|
-| `BlueOS-0.9.0-gsi_arm64_bvN4-20261117.img.gz` | сам образ: 1,8 ГБ, распакованный 3,5 ГБ |
+| `BlueOS-1.0-gsi_arm64_bvN4-20261204.img.gz` | сам образ: 1,8 ГБ, распакованный 3,6 ГБ |
 | `SHA256SUMS` | контрольная сумма, чтобы проверить, что файл скачался целиком |
 
-Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-0.9.0-gsi_arm64_bvN4-20261117.img.gz`, Linux/macOS —
+Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.0-gsi_arm64_bvN4-20261204.img.gz`, Linux/macOS —
 `sha256sum -c SHA256SUMS`. Суммы должны совпасть.
 
 Понадобятся компьютер, кабель и [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
@@ -64,7 +64,7 @@ Google Play внутри (MindTheGapps). Персонажей и звуков и
 GSI запускается рядом с вашей системой, данные остаются. Следующая перезагрузка вернёт телефон в обычную систему.
 Распаковывать файл **не нужно**.
 
-Нужны разблокированный загрузчик и **около 25 ГБ свободного места** в памяти телефона: 1,8 ГБ на сам файл, 3,5 ГБ на
+Нужны разблокированный загрузчик и **около 25 ГБ свободного места** в памяти телефона: 1,8 ГБ на сам файл, 3,6 ГБ на
 систему, 8 ГБ на данные GSI, а на большинстве новых телефонов Android ещё требует оставить запас размером с системный
 раздел телефона (обычно 8–14 ГБ). Если места меньше, установка закончится ошибкой. Можно обойтись меньшим: в последней
 команде замените `8589934592` (8 ГБ под данные GSI) на `4294967296` (4 ГБ).
@@ -72,13 +72,17 @@ GSI запускается рядом с вашей системой, данны
 Команды выполняйте в папке, где лежит скачанный файл (или укажите полный путь к нему).
 
 ```
-adb push BlueOS-0.9.0-gsi_arm64_bvN4-20261117.img.gz /sdcard/Download/blueos_gsi.img.gz
+adb push BlueOS-1.0-gsi_arm64_bvN4-20261204.img.gz /sdcard/Download/blueos_gsi.img.gz
 adb shell setprop persist.sys.fflag.override.settings_dynamic_system true
-adb shell am start-activity -n com.android.dynsystem/com.android.dynsystem.VerificationActivity -a android.os.image.action.START_INSTALL -d file:///storage/emulated/0/Download/blueos_gsi.img.gz --el KEY_SYSTEM_SIZE 3519737856 --el KEY_USERDATA_SIZE 8589934592 --ez KEY_ENABLE_WHEN_COMPLETED true --ez KEY_ONE_SHOT true
+adb shell am start-activity -n com.android.dynsystem/com.android.dynsystem.VerificationActivity -a android.os.image.action.START_INSTALL -d file:///storage/emulated/0/Download/blueos_gsi.img.gz --el KEY_SYSTEM_SIZE 3627110400 --el KEY_USERDATA_SIZE 8589934592
 ```
 Число после `KEY_SYSTEM_SIZE` — точный размер распакованного образа в байтах, он свой у каждого образа. С другим числом установка закончится ошибкой, поэтому копируйте команду из этой инструкции для того образа, который скачали.
 
-Если телефон запросит PIN-код экрана блокировки, подтвердите установку на телефоне. Ход установки появится в уведомлении. После установки телефон автоматически перезагрузится в GSI. Следующая перезагрузка вернёт обычную систему.
+Появится уведомление с ходом установки. Когда она закончится, перезагрузите телефон в GSI кнопкой в этом уведомлении.
+Там же есть кнопка, которая удалит установленный образ.
+
+*В версии 0.8.1 на Pixel 6a установка проверена этими командами, а перезагрузка в GSI — через `gsi_tool` с правами root. Кнопку в
+уведомлении мы не проверяли.*
 
 В GSI свои, отдельные данные: снова будет первая настройка, а отладку по USB придётся включить ещё раз.
 
@@ -112,7 +116,7 @@ adb bugreport bugreport.zip
 **Этот способ на реальном телефоне не проверялся.** Это обычная установка GSI для Android, но отдельные телефоны требуют
 своих шагов. Сначала попробуйте способ 1.
 
-1. Распакуйте `.img.gz` (Windows — 7-Zip, Linux/macOS — `gunzip`), получится `BlueOS-0.9.0-gsi_arm64_bvN4-20261117.img`.
+1. Распакуйте `.img.gz` (Windows — 7-Zip, Linux/macOS — `gunzip`), получится `BlueOS-1.0-gsi_arm64_bvN4-20261204.img`.
 2. Возьмите файл `vbmeta.img` из заводской прошивки своего телефона и выключите проверку системы:
 ```
 adb reboot bootloader
@@ -121,7 +125,7 @@ fastboot flash --disable-verity --disable-verification vbmeta vbmeta.img
 3. Поставьте образ и сотрите данные:
 ```
 fastboot reboot fastboot
-fastboot flash system BlueOS-0.9.0-gsi_arm64_bvN4-20261117.img
+fastboot flash system BlueOS-1.0-gsi_arm64_bvN4-20261204.img
 fastboot -w
 fastboot reboot
 ```

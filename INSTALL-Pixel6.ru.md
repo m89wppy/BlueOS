@@ -2,11 +2,10 @@
 
 [English](INSTALL-Pixel6.md) | **Русский**
 
-Эта инструкция и этот zip — только для **Pixel 6** (кодовое имя `oriole`), сборка на странице **Releases**
-(`v0.8.1-oriole`). На Pixel 6 Pro и Pixel 6a его ставить нельзя: не загрузится. Для Pixel 6 Pro —
+Эта инструкция и этот zip — только для **Pixel 6** (кодовое имя `oriole`), сборка из [релиза BlueOS 1.0 для Pixel 6](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole). На Pixel 6 Pro и Pixel 6a его ставить нельзя: не загрузится. Для Pixel 6 Pro —
 [INSTALL-Pixel6Pro.ru.md](INSTALL-Pixel6Pro.ru.md), для Pixel 6a — [INSTALL.ru.md](INSTALL.ru.md).
 
-Сборку проверили на своём Pixel 6 тестеры: загружается и работает. Если найдёте ошибку, откройте Issue.
+Сборка 1.0 прошла проверки на компьютере. Загрузку и работу на Pixel 6 ещё предстоит проверить.
 
 ## ⚠️ Прочитайте до начала
 - **Неофициальная фанатская прошивка, без каких-либо гарантий.** Всё, что вы делаете с телефоном, — на ваш страх и
@@ -17,7 +16,7 @@
 - **Загрузчик останется разблокированным.** При каждом включении телефон покажет предупреждение об этом — так и
   должно быть. **Не блокируйте загрузчик, пока стоит BlueOS**: телефон перестанет загружаться.
 - **Некоторые приложения могут не работать:** оплата телефоном (Google Wallet), часть банковских приложений и игр.
-- **Персонажа и звуков из Blue Archive в этой сборке нет.** Всё остальное работает. Файлы игры можно добавить
+- **Персонажа и звуков из Blue Archive в этой сборке нет.** Файлы игры можно добавить
   прямо на телефоне: «Обои и стиль» → «Персонаж» → «Добавить файлы персонажа» ([ASSETS.ru.md](ASSETS.ru.md)). Где их взять: в постах Telegram-канала BlueOS —
   [t.me/BlueOSfirmware](https://t.me/BlueOSfirmware), или собрать самому из файлов игры.
 - **Google Play внутри** (MindTheGapps).
@@ -26,11 +25,11 @@
 ## Что скачать
 | Файл | Зачем |
 |---|---|
-| `BlueOS-0.8.1-oriole-20261105.zip` | сама прошивка, его не распаковывать |
+| `BlueOS-1.0-oriole-20261202.zip` | сама прошивка, его не распаковывать |
 | `boot.img`, `dtbo.img`, `vendor_boot.img` | для первой установки: загрузочный раздел и recovery BlueOS |
 | `SHA256SUMS` | контрольные суммы — проверить, что файлы скачались целиком |
 
-Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-0.8.1-oriole-20261105.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
+Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.0-oriole-20261202.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
 Суммы должны совпасть. Не совпали — скачайте заново, не прошивайте.
 
 ## Перед началом
@@ -67,7 +66,7 @@ fastboot flash vendor_boot vendor_boot.img
 2. Назад → **Apply update → Apply from ADB**.
 3. На компьютере:
 ```
-adb sideload BlueOS-0.8.1-oriole-20261105.zip
+adb sideload BlueOS-1.0-oriole-20261202.zip
 ```
    Может остановиться на 47 % или написать «failed to read command» — это нормально. На телефоне должно быть
    «Install completed».
@@ -75,8 +74,8 @@ adb sideload BlueOS-0.8.1-oriole-20261105.zip
 5. **Reboot system now.** Первая загрузка — несколько минут.
 
 ## Обновления
-Новые версии BlueOS для Pixel 6 ставятся **без сброса**: recovery → Apply update → Apply from ADB →
-`adb sideload <новый zip>`. Данные остаются.
+Для обновления BlueOS на Pixel 6 используется recovery → Apply update → Apply from ADB →
+`adb sideload BlueOS-1.0-oriole-20261202.zip`. Переход с предыдущей версии без сброса ещё не проверен на телефоне. Перед тестом сохраните данные.
 
 ## Если что-то пошло не так
 - Не загружается дальше логотипа больше 10 минут — зайдите в recovery (питание + громкость вниз, затем Recovery mode),

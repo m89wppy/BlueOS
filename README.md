@@ -1,23 +1,23 @@
 # BlueOS
 
-**English** | [Русский](README.ru.md)
+**English** | [Русский](README.ru.md) · [Website](https://m89wppy.github.io/BlueOS/)
 
 BlueOS is a fan-made Android ROM inspired by **Blue Archive**, based on **LineageOS 24.0 (Android 17)**.
 It is developed on the **Google Pixel 6a**. BlueOS 1.0 includes Google Play.
 
-Find news, release announcements and files for import in the [BlueOS Telegram channel](https://t.me/BlueOSfirmware).
+Find news, release announcements, and character files in the [BlueOS Telegram channel](https://t.me/BlueOSfirmware).
 
 ## Download BlueOS
 
 | Device | Latest build | Instructions |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-bluejay) | [Install](INSTALL.md) |
-| **Google Pixel 6** (`oriole`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-oriole/INSTALL-Pixel6.md) |
-| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-r8q/INSTALL-S20FE.md) |
-| **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-ginkgo/INSTALL-RedmiNote8.md) |
-| **Xiaomi 12 Pro** (`zeus`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v1.0-zeus/INSTALL-Xiaomi12Pro.md) |
-| **TrebleDroid GSI** (`arm64_bvN4`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble) | [DSU guide](https://github.com/m89wppy/BlueOS/releases/download/v1.0-gsi-treble/GSI.md) |
-| **POCO X3 Pro** (`vayu`, `bhima`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-vayu) | [Install](https://github.com/m89wppy/BlueOS/releases/download/v0.9.0-vayu/INSTALL-POCOX3Pro.md) |
+| **Google Pixel 6** (`oriole`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install](INSTALL-Pixel6.md) |
+| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](INSTALL-S20FE.md) |
+| **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](INSTALL-RedmiNote8.md) |
+| **Xiaomi 12 Pro** (`zeus`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](INSTALL-Xiaomi12Pro.md) |
+| **TrebleDroid GSI** (`arm64_bvN4`) | [1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-gsi-treble) | [DSU guide](GSI.md) |
+| **POCO X3 Pro** (`vayu`, `bhima`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-vayu) | [Install](INSTALL-POCOX3Pro.md) |
 | **Xiaomi Mi 9 Transparent Edition** (`cepheus`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-cepheus) | [Install](INSTALL-Mi9.md) |
 | **OnePlus 9 Pro** (`lemonadep`) | [0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-lemonadep) | [Install](INSTALL-OnePlus9Pro.md) |
 | **Google Pixel 6 Pro** (`raven`) | [0.8.1](https://github.com/m89wppy/BlueOS/releases/tag/v0.8.1-raven) | [Install](INSTALL-Pixel6Pro.md) |
@@ -27,59 +27,55 @@ Follow the guide for your model and back up your data before installing. Unlocki
 
 ## BlueOS 1.0 changelog
 
-BlueOS 1.0 for Pixel 6a adds Dynamic Island, floating windows and voice conversations with Arona and Plana.
+BlueOS 1.0 adds Dynamic Island, floating windows, 3D chibis, and voice conversations with Arona and Plana.
 
 <details>
 <summary>Full changelog</summary>
 
 ### Dynamic Island
 
-- **Five activity sources.** Music, timers, stopwatch, screen recording and calls appear in a compact capsule around the camera cutout. Switch between activities with a swipe, the secondary icon or the tabs in the expanded card.
-- **Controls in the expanded card.** Control media playback, pause or resume a timer and add one minute, use stopwatch actions from Clock, stop recording or use the available Phone app call controls.
-- **Appearance.** Choose the widget style, OLED black, or manual or dynamic styling. Adjust the background, accent and outline. The island can use album art colors for music, with six visualizer styles. The capsule animates around the camera cutout when it appears, expands, switches activities or hides.
-- **Behavior across screens.** Configure lock screen visibility, three modes for the notification shade and Quick Settings, rotation or hiding in landscape, automatic hiding and visibility in the Lobby. The island turns off on the always-on display. It hides duplicate system chips while it displays the same activity.
-- **Hide it manually** with the close button, a long press, an upward swipe or a double tap. Music, timers and other activities continue. Tap the camera area to bring it back.
+- **Five activity sources:** music, timers, stopwatch, screen recording, and calls in a compact capsule around the camera cutout. Switch between activities by swiping, tapping the secondary icon, or using tabs in the expanded card.
+- **Expanded controls:** control playback, pause/resume a timer or add a minute, control the stopwatch, stop screen recording, or handle active calls.
+- **Appearance:** widget style, OLED black, manual or dynamic styling, album-art colors with six music visualizer styles, and smooth cutout animations.
+- **Screen behavior:** configurable lock screen visibility, three notification shade and Quick Settings modes, landscape handling, auto-hide, and Lobby visibility. Turns off on AOD and hides duplicate system chips.
+- **Quick hide:** dismiss with the close button, long press, swipe up, or double tap while activities keep running. Tap the camera area to bring it back.
 
 ### Gestures, windows and home screen
 
-- **App sidebar.** Move the handle along either edge of the screen. Tap an app to open it full screen, or press and hold it or drag it toward the center to open it in a window. Edit pinned apps and customize the sidebar's appearance.
-- **Floating windows** open from Recents and the sidebar. Move, resize, minimize, maximize or close them. An app was opened in floating-window mode on the Pixel 6a during testing.
-- **Three shortcuts on a held Back gesture.** Hold the gesture to open a fan menu with three configurable slots. Available actions include the flashlight, screenshot, floating window, sidebar, Home and notes. A short swipe still goes back.
-- **App transitions.** Choose the system animation or the smooth animation. Apps now animate back into their own slots in resized folders, with the folder card staying visible.
-- **Resizable folders and app icons.** Resize them on the home screen or reset them to one grid cell. Launch apps directly from visible slots in large folders. Fixed delayed loading of themed icons, background clipping and flashing when opening or closing folders.
-- **Multi-select for icons.** Select several items or all of them, distribute them across the screen, move them together, remove them from the home screen or open the app uninstall confirmation. Fixed icons getting stuck during a group drag.
-- **Icon shapes, materials and labels.** Keep the system shape or set your own corner radius. Icons and folders have separate blur and outline settings. Fixed themed colors in the app drawer, suggestions and search.
-- **The context menu, volume controls and mixer** can use the widget style. Fixed dark artifacts, icons showing through the context menu, and blur near folders, widgets and in the app drawer.
-- **BlueOS widgets** are grouped under the BlueOS logo. The **Gifts** widget was removed.
+- **App sidebar:** place the handle on either edge. Tap an app to open full screen, or hold/drag toward the center to open it in a floating window, with customizable pinned apps and styling.
+- **Floating windows:** launch from Recents or the sidebar to move, resize, minimize, maximize, or close apps.
+- **Held Back fan menu:** hold the Back gesture for three customizable shortcuts (flashlight, screenshot, floating window, sidebar, Home, notes); a short swipe still goes back.
+- **Resizable folders and icons:** resize folders and icons on the home screen (or reset to 1×1), launch apps directly from large folders, choose smooth or system app transitions, and enjoy fixes for folder animations and themed icons.
+- **Multi-select for icons:** select multiple or all home screen items to move, distribute, remove, or uninstall together.
+- **Visual polish:** custom icon corner radius, separate blur and outline controls for icons and folders, optional widget styling for context menus and volume panels, and BlueOS widgets grouped under the BlueOS logo (the old Gifts widget was removed).
 
 ### Settings, wallpaper and colors
 
-- **BlueOS hub in system Settings.** Settings are grouped by appearance, notifications and Dynamic Island, characters and sound, gestures and windows, and boot and backup. Added system search, descriptions and the BlueOS logo.
-- **Wallpaper & style now has three previews** for the Lobby, lock screen and home screen. They use the current wallpaper settings and show the clock, character, chibis, weather, visualizer and island wherever those features are active. Fixed a clipped clock in the Lobby preview, a dark artifact in the Icons tile and a lock screen preview crash.
-- **Shared widget colors.** Background and accent colors also apply to surfaces set to use the widget style. The clock widget has separate colors for hours, minutes and the halo. The Dynamic Island, sidebar and fan menu can pick up colors from the screen.
-- **Weather effects** have individual colors for clouds and fog, sun rays, rain and snow. Automatic colors are still available. In the wallpaper jelly editor, the control for deleting an area is now next to the preview.
-- **Export BlueOS settings to JSON** to restore them after a reset or move them to another phone. Wallpapers and character files are imported separately.
+- **BlueOS hub in Settings:** all BlueOS options grouped by category with descriptions and system search support.
+- **Three live previews in Wallpaper & style:** preview the Lobby, lock screen, and home screen with active clocks, characters, chibis, weather, visualizers, and Dynamic Island.
+- **Shared widget colors:** apply background and accent colors across widget-styled surfaces, tune clock hours/minutes/halo separately, and let the island, sidebar, and fan menu adapt to screen colors.
+- **Weather and jelly editor:** set separate colors for clouds/fog, sun rays, rain, and snow (or keep automatic colors); region deletion in the wallpaper jelly editor now sits next to the preview.
+- **Settings backup:** export and import BlueOS settings as JSON (wallpapers and character files are imported separately).
 
 ### Arona, Plana, chibis and boot animation
 
-- **Character volume** can follow the ringer or be adjusted independently in the volume mixer or character settings. An independent level takes effect immediately, including in silent mode. This was checked with Plana's voice lines on the Pixel 6a. Characters can react when a charger is connected, when the battery is full and when it reaches 15% or less.
-- **Character, chibi and Lobby selection** was redesigned with Material 3 Expressive. Chibi and Lobby lists support search and sorting and mark entries with voice lines or music. Character files can be imported in bulk or individually, individually removed, and searched automatically for boot animation endings.
-- **3D chibi fixes.** Standardized model size and ground contact. Fixed missing textures and body parts, stretching, stripes and oversized props. Filtered out clips that made chibis fly, slide away or hang in the air. Model parts reset their visibility when animations change. Speech bubbles stay on the correct home screen page, and large folders can serve as platforms for chibis.
-- **Full-color boot animation endings with Arona or Plana.** Keep the system ending or import a character ZIP. Plana's full-color ending was observed on the Pixel 6a during a real reboot before the first unlock.
-- **Biometrics.** The release uses the system fingerprint icon. The experimental Halo and Tab icons were removed. Face enrollment opens Android's own setup on devices that support it. The Pixel 6a lacks this system-level support.
+- **Character volume and battery reactions:** follow the ringer or set an independent character volume (works even in silent mode), plus reactions when charging starts, reaches 100%, or drops to 15%.
+- **Redesigned pickers:** Material 3 Expressive selectors for characters, chibis, and Lobbies with search, sorting, voice/music tags, bulk or single import/removal, and automatic boot-ending detection.
+- **3D chibi improvements:** normalized model scale and ground contact, fixed missing textures/parts and glitched clips, per-page speech bubbles, and support for standing on large folders.
+- **Full-color boot endings:** keep the stock boot ending or import a full-color Arona or Plana ending ZIP.
+- **Biometrics:** restored the system fingerprint icon (experimental Halo and Tab icons were removed). Face unlock opens Android's built-in setup on supported hardware (not available on Pixel 6a).
 
 ### Voice assistant
 
-- **Conversation with Arona and Plana.** Use voice or text, choose different voices and speaking styles, and see facial expressions and lip movement during replies. Local Russian wake phrases let you say **«Окей, Арона»** or **«Окей, Плана»** on the home screen. Continue hands-free and end with «Стоп» or «Хватит», or by pausing. The microphone is available after the phone is unlocked.
-- **Services.** ElevenLabs handles speech recognition and synthesis. Conversation providers include DeepSeek, Lebrel, AgentRouter, OpenCode Go and a custom compatible API. Load the model catalog, pick an ElevenLabs voice or enter its ID manually. Search options include the built-in option, SearXNG, Tavily and Brave Search.
-- **Clock, music and app commands.** Create named one-time or repeating alarms, cancel an alarm or stop it while it is ringing, start or cancel a timer, control the stopwatch and media playback, schedule music to pause later, and open installed apps.
-- **Additional commands.** View, create or reschedule calendar events. Create reminders for a time or when leaving a saved place, create text files, find PDFs in Downloads, control brightness, volume, flashlight and Do Not Disturb, and check battery levels for the phone and compatible Bluetooth earbuds.
-- **Contacts, screen context and routines.** Place calls after confirmation, draft SMS and Telegram messages, explain available text from the open screen, save a link and extract event details. Combine actions, confirm them and save them as a named routine. Some provider and command combinations still await testing on the Pixel 6a.
+- **Conversations with Arona and Plana:** talk by voice or text with selectable voices, speaking styles, facial expressions, and lip sync. Local Russian wake phrases (**"Окей, Арона"** / **"Окей, Плана"**) work on the unlocked home screen with hands-free follow-ups.
+- **Flexible providers:** ElevenLabs for speech recognition and TTS; DeepSeek, Lebrel, AgentRouter, OpenCode Go, or any custom compatible API for chat; built-in search, SearXNG, Tavily, and Brave Search.
+- **Device and media commands:** alarms, timers, stopwatch, media playback and sleep timer, app launching, brightness, volume, flashlight, Do Not Disturb, and phone/Bluetooth earbud battery checks.
+- **Productivity and routines:** calendar events, time/location reminders, text notes, PDF search in Downloads, confirmed calls, SMS/Telegram drafts, screen-text explanation, link/event extraction, and saved multi-step routines.
 
 ### System updates and performance
 
-- **System Update** uses BlueOS styling, displays version information and shows status lines from Arona and Plana. If a device has no published update list, Updater reports that no updates are available instead of displaying a server connection error.
-- **Reduced rendering work** for the Dynamic Island, blur, weather, visualizers, widgets and chibis. Hidden layers skip unnecessary redraws, and fewer calculations repeat on each frame. Fixed cleanup of the chibi 3D engine and improved weather rendering, including on wallpapers with unusual resolutions. Performance was measured on specific Pixel 6a test builds.
+- **Restyled System Update:** BlueOS styling with Arona and Plana status lines, and a clear "no updates available" state instead of a server error on devices without an OTA feed.
+- **Rendering and memory optimizations:** reduced redundant redraws and per-frame work across Dynamic Island, blur, weather, visualizers, widgets, and the 3D chibi engine, with fixed resource cleanup.
 
 </details>
 
@@ -93,45 +89,45 @@ BlueOS 1.0 for Pixel 6a adds Dynamic Island, floating windows and voice conversa
 </tr>
 </table>
 
-<sub>Captured on a Pixel 6a. Characters, scenes and custom wallpapers were added separately.</sub>
+<sub>Captured on a Pixel 6a. Characters, scenes, and custom wallpapers were added separately.</sub>
 
 ## Character files
 
-Blue Archive models, voices, music and other game files are excluded from the source and builds. Import your own files on the phone through **Wallpaper & style → Character → Add character files**. [Import guide](ASSETS.md)
+Blue Archive models, voices, music, and other game files are excluded from the source and builds. Import your own files on the phone through **Wallpaper & style → Character → Add character files**. [Import guide](ASSETS.md)
 
-BlueOS is an unofficial fan project and is unaffiliated with Nexon, Yostar or NEXON Games.
+BlueOS is an unofficial fan project and is unaffiliated with Nexon, Yostar, or NEXON Games.
 
 ## Source and documentation
 
 - [BlueOS 1.0 source](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay)
 - [Build BlueOS](BUILDING.md) and [port it to another device](PORTING.md)
-- [Guide for AI coding agents](AGENTS.md)
+- [Build guide for AI coding agents](AGENTS.md)
 - [Acknowledgements](THANKS.md)
 
 ## What's inside
 - `config/blueos.mk` — everything that hooks BlueOS into the build (one line in `vendor/extra/product.mk`).
 - `patches/<project>/*.patch` — changes to LineageOS/AOSP code: SystemUI, the launcher, Wallpaper & style,
-  Settings, Clock, Calendar, Gallery, recovery. They apply by themselves on `source build/envsetup.sh`.
-- `libs/arona` — the shared library: BlueOS settings, colour roles, phone motion, weather, characters.
+  Settings, Clock, Calendar, Gallery, recovery. They apply automatically on `source build/envsetup.sh`.
+- `libs/arona` — the shared library: BlueOS settings, color roles, phone motion, weather, characters.
 - `overlay/` — resources over the stock ones (names, default values).
 - `fonts/`, `media/` (logo, boot animations), `sepolicy/`.
-- `tools/` — the scripts that made the logo, the animations, the fonts and the Moe clocks.
+- `tools/` — the scripts that made the logo, animations, fonts, and Moe clocks.
 
-## Licences
-- **If you take something from BlueOS, credit the author.** BlueOS' own code and media are © 2026 m89wppy: the
-  patches, `libs`, `tools`, `config`, `overlay`, the logo, the boot animations and its own sounds. They are under the
+## Licenses
+- **If you take something from BlueOS, credit the author.** BlueOS's own code and media are © 2026 m89wppy: the
+  patches, `libs`, `tools`, `config`, `overlay`, logo, boot animations, and original sounds. They are under the
   Apache License 2.0 with one added condition ([LICENSE](LICENSE)).
-  - The condition applies when you distribute BlueOS or work based on it: a ROM, GSI, port or fork, or code, patches
+  - The condition applies when you distribute BlueOS or work based on it: a ROM, GSI, port or fork, or code, patches,
     or media from here.
   - Keep the [NOTICE](NOTICE) file.
-  - Say in your project's description, release notes or README that it is based on BlueOS by m89wppy, with a link to
-    https://github.com/m89wppy/BlueOS .
+  - Say in your project's description, release notes, or README that it is based on BlueOS by m89wppy, with a link to
+    [github.com/m89wppy/BlueOS](https://github.com/m89wppy/BlueOS).
   - Distribution without that is not licensed, and the author may ask for it to be taken down.
-  - Installing and using BlueOS on your own phone needs nothing at all.
-- The LineageOS/AOSP code that the patches change keeps its own licence (Apache License 2.0).
+  - Installing and using BlueOS on your own phone requires nothing at all.
+- The LineageOS/AOSP code that the patches change keeps its own license (Apache License 2.0).
 - The fonts in `fonts/` are under the SIL Open Font License (`OFL.txt` files next to them).
 - The Moe clock digits come from [Moe-Counter](https://github.com/journey-ad/Moe-Counter), MIT
   (`media/moe/src/LICENSE-Moe-Counter`).
 - `prebuilts/spine` — [Spine Runtimes](https://esotericsoftware.com/spine-runtimes-license) by Esoteric Software.
-  Under their licence everyone who uses the Spine runtime needs their own Spine Editor licence. More in
+  Under their license, anyone using the Spine runtime needs their own Spine Editor license. More in
   [NOTICE.md](NOTICE.md).
