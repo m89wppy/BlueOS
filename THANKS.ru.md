@@ -10,9 +10,9 @@ BlueOS делает один человек в свободное время. Э
 - **[Claude](https://claude.ai/new)** — Просто лучший
 
 <details>
-<summary><strong>Поддержали проект (4)</strong></summary>
+<summary><strong>Поддержали проект (12)</strong></summary>
 
-[@Bzdyak](https://t.me/Bzdyak) · [@Vakinge](https://t.me/Vakinge) · [@userdomkpat](https://t.me/userdomkpat) · [@Jklomlsf](https://t.me/Jklomlsf)
+[@Bzdyak](https://t.me/Bzdyak) · [@Vakinge](https://t.me/Vakinge) · [@userdomkpat](https://t.me/userdomkpat) · [@Jklomlsf](https://t.me/Jklomlsf) · [@ewysxhz](https://t.me/ewysxhz) · [@im_kukurutha](https://t.me/im_kukurutha) · [@wuchen1456](https://t.me/wuchen1456) · [@KaiTheKindaFox](https://t.me/KaiTheKindaFox) · [@skybound14](https://t.me/skybound14) · [@dima09b](https://t.me/dima09b) · [@Stepaska512](https://t.me/Stepaska512) · [@belkov1902](https://t.me/belkov1902)
 
 </details>
 
