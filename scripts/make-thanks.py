@@ -54,6 +54,8 @@ def main():
         helpers = [p for p in people if p.get('kind') != 'donate']
         if not people:
             out += [t['empty'], '']
+        if helpers:
+            out += [f'## {t["helpers"]}', ''] + [person(p, lang) for p in helpers] + ['']
         if donors:
             links = ' · '.join(person_link(p) for p in donors)
             out += [
@@ -65,8 +67,6 @@ def main():
                 '</details>',
                 '',
             ]
-        if helpers:
-            out += [f'## {t["helpers"]}', ''] + [person(p, lang) for p in helpers] + ['']
         d = data.get('donate') or {}
         if d.get('url', '').startswith('https://'):
             out += [f'## {t["support"]}', '', f'[{esc(d.get(lang) or d["url"])}]({d["url"]})', '']
