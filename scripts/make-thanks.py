@@ -18,7 +18,7 @@ TEXT = {
                      'better — thank you!',
                donors='Supported the project', helpers='Helped', support='Support BlueOS',
                empty='The list is empty for now.',
-               note='This list is also on the phone («Settings → About phone → Thanks») and on the site. They all '
+               note='This list is also on the phone ("Settings → About phone → Thanks") and on the site. They all '
                     'read [`thanks.json`](thanks.json), so a new name shows up everywhere without a new build.'),
     'ru': dict(file='THANKS.ru.md', switch='[English](THANKS.md) | **Русский**', title='Благодарности',
                intro='BlueOS делает один человек в свободное время. Эти люди поддержали проект или помогли сделать '
@@ -34,13 +34,15 @@ def esc(s):
     return s.replace('|', '\\|').replace('\n', ' ').strip()
 
 
-def person(p, lang):
+def person_link(p):
     name = esc(p['name'])
     link = p.get('link', '')
-    if link.startswith('https://'):
-        name = f'[{name}]({link})'
+    return f'[{name}]({link})' if link.startswith('https://') else name
+
+
+def person(p, lang):
     what = esc(p.get(lang) or p.get('en' if lang == 'ru' else 'ru') or '')
-    return f'- **{name}**' + (f' — {what}' if what else '')
+    return f'- **{person_link(p)}**' + (f' — {what}' if what else '')
 
 
 def main():
@@ -52,14 +54,24 @@ def main():
         helpers = [p for p in people if p.get('kind') != 'donate']
         if not people:
             out += [t['empty'], '']
-        for head, group in ((t['donors'], donors), (t['helpers'], helpers)):
-            if group:
-                out += [f'## {head}', ''] + [person(p, lang) for p in group] + ['']
+        if donors:
+            links = ' · '.join(person_link(p) for p in donors)
+            out += [
+                '<details>',
+                f'<summary><strong>{t["donors"]} ({len(donors)})</strong></summary>',
+                '',
+                links,
+                '',
+                '</details>',
+                '',
+            ]
+        if helpers:
+            out += [f'## {t["helpers"]}', ''] + [person(p, lang) for p in helpers] + ['']
         d = data.get('donate') or {}
         if d.get('url', '').startswith('https://'):
             out += [f'## {t["support"]}', '', f'[{esc(d.get(lang) or d["url"])}]({d["url"]})', '']
         out += [t['note'], '']
-        open(os.path.join(HERE, t['file']), 'w', encoding='utf-8').write('\n'.join(out))
+        open(os.path.join(HERE, t['file']), 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
         print('wrote', t['file'], f'({len(people)} people)')
 
 
