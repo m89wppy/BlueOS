@@ -172,10 +172,6 @@ a.row:active{border-radius:18px}
 .changelog{background:var(--row);border-radius:26px 26px 6px 6px;margin-bottom:3px}
 .changelog summary{border-radius:inherit;cursor:pointer;list-style:none}
 .changelog summary::-webkit-details-marker{display:none}
-.changelog summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
- border-right:2px solid var(--on-surface-variant);border-bottom:2px solid var(--on-surface-variant);
- transform:rotate(45deg);transition:transform .25s ease}
-.changelog[open] summary::after{transform:rotate(225deg)}
 .changelog-body{padding:0 24px 20px;overflow-wrap:anywhere}
 .changelog-body h4{margin:16px 0 8px;font-size:18px}
 .changelog-body ul{margin:0;padding-inline-start:22px}
@@ -185,10 +181,6 @@ a.row:active{border-radius:18px}
 .donors:first-child{margin-top:0}
 .donors summary{border-radius:26px;cursor:pointer;list-style:none}
 .donors summary::-webkit-details-marker{display:none}
-.donors summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
- border-right:2px solid var(--on-surface-variant);border-bottom:2px solid var(--on-surface-variant);
- transform:rotate(45deg);transition:transform .25s ease}
-.donors[open] summary::after{transform:rotate(225deg)}
 .donors-body{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 20px 80px}
 @media (max-width:560px){.donors-body{padding:2px 16px 18px 16px}}
 .chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;
@@ -217,11 +209,11 @@ dialog img{display:block;max-height:84vh;width:auto;max-width:100%;border-radius
 dialog p{color:#fff;text-align:center;margin:12px 0 0;font-weight:700}
 dialog .btn{position:fixed;top:14px;right:14px}
 
-/* FAQ: rows that open with a spring */
+/* FAQ & collapsible cards: rows that open with a spring */
 .fq .row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;min-height:68px}
-.fq .exp{display:grid;place-items:center;width:40px;height:32px;border-radius:16px;background:var(--surface-container-high);color:var(--on-surface-variant);
+.exp{display:grid;place-items:center;width:40px;height:32px;border-radius:16px;background:var(--surface-container-high);color:var(--on-surface-variant);
  margin-left:auto;flex:none;transition:transform .55s var(--spring),background .2s}
-.fq.open .exp{transform:rotate(180deg);background:var(--primary-container);color:var(--on-primary-container)}
+.fq.open .exp,.changelog[open] .exp,.donors[open] .exp{transform:rotate(180deg);background:var(--primary-container);color:var(--on-primary-container)}
 .fq .tx>b{font-size:16.5px}
 .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.9,.3,1)}
 .fq.open .ans{grid-template-rows:1fr}
@@ -285,6 +277,7 @@ dialog .btn{position:fixed;top:14px;right:14px}
 <summary class="row st">
 <span class="ti t-blue"><span class="ms" aria-hidden="true">new_releases</span></span>
 <span class="tx"><b>Полный список изменений</b><span>Динамический остров, плавающие окна, голосовой ассистент и другие изменения</span></span>
+<span class="exp"><span class="ms" aria-hidden="true">expand_more</span></span>
 </summary>
 <div class="changelog-body"><h4>Динамический остров</h4><ul><li>Показывает музыку, таймеры, секундомер, запись экрана и звонки в капсуле вокруг фронтальной камеры. Переключение — свайпом или вкладками в раскрытой карточке.</li><li>Управление прямо из карточки: плеер, таймер (пауза, продолжение, <code>+1 минута</code>), секундомер, остановка записи и действия звонка.</li><li>Стиль виджетов, чёрный OLED, ручное и динамическое оформление, цвета из обложки трека и шесть видов эквалайзера.</li><li>Отдельные настройки для экрана блокировки, шторки, быстрых настроек, альбомной ориентации, автоскрытия и Лобби. На AOD гаснет и скрывает дублирующие системные чипы.</li><li>Скрывается свайпом вверх, удержанием, двойным нажатием или крестиком; задачи продолжают идти, а вернуть остров можно касанием области камеры.</li></ul><h4>Жесты, окна и рабочий стол</h4><ul><li>Боковая панель приложений у любого края экрана: касание открывает приложение на весь экран, удержание или перетаскивание к центру — в плавающем окне. Закреплённые приложения и вид настраиваются.</li><li>Плавающие окна из «Недавних» и боковой панели — перемещение, изменение размера, сворачивание, разворачивание и закрытие.</li><li>Долгий жест «Назад» открывает веер с тремя настраиваемыми действиями (фонарик, скриншот, окно, боковая панель, «Домой», заметки); короткий свайп работает как обычно.</li><li>Растягиваемые папки и значки на рабочем столе (со сбросом до <code>1×1</code>), запуск прямо из видимых слотов больших папок, выбор системной или плавной анимации переходов и исправления папок и тематических значков.</li><li>Групповой выбор на рабочем столе: перенос, распределение по сетке, удаление со стола или удаление приложений разом.</li><li>Настройка скругления значков, отдельное размытие и контур для значков и папок, стиль виджетов для контекстного меню и панели громкости, а виджеты BlueOS собраны в одну группу (старый виджет «Подарки» удалён).</li></ul><h4>Настройки, обои и цвета</h4><ul><li>Отдельный раздел BlueOS в системных настройках со сгруппированными категориями и поиском.</li><li>Три живых предпросмотра в «Обоях и стиле» (Лобби, блокировка, рабочий стол) с актуальными часами, персонажем, чиби, погодой, эквалайзером и островом.</li><li>Общие цвета фона и акцента для всех поверхностей в стиле виджетов, раздельные цвета часов/минут/нимба и подстройка острова, панели и веера под цвет экрана.</li><li>Отдельные цвета для облаков/тумана, лучей солнца, дождя и снега (или автоподбор), а удаление области в редакторе «Желе» перенесено к предпросмотру.</li><li>Экспорт и восстановление настроек BlueOS в JSON (обои и файлы персонажей импортируются отдельно).</li></ul><h4>Арона, Плана, чиби и загрузка</h4><ul><li>Громкость персонажей привязывается ко звонку или задаётся отдельно в микшере (работает даже в беззвучном режиме), добавлены реакции на зарядку, 100% и ≤15%.</li><li>Обновлённые списки персонажей, чиби и Лобби в Material 3 Expressive с поиском, сортировкой, отметками озвучки/музыки, массовым и выборочным импортом/удалением и автопоиском финалов загрузки.</li><li>Исправления 3D-чиби: единый масштаб и опора моделей, фиксы пропадающих текстур и проблемных клипов, реплики привязаны к своей странице, а большие папки работают как площадки.</li><li>Опциональный цветной финал анимации загрузки с Ароной или Планой из ZIP персонажа.</li><li>Возвращён системный значок отпечатка (экспериментальные «Нимб» и «Язычок» убраны). Разблокировка по лицу открывает штатную настройку Android там, где её поддерживает железо (на Pixel 6a нет).</li></ul><h4>Голосовой ассистент</h4><ul><li>Голосовой и текстовый диалог с Ароной и Планой с выбором голоса, манеры речи, мимикой и движением рта. На разблокированном рабочем столе работают локальные фразы <strong>«Окей, Арона»</strong> и <strong>«Окей, Плана»</strong> с продолжением без кнопки.</li><li>ElevenLabs для распознавания и озвучки; DeepSeek, Lebrel, AgentRouter, OpenCode Go или любой совместимый API для диалога; встроенный поиск, SearXNG, Tavily или Brave Search.</li><li>Команды для будильников, таймеров, секундомера, плеера и таймера сна, запуска приложений, яркости, громкости, фонарика, «Не беспокоить» и заряда телефона/Bluetooth-наушников.</li><li>События календаря, напоминания по времени и месту, текстовые заметки, поиск PDF в «Загрузках», звонки после подтверждения, черновики SMS и Telegram, объяснение текста с экрана, сохранение ссылок/событий и сохранённые сценарии.</li></ul><h4>Обновления и производительность</h4><ul><li>Обновлённый экран «Обновление системы» в стиле BlueOS со статусными репликами Ароны и Планы; устройства без OTA-ленты теперь показывают отсутствие обновлений вместо ошибки сервера.</li><li>Убраны лишние перерисовки и повторные вычисления для острова, размытия, погоды, эквалайзеров, виджетов и 3D-движка чиби, исправлено освобождение ресурсов.</li></ul></div>
 </details>
@@ -404,12 +397,16 @@ dialog .btn{position:fixed;top:14px;right:14px}
      out.push(group(helpers.map(function(p){return row('handshake','blue',p.name,what(p),https(p.link))})));
     }
     if(donors.length){
-     var n=donors.length,sub;
-     if(ru){var m10=n%10,m100=n%100;sub=n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · показать профили'}
-     else{sub=n+(n===1?' person · show profile':' people · show profiles')}
+     var n=donors.length;
+     var countSub=function(open){
+      if(ru){var m10=n%10,m100=n%100;return n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · '+(open?'скрыть':'показать профили')}
+      return n+(n===1?' person':' people')+' · '+(open?'hide':(n===1?'show profile':'show profiles'));
+     };
      var det=el('details','donors'),sum=el('summary','row st');
      var ic=el('span','ti t-pink');ic.appendChild(el('span','ms','volunteer_activism')).setAttribute('aria-hidden','true');sum.appendChild(ic);
-     var tx=el('div','tx');tx.appendChild(el('b',null,X.donors));tx.appendChild(el('span',null,sub));sum.appendChild(tx);
+     var tx=el('div','tx'),subEl=el('span',null,countSub(false));tx.appendChild(el('b',null,X.donors));tx.appendChild(subEl);sum.appendChild(tx);
+     var exp=el('span','exp');exp.appendChild(el('span','ms','expand_more')).setAttribute('aria-hidden','true');sum.appendChild(exp);
+     det.addEventListener('toggle',function(){subEl.textContent=countSub(det.open)});
      det.appendChild(sum);
      var body=el('div','donors-body');
      donors.forEach(function(p){

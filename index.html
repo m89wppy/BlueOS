@@ -172,10 +172,6 @@ a.row:active{border-radius:18px}
 .changelog{background:var(--row);border-radius:26px 26px 6px 6px;margin-bottom:3px}
 .changelog summary{border-radius:inherit;cursor:pointer;list-style:none}
 .changelog summary::-webkit-details-marker{display:none}
-.changelog summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
- border-right:2px solid var(--on-surface-variant);border-bottom:2px solid var(--on-surface-variant);
- transform:rotate(45deg);transition:transform .25s ease}
-.changelog[open] summary::after{transform:rotate(225deg)}
 .changelog-body{padding:0 24px 20px;overflow-wrap:anywhere}
 .changelog-body h4{margin:16px 0 8px;font-size:18px}
 .changelog-body ul{margin:0;padding-inline-start:22px}
@@ -185,10 +181,6 @@ a.row:active{border-radius:18px}
 .donors:first-child{margin-top:0}
 .donors summary{border-radius:26px;cursor:pointer;list-style:none}
 .donors summary::-webkit-details-marker{display:none}
-.donors summary::after{content:"";width:9px;height:9px;flex:none;margin:0 4px 4px 0;
- border-right:2px solid var(--on-surface-variant);border-bottom:2px solid var(--on-surface-variant);
- transform:rotate(45deg);transition:transform .25s ease}
-.donors[open] summary::after{transform:rotate(225deg)}
 .donors-body{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 20px 80px}
 @media (max-width:560px){.donors-body{padding:2px 16px 18px 16px}}
 .chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;
@@ -217,11 +209,11 @@ dialog img{display:block;max-height:84vh;width:auto;max-width:100%;border-radius
 dialog p{color:#fff;text-align:center;margin:12px 0 0;font-weight:700}
 dialog .btn{position:fixed;top:14px;right:14px}
 
-/* FAQ: rows that open with a spring */
+/* FAQ & collapsible cards: rows that open with a spring */
 .fq .row{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;min-height:68px}
-.fq .exp{display:grid;place-items:center;width:40px;height:32px;border-radius:16px;background:var(--surface-container-high);color:var(--on-surface-variant);
+.exp{display:grid;place-items:center;width:40px;height:32px;border-radius:16px;background:var(--surface-container-high);color:var(--on-surface-variant);
  margin-left:auto;flex:none;transition:transform .55s var(--spring),background .2s}
-.fq.open .exp{transform:rotate(180deg);background:var(--primary-container);color:var(--on-primary-container)}
+.fq.open .exp,.changelog[open] .exp,.donors[open] .exp{transform:rotate(180deg);background:var(--primary-container);color:var(--on-primary-container)}
 .fq .tx>b{font-size:16.5px}
 .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.9,.3,1)}
 .fq.open .ans{grid-template-rows:1fr}
@@ -285,6 +277,7 @@ dialog .btn{position:fixed;top:14px;right:14px}
 <summary class="row st">
 <span class="ti t-blue"><span class="ms" aria-hidden="true">new_releases</span></span>
 <span class="tx"><b>Full changelog</b><span>Dynamic Island, floating windows, voice assistant, and more</span></span>
+<span class="exp"><span class="ms" aria-hidden="true">expand_more</span></span>
 </summary>
 <div class="changelog-body"><h4>Dynamic Island</h4><ul><li>Shows music, timers, stopwatch, screen recording, and active calls in a capsule around the front camera. Swipe or tap tabs in the expanded card to switch between them.</li><li>Expanded card controls for playback, timers (pause, resume, +1 min), stopwatch, stopping recordings, and active calls.</li><li>Supports widget style, OLED black, manual or dynamic colors, album-art tinting, and six music visualizers.</li><li>Per-screen options for lock screen, notification shade, Quick Settings, landscape, auto-hide, and Lobby. Hides on AOD and replaces duplicate system chips.</li><li>Dismiss with a swipe up, long press, double tap, or close button; tap around the camera to bring it back while tasks keep running.</li></ul><h4>Gestures, windows &amp; home screen</h4><ul><li>Edge app sidebar on either side of the screen: tap to open full screen, or hold/drag toward the center for a floating window. Pinned apps and look are configurable.</li><li>Floating windows from Recents and the sidebar — move, resize, minimize, maximize, or close.</li><li>Hold the Back gesture to open a three-slot fan menu (flashlight, screenshot, floating window, sidebar, Home, notes); a short swipe works normally.</li><li>Resizable folders and icons on the home screen (with reset to <code>1×1</code>), direct launch from visible folder slots, choice of system or smooth app transitions, and fixes for folder clipping and themed icons.</li><li>Multi-select on the home screen to move, distribute, remove, or uninstall icons as a group.</li><li>Custom icon corner radius, separate blur and outline for icons and folders, optional widget style for context menus and volume panels, and BlueOS widgets grouped under the BlueOS logo (the old Gifts widget was removed).</li></ul><h4>Settings, wallpaper &amp; colors</h4><ul><li>Dedicated BlueOS section in system Settings with grouped categories and search.</li><li>Three live previews in Wallpaper &amp; style (Lobby, lock screen, home screen) reflecting active clocks, characters, chibis, weather, visualizers, and Dynamic Island.</li><li>Shared background and accent colors across widget-styled surfaces, separate colors for clock hours/minutes/halo, and screen-adaptive tinting for the island, sidebar, and fan menu.</li><li>Individual colors for clouds/fog, sun rays, rain, and snow (or automatic), plus region deletion moved next to the preview in the wallpaper jelly editor.</li><li>Export and restore BlueOS settings as JSON (wallpapers and character files are imported separately).</li></ul><h4>Arona, Plana, chibis &amp; boot animation</h4><ul><li>Character volume can follow the ringer or be set independently in the mixer (works in silent mode too), with reactions for plugging in, 100% charge, and ≤15% battery.</li><li>Material 3 Expressive pickers for characters, chibis, and Lobbies with search, sorting, voice/music tags, bulk or single import/removal, and automatic boot-ending detection.</li><li>3D chibi fixes: consistent model scale and ground contact, fixed missing textures/parts and glitched clips, per-page speech bubbles, and support for standing on large folders.</li><li>Optional full-color boot animation ending with Arona or Plana imported from a character ZIP.</li><li>Restored the stock fingerprint icon (experimental Halo and Tab icons were removed). Face unlock opens Android&#x27;s built-in setup where the hardware supports it (not on Pixel 6a).</li></ul><h4>Voice assistant</h4><ul><li>Voice and text chat with Arona and Plana with selectable voices, speaking styles, expressions, and lip sync. Local Russian wake phrases (<strong>“Окей, Арона”</strong> / <strong>“Окей, Плана”</strong>) work on the unlocked home screen with hands-free follow-ups.</li><li>ElevenLabs for speech recognition and TTS; DeepSeek, Lebrel, AgentRouter, OpenCode Go, or any compatible custom API for chat; built-in search, SearXNG, Tavily, or Brave Search.</li><li>Commands for alarms, timers, stopwatch, media playback and sleep timer, launching apps, brightness, volume, flashlight, Do Not Disturb, and phone/Bluetooth earbud battery.</li><li>Calendar events, time and location reminders, text notes, PDF search in Downloads, confirmed calls, SMS/Telegram drafts, explaining text on screen, saving links/events, and saved multi-step routines.</li></ul><h4>Updates &amp; performance</h4><ul><li>Restyled System Update screen with Arona and Plana status lines; devices without an OTA feed now show &quot;no updates available&quot; instead of a server error.</li><li>Cut redundant redraws and per-frame work across Dynamic Island, blur, weather, visualizers, widgets, and the 3D chibi engine, and fixed chibi engine cleanup.</li></ul></div>
 </details>
@@ -404,12 +397,16 @@ dialog .btn{position:fixed;top:14px;right:14px}
      out.push(group(helpers.map(function(p){return row('handshake','blue',p.name,what(p),https(p.link))})));
     }
     if(donors.length){
-     var n=donors.length,sub;
-     if(ru){var m10=n%10,m100=n%100;sub=n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · показать профили'}
-     else{sub=n+(n===1?' person · show profile':' people · show profiles')}
+     var n=donors.length;
+     var countSub=function(open){
+      if(ru){var m10=n%10,m100=n%100;return n+' '+(m10===1&&m100!==11?'человек':m10>=2&&m10<=4&&(m100<10||m100>=20)?'человека':'человек')+' · '+(open?'скрыть':'показать профили')}
+      return n+(n===1?' person':' people')+' · '+(open?'hide':(n===1?'show profile':'show profiles'));
+     };
      var det=el('details','donors'),sum=el('summary','row st');
      var ic=el('span','ti t-pink');ic.appendChild(el('span','ms','volunteer_activism')).setAttribute('aria-hidden','true');sum.appendChild(ic);
-     var tx=el('div','tx');tx.appendChild(el('b',null,X.donors));tx.appendChild(el('span',null,sub));sum.appendChild(tx);
+     var tx=el('div','tx'),subEl=el('span',null,countSub(false));tx.appendChild(el('b',null,X.donors));tx.appendChild(subEl);sum.appendChild(tx);
+     var exp=el('span','exp');exp.appendChild(el('span','ms','expand_more')).setAttribute('aria-hidden','true');sum.appendChild(exp);
+     det.addEventListener('toggle',function(){subEl.textContent=countSub(det.open)});
      det.appendChild(sum);
      var body=el('div','donors-body');
      donors.forEach(function(p){
