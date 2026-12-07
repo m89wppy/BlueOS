@@ -13,20 +13,20 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT = {
-    'en': dict(file='THANKS.md', switch='**English** | [Русский](THANKS.ru.md)', title='Thanks',
+    'en': dict(file='docs/THANKS.md', switch='**English** | [Русский](THANKS.ru.md)', title='Thanks',
                intro='BlueOS is made by one person in their free time. These people supported it or helped make it '
                      'better — thank you!',
                donors='Supported the project', helpers='Helped', support='Support BlueOS',
                empty='The list is empty for now.',
                note='This list is also on the phone ("Settings → About phone → Thanks") and on the site. They all '
-                    'read [`thanks.json`](thanks.json), so a new name shows up everywhere without a new build.'),
-    'ru': dict(file='THANKS.ru.md', switch='[English](THANKS.md) | **Русский**', title='Благодарности',
+                    'read [`thanks.json`](../thanks.json), so a new name shows up everywhere without a new build.'),
+    'ru': dict(file='docs/THANKS.ru.md', switch='[English](THANKS.md) | **Русский**', title='Благодарности',
                intro='BlueOS делает один человек в свободное время. Эти люди поддержали проект или помогли сделать '
                      'его лучше — спасибо им!',
                donors='Поддержали проект', helpers='Помогли', support='Поддержать BlueOS',
                empty='Пока здесь пусто.',
                note='Этот же список есть в телефоне («Настройки → О телефоне → Благодарности») и на сайте. Все они '
-                    'читают [`thanks.json`](thanks.json), поэтому новое имя появляется везде без новой сборки.'),
+                    'читают [`thanks.json`](../thanks.json), поэтому новое имя появляется везде без новой сборки.'),
 }
 
 

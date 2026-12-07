@@ -95,7 +95,7 @@ BlueOS — неофициальный фанатский проект, не св
 
 - [Сборка из исходников](docs/BUILDING.ru.md) и [портирование на другие устройства](docs/PORTING.ru.md)
 - [Инструкция для ИИ-агентов](AGENTS.md)
-- [Исходники релиза 1.0](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay) · [Благодарности](THANKS.ru.md)
+- [Исходники релиза 1.0](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay) · [Благодарности](docs/THANKS.ru.md)
 
 **Структура репозитория**
 - `config/blueos.mk` — подключение BlueOS к сборке LineageOS (одна строка в `vendor/extra/product.mk`).
@@ -108,4 +108,4 @@ BlueOS — неофициальный фанатский проект, не св
 
 - Собственный код и материалы BlueOS (© 2026 m89wppy) распространяются под Apache 2.0 с обязательным указанием авторства ([LICENSE](LICENSE)): при публикации сборок, портов или форков сохраните [NOTICE](NOTICE) и укажите **BlueOS by m89wppy** со ссылкой на [github.com/m89wppy/BlueOS](https://github.com/m89wppy/BlueOS). Для личного использования на своём телефоне ничего не требуется.
 - Изменённый код LineageOS/AOSP остаётся под Apache 2.0, шрифты — SIL OFL (`OFL.txt`), цифры часов Moe — [Moe-Counter](https://github.com/journey-ad/Moe-Counter) (MIT).
-- `prebuilts/spine` использует [Spine Runtimes](https://esotericsoftware.com/spine-runtimes-license) (Esoteric Software) — подробности в [NOTICE.md](NOTICE.md).
+- `prebuilts/spine` использует [Spine Runtimes](https://esotericsoftware.com/spine-runtimes-license) (Esoteric Software) — подробности в [docs/NOTICE.md](docs/NOTICE.md).

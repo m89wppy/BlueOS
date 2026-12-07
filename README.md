@@ -95,7 +95,7 @@ BlueOS is an unofficial fan project and is not affiliated with Nexon, Yostar, or
 
 - [Build guide](docs/BUILDING.md) and [porting guide](docs/PORTING.md)
 - [Guide for AI coding agents](AGENTS.md)
-- [1.0 release tree](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay) · [Acknowledgements](THANKS.md)
+- [1.0 release tree](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay) · [Acknowledgements](docs/THANKS.md)
 
 **Repository layout**
 - `config/blueos.mk` — hooks BlueOS into a LineageOS build (one line in `vendor/extra/product.mk`).
@@ -108,4 +108,4 @@ BlueOS is an unofficial fan project and is not affiliated with Nexon, Yostar, or
 
 - BlueOS's own code and media (© 2026 m89wppy) are licensed under Apache 2.0 with an attribution condition ([LICENSE](LICENSE)): if you redistribute BlueOS or a fork/port based on it, keep [NOTICE](NOTICE) and credit **BlueOS by m89wppy** with a link to [github.com/m89wppy/BlueOS](https://github.com/m89wppy/BlueOS). Personal use on your own phone requires nothing.
 - Modified LineageOS/AOSP code stays under Apache 2.0; bundled fonts use SIL OFL (`OFL.txt`); Moe clock digits come from [Moe-Counter](https://github.com/journey-ad/Moe-Counter) (MIT).
-- `prebuilts/spine` uses [Spine Runtimes](https://esotericsoftware.com/spine-runtimes-license) by Esoteric Software — see [NOTICE.md](NOTICE.md) for third-party license details.
+- `prebuilts/spine` uses [Spine Runtimes](https://esotericsoftware.com/spine-runtimes-license) by Esoteric Software — see [docs/NOTICE.md](docs/NOTICE.md) for third-party license details.
