@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lineageparts_title">BlueOS सेटिंग्स</string>
+    <string name="anonymous_statistics_title">BlueOS आँकड़े</string>
+    <string name="trust_feature_security_patches_explain">दुर्भावनापूर्ण ऐप्स द्वारा सुरक्षा प्रतिबंधों को बायपास करने और आपके डिवाइस को स्थायी नुकसान पहुँचाने वाली खामियों को ठीक करने के लिए Google द्वारा SoC निर्माताओं के सहयोग से हर महीने सुरक्षा पैच जारी किए जाते हैं। Google द्वारा उपलब्ध कराए गए पैच सभी समर्थित डिवाइसों पर हर महीने लागू किए जाते हैं, लेकिन स्वामित्व वाले कोड के पैच केवल आपके डिवाइस निर्माता द्वारा ही लागू किए जा सकते हैं। अपने डिवाइस को सुरक्षित रखने के लिए सुनिश्चित करें कि आपका BlueOS बिल्ड हमेशा अप-टू-डेट रहे, और (यदि लागू हो) आपका वेंडर इमेज BlueOS द्वारा अनुशंसित नवीनतम संस्करण पर अपडेट रहे।</string>
+</resources>

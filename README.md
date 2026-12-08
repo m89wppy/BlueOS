@@ -18,7 +18,7 @@ A fan-made Android 17 ROM inspired by **Blue Archive**, built on **LineageOS 24.
 
 | Device | Release | Guide |
 | --- | --- | --- |
-| **Google Pixel 6a** (`bluejay`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-bluejay) | [Install](docs/install/INSTALL.md) |
+| **Google Pixel 6a** (`bluejay`) | [BlueOS 1.0.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.0.1-bluejay) | [Install](docs/install/INSTALL.md) |
 | **Google Pixel 6** (`oriole`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
 | **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](docs/install/INSTALL-S20FE.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](docs/install/INSTALL-RedmiNote8.md) |
@@ -31,12 +31,19 @@ A fan-made Android 17 ROM inspired by **Blue Archive**, built on **LineageOS 24.
 
 Back up your data before flashing — unlocking the bootloader and formatting wipe the phone. GSI compatibility varies by device.
 
-## What's new in 1.0
+## What's new in 1.0.1
 
-BlueOS 1.0 adds Dynamic Island, floating windows, an edge app sidebar, 3D chibi improvements, and voice conversations with Arona and Plana.
+BlueOS 1.0.1 expands the voice assistant, brings 5 new languages, adds custom nicknames and separate Arona/Plana widgets, speeds up Dynamic Island adaptive colors, and fixes System Update local/OTA installs and 1.0 visual bugs.
+
+- **Voice assistant overhaul:** 26 LLM providers (popular, global, Russian, and local) with searchable pickers, connection test, fixed OpenRouter, LAN HTTP and optional API key for local/custom APIs, plus Android TTS / offline Vosk dictation / text-only mode without ElevenLabs; role & custom system prompt templates; quick command/routine chips; 7 assistant languages and custom wake phrases per character; offline Vosk speech model import/download.
+- **5 new UI languages (7 total):** Simplified Chinese (`zh-CN`), Korean (`ko`), Japanese (`ja`), Hindi (`hi`), and Spanish (`es`), alongside Russian and English — across UI, settings, widgets, assistant, and character replies.
+- **Custom nickname instead of “Sensei”:** optional setting in BlueOS settings (Character & Clock) across the lock screen, widgets, character chips, assistant, shutdown screen, and System Update.
+- **Independent Arona & Plana widgets:** dedicated **Arona** and **Plana** widgets usable side by side on the home screen, plus per-widget Material 3 Expressive controls on the Character widget.
+- **Faster Dynamic Island colors & cleaner Settings:** quicker dynamic color adaptation in Dynamic Island, BlueOS Settings reorganized into 4 categories with a direct Voice Assistant entry.
+- **Fixes:** fixed Local Update & OTA downloads in System Update (`init.lineage-updater.rc`) and removed Updater SELinux log spam; fixed black wallpaper preview on first install, wallpaper equalizer landscape-exit artifacts, and equalizer freezing after audio stops.
 
 <details>
-<summary>Full 1.0 changelog</summary>
+<summary>Full 1.0 feature overview</summary>
 
 ### Dynamic Island
 
@@ -95,7 +102,7 @@ BlueOS is an unofficial fan project and is not affiliated with Nexon, Yostar, or
 
 - [Build guide](docs/BUILDING.md) and [porting guide](docs/PORTING.md)
 - [Guide for AI coding agents](AGENTS.md)
-- [1.0 release tree](https://github.com/m89wppy/BlueOS/tree/v1.0-bluejay) · [Acknowledgements](docs/THANKS.md)
+- [1.0.1 release tree](https://github.com/m89wppy/BlueOS/tree/v1.0.1-bluejay) · [Acknowledgements](docs/THANKS.md)
 
 **Repository layout**
 - `config/blueos.mk` — hooks BlueOS into a LineageOS build (one line in `vendor/extra/product.mk`).

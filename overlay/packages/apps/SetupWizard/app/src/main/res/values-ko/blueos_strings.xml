@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The statistics really go to the LineageOS project, so say so instead of "BlueOS". -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="services_help_improve_cm">LineageOS 개선에 참여</string>
+    <string name="services_metrics_label">BlueOS의 기반이 되는 LineageOS 프로젝트에 익명 사용 통계를 자동으로 전송하여 <xliff:g id="name" example="Help improve LineageOS">%1$s</xliff:g>합니다.</string>
+</resources>

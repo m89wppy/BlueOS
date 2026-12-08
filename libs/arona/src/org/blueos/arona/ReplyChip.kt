@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 GDmio (BlueOS)
+ * SPDX-FileCopyrightText: 2026 m89wppy (BlueOS)
  * SPDX-License-Identifier: Apache-2.0
  *
  * Part of BlueOS by m89wppy: https://github.com/m89wppy/BlueOS
  * Reusing this code (as it is, changed or renamed)? Keep this notice, copy NOTICE and say
- * "based on BlueOS by GDmio" with the link in your project's description. See LICENSE.
+ * "based on BlueOS by m89wppy" with the link in your project's description. See LICENSE.
  */
 
 package org.blueos.arona
@@ -106,7 +106,7 @@ class ReplyChip(context: Context) : LinearLayout(context) {
         badge.visibility = if (showEmo) View.VISIBLE else View.GONE
         badge.text = line.emo
         text.visibility = if (showText) View.VISIBLE else View.GONE
-        text.text = line.text(BlueOSSettings.lang(cr))
+        text.text = BlueOSSettings.applyUserName(cr, line.text(BlueOSSettings.lang(cr)))
         (badge.layoutParams as LayoutParams).marginEnd = if (showText) (8 * dp).toInt() else 0
 
         removeCallbacks(hide)

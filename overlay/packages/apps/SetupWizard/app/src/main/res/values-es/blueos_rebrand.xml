@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BlueOS Spanish rebrand strings -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="setup_welcome_message">Te damos la bienvenida a <xliff:g id="name" example="BlueOS">%1$s</xliff:g></string>
+    <string name="intro_restore_subtitle">Si tienes una copia de seguridad de Seedvault de <xliff:g id="name" example="BlueOS">%s</xliff:g> o de cualquier otro sistema operativo, puedes restaurarla aquí.</string>
+    <string name="setup_services">Funciones de BlueOS</string>
+    <string name="services_pp_explanation">Estos servicios trabajan para ampliar las capacidades de tu dispositivo. Los datos se utilizarán de acuerdo con la política de privacidad de <xliff:g id="name" example="BlueOS">%1$s</xliff:g>.</string>
+</resources>

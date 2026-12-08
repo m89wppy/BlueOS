@@ -14,7 +14,10 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # 0.9: «Обновление системы» (Settings → System) installs new BlueOS builds over the air, data kept: LineageOS'
 # Updater (left out by patches/vendor/lineage: it offered official LineageOS builds) reads the list of BlueOS
 # releases for this phone from the public repository, updates/<device>.json (scripts/make-update-json.py).
+# init.lineage-updater.rc creates /data/lineageos_updates (required for Local Update and OTA downloads).
 PRODUCT_PACKAGES += Updater
+PRODUCT_COPY_FILES += \
+    vendor/lineage/prebuilt/common/etc/init/init.lineage-updater.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.lineage-updater.rc
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
     lineage.updater.uri=https://raw.githubusercontent.com/m89wppy/BlueOS/main/updates/{device}.json
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lineageos_system_label">BlueOS 시스템</string>
+    <string name="lineage_api_level">BlueOS API 수준</string>
+    <string name="lineage_updates">BlueOS 업데이트</string>
+    <string name="lineage_version">BlueOS 버전</string>
+</resources>

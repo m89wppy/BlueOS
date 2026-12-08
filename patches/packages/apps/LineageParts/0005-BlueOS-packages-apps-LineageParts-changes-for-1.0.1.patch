@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:44 +0700
+Subject: [PATCH] BlueOS: packages/apps/LineageParts changes for 1.0.1
+
+Change-Id: I8df90126185eeec496bf652dc8c9695974ef51f9
+---
+ res/values-es/blueos_strings.xml     | 8 ++++++++
+ res/values-hi/blueos_strings.xml     | 8 ++++++++
+ res/values-ja/blueos_strings.xml     | 8 ++++++++
+ res/values-ko/blueos_strings.xml     | 8 ++++++++
+ res/values-zh-rCN/blueos_strings.xml | 8 ++++++++
+ 5 files changed, 40 insertions(+)
+ create mode 100644 res/values-es/blueos_strings.xml
+ create mode 100644 res/values-hi/blueos_strings.xml
+ create mode 100644 res/values-ja/blueos_strings.xml
+ create mode 100644 res/values-ko/blueos_strings.xml
+ create mode 100644 res/values-zh-rCN/blueos_strings.xml
+
+diff --git a/res/values-es/blueos_strings.xml b/res/values-es/blueos_strings.xml
+new file mode 100644
+index 0000000..e7d9f67
+--- /dev/null
++++ b/res/values-es/blueos_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS additions to Charging sounds -->
++<resources>
++    <string name="blueos_charging_stopped_sound_title">Cargador desconectado</string>
++    <string name="blueos_battery_full_sound_title">Batería llena</string>
++    <string name="blueos_battery_sounds_category_title">Batería</string>
++    <string name="blueos_low_battery_sound_title">Batería baja</string>
++</resources>
+diff --git a/res/values-hi/blueos_strings.xml b/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 0000000..6f4e7c1
+--- /dev/null
++++ b/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS additions to Charging sounds -->
++<resources>
++    <string name="blueos_charging_stopped_sound_title">चार्जर डिस्कनेक्ट हुआ</string>
++    <string name="blueos_battery_full_sound_title">बैटरी फुल है</string>
++    <string name="blueos_battery_sounds_category_title">बैटरी</string>
++    <string name="blueos_low_battery_sound_title">बैटरी कम है</string>
++</resources>
+diff --git a/res/values-ja/blueos_strings.xml b/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 0000000..9182f78
+--- /dev/null
++++ b/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS additions to Charging sounds -->
++<resources>
++    <string name="blueos_charging_stopped_sound_title">充電器を取り外したとき</string>
++    <string name="blueos_battery_full_sound_title">充電完了時</string>
++    <string name="blueos_battery_sounds_category_title">バッテリー</string>
++    <string name="blueos_low_battery_sound_title">バッテリー残量低下時</string>
++</resources>
+diff --git a/res/values-ko/blueos_strings.xml b/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 0000000..f68af27
+--- /dev/null
++++ b/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS additions to Charging sounds -->
++<resources>
++    <string name="blueos_charging_stopped_sound_title">충전기 분리됨</string>
++    <string name="blueos_battery_full_sound_title">배터리 완충됨</string>
++    <string name="blueos_battery_sounds_category_title">배터리</string>
++    <string name="blueos_low_battery_sound_title">배터리 부족</string>
++</resources>
+diff --git a/res/values-zh-rCN/blueos_strings.xml b/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 0000000..bc289f3
+--- /dev/null
++++ b/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS additions to Charging sounds -->
++<resources>
++    <string name="blueos_charging_stopped_sound_title">已断开充电器</string>
++    <string name="blueos_battery_full_sound_title">电量已满</string>
++    <string name="blueos_battery_sounds_category_title">电池</string>
++    <string name="blueos_low_battery_sound_title">电量低</string>
++</resources>

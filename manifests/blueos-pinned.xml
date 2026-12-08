@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- LineageOS revisions used to export the BlueOS 1.0 patch series. See BUILDING.md. -->
+<!-- LineageOS revisions used to export the BlueOS 1.0.1 patch series. See BUILDING.md. -->
 <manifest>
   <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="653be4a9d2b0c727136694c789975e27fa7cdcef" />
   <extend-project name="LineageOS/android_frameworks_av" path="frameworks/av" revision="937eb9047ec2f88620f1f6a4d9e407f6c869d91a" />

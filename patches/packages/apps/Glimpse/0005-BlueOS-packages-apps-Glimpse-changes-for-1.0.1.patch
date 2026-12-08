@@ -1,0 +1,154 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:48 +0700
+Subject: [PATCH] BlueOS: packages/apps/Glimpse changes for 1.0.1
+
+Change-Id: I0c8df9403ebb14d5bfa3aef510e73d576c5cb3e1
+---
+ app/src/main/res/values-es/blueos_strings.xml | 21 +++++++++++++++++++
+ app/src/main/res/values-hi/blueos_strings.xml | 21 +++++++++++++++++++
+ app/src/main/res/values-ja/blueos_strings.xml | 21 +++++++++++++++++++
+ app/src/main/res/values-ko/blueos_strings.xml | 21 +++++++++++++++++++
+ .../main/res/values-zh-rCN/blueos_strings.xml | 21 +++++++++++++++++++
+ 5 files changed, 105 insertions(+)
+ create mode 100644 app/src/main/res/values-es/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-hi/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ja/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ko/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-zh-rCN/blueos_strings.xml
+
+diff --git a/app/src/main/res/values-es/blueos_strings.xml b/app/src/main/res/values-es/blueos_strings.xml
+new file mode 100644
+index 0000000..d0bba11
+--- /dev/null
++++ b/app/src/main/res/values-es/blueos_strings.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 BlueOS
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- BlueOS photo widget -->
++<resources>
++    <string name="blueos_photo_widget_small">Foto: pequeña</string>
++    <string name="blueos_photo_widget_square">Foto: cuadrada</string>
++    <string name="blueos_photo_widget_portrait">Foto: vertical</string>
++    <string name="blueos_photo_widget_wide">Foto: panorámica</string>
++    <string name="blueos_photo_widget_description">Cualquier foto o sticker en la pantalla de inicio</string>
++    <string name="blueos_photo_config_title">Foto en la pantalla de inicio</string>
++    <string name="blueos_photo_shape_rounded">Redondeada</string>
++    <string name="blueos_photo_shape_circle">Círculo</string>
++    <!-- The picture as is, with its transparent parts (a PNG sticker) -->
++    <string name="blueos_photo_shape_sticker">Sticker</string>
++    <string name="blueos_photo_change">Otra foto</string>
++    <string name="blueos_photo_done">Listo</string>
++    <string name="blueos_photo_error">No se puede abrir esta imagen</string>
++</resources>
+diff --git a/app/src/main/res/values-hi/blueos_strings.xml b/app/src/main/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 0000000..3617b26
+--- /dev/null
++++ b/app/src/main/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 BlueOS
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- BlueOS photo widget -->
++<resources>
++    <string name="blueos_photo_widget_small">फ़ोटो: छोटा</string>
++    <string name="blueos_photo_widget_square">फ़ोटो: चौकोर</string>
++    <string name="blueos_photo_widget_portrait">फ़ोटो: पोर्ट्रेट</string>
++    <string name="blueos_photo_widget_wide">फ़ोटो: चौड़ा</string>
++    <string name="blueos_photo_widget_description">होम स्क्रीन पर कोई भी फ़ोटो या स्टिकर</string>
++    <string name="blueos_photo_config_title">होम स्क्रीन पर फ़ोटो</string>
++    <string name="blueos_photo_shape_rounded">गोलाकार कोने</string>
++    <string name="blueos_photo_shape_circle">गोला</string>
++    <!-- The picture as is, with its transparent parts (a PNG sticker) -->
++    <string name="blueos_photo_shape_sticker">स्टिकर</string>
++    <string name="blueos_photo_change">दूसरी फ़ोटो</string>
++    <string name="blueos_photo_done">हो गया</string>
++    <string name="blueos_photo_error">यह तस्वीर नहीं खुल सकी</string>
++</resources>
+diff --git a/app/src/main/res/values-ja/blueos_strings.xml b/app/src/main/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 0000000..6f48d08
+--- /dev/null
++++ b/app/src/main/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 BlueOS
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- BlueOS photo widget -->
++<resources>
++    <string name="blueos_photo_widget_small">写真：小</string>
++    <string name="blueos_photo_widget_square">写真：正方形</string>
++    <string name="blueos_photo_widget_portrait">写真：縦長</string>
++    <string name="blueos_photo_widget_wide">写真：横長</string>
++    <string name="blueos_photo_widget_description">ホーム画面に好きな写真やステッカーを配置</string>
++    <string name="blueos_photo_config_title">ホーム画面の写真</string>
++    <string name="blueos_photo_shape_rounded">角丸</string>
++    <string name="blueos_photo_shape_circle">円形</string>
++    <!-- The picture as is, with its transparent parts (a PNG sticker) -->
++    <string name="blueos_photo_shape_sticker">ステッカー</string>
++    <string name="blueos_photo_change">別の写真を選ぶ</string>
++    <string name="blueos_photo_done">完了</string>
++    <string name="blueos_photo_error">この画像を開けません</string>
++</resources>
+diff --git a/app/src/main/res/values-ko/blueos_strings.xml b/app/src/main/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 0000000..12cb5c2
+--- /dev/null
++++ b/app/src/main/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 BlueOS
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- BlueOS photo widget -->
++<resources>
++    <string name="blueos_photo_widget_small">사진: 작게</string>
++    <string name="blueos_photo_widget_square">사진: 정사각형</string>
++    <string name="blueos_photo_widget_portrait">사진: 세로</string>
++    <string name="blueos_photo_widget_wide">사진: 가로</string>
++    <string name="blueos_photo_widget_description">홈 화면에 원하는 사진이나 스티커 표시</string>
++    <string name="blueos_photo_config_title">홈 화면 사진</string>
++    <string name="blueos_photo_shape_rounded">둥근 사각형</string>
++    <string name="blueos_photo_shape_circle">원형</string>
++    <!-- The picture as is, with its transparent parts (a PNG sticker) -->
++    <string name="blueos_photo_shape_sticker">스티커</string>
++    <string name="blueos_photo_change">다른 사진 선택</string>
++    <string name="blueos_photo_done">완료</string>
++    <string name="blueos_photo_error">이 사진을 열 수 없습니다</string>
++</resources>
+diff --git a/app/src/main/res/values-zh-rCN/blueos_strings.xml b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 0000000..b7d70b1
+--- /dev/null
++++ b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 BlueOS
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- BlueOS photo widget -->
++<resources>
++    <string name="blueos_photo_widget_small">照片：小尺寸</string>
++    <string name="blueos_photo_widget_square">照片：方形</string>
++    <string name="blueos_photo_widget_portrait">照片：竖版</string>
++    <string name="blueos_photo_widget_wide">照片：宽版</string>
++    <string name="blueos_photo_widget_description">在主屏幕展示任意照片或贴纸</string>
++    <string name="blueos_photo_config_title">主屏幕照片</string>
++    <string name="blueos_photo_shape_rounded">圆角</string>
++    <string name="blueos_photo_shape_circle">圆形</string>
++    <!-- The picture as is, with its transparent parts (a PNG sticker) -->
++    <string name="blueos_photo_shape_sticker">贴纸</string>
++    <string name="blueos_photo_change">更换照片</string>
++    <string name="blueos_photo_done">完成</string>
++    <string name="blueos_photo_error">无法打开此图片</string>
++</resources>

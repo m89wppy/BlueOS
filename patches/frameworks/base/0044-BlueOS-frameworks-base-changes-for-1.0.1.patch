@@ -1,0 +1,1227 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:17:55 +0700
+Subject: [PATCH] BlueOS: frameworks/base changes for 1.0.1
+
+Change-Id: I657868e5243903b0997f765d2801c98fb8e5588a
+---
+ .../android/widget/BlueOSVisualizerView.java  |  15 ++-
+ .../res/values-es/blueos_strings.xml          |  11 ++
+ .../res/values-hi/blueos_strings.xml          |  11 ++
+ .../res/values-ja/blueos_strings.xml          |  11 ++
+ .../res/values-ko/blueos_strings.xml          |  11 ++
+ .../res/values-zh-rCN/blueos_strings.xml      |  11 ++
+ .../res/values-es/blueos_08_strings.xml       |  15 +++
+ .../SystemUI/res/values-es/blueos_strings.xml |  22 ++++
+ .../res/values-es/blueos_widget_strings.xml   |  47 ++++++++
+ .../res/values-hi/blueos_08_strings.xml       |  15 +++
+ .../SystemUI/res/values-hi/blueos_strings.xml |  22 ++++
+ .../res/values-hi/blueos_widget_strings.xml   |  47 ++++++++
+ .../res/values-ja/blueos_08_strings.xml       |  15 +++
+ .../SystemUI/res/values-ja/blueos_strings.xml |  22 ++++
+ .../res/values-ja/blueos_widget_strings.xml   |  47 ++++++++
+ .../res/values-ko/blueos_08_strings.xml       |  15 +++
+ .../SystemUI/res/values-ko/blueos_strings.xml |  22 ++++
+ .../res/values-ko/blueos_widget_strings.xml   |  47 ++++++++
+ .../res/values-zh-rCN/blueos_08_strings.xml   |  15 +++
+ .../res/values-zh-rCN/blueos_strings.xml      |  22 ++++
+ .../values-zh-rCN/blueos_widget_strings.xml   |  47 ++++++++
+ .../android/keyguard/KeyguardSliceView.java   |   3 +-
+ .../blueos/BlueOSScreenColorSampler.kt        |   2 +-
+ .../BlueOSKeyguardPreviewOverlay.kt           |  24 +++-
+ .../systemui/blueos/media/BlueOSMediaGlass.kt |  44 +++++--
+ .../wallpaper/BlueOSWallpaperWeather.kt       | 113 ++++++++++++++++--
+ .../widgets/BlueOSSummaryWidgetProvider.kt    |   4 +
+ .../blueos/widgets/BlueOSVisualizerService.kt |  10 +-
+ .../systemui/globalactions/ShutdownUi.java    |   6 +-
+ .../keyguard/KeyguardSliceProvider.java       |   6 +-
+ 30 files changed, 675 insertions(+), 27 deletions(-)
+ create mode 100644 packages/SystemUI/customization/res/values-es/blueos_strings.xml
+ create mode 100644 packages/SystemUI/customization/res/values-hi/blueos_strings.xml
+ create mode 100644 packages/SystemUI/customization/res/values-ja/blueos_strings.xml
+ create mode 100644 packages/SystemUI/customization/res/values-ko/blueos_strings.xml
+ create mode 100644 packages/SystemUI/customization/res/values-zh-rCN/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-es/blueos_08_strings.xml
+ create mode 100644 packages/SystemUI/res/values-es/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-es/blueos_widget_strings.xml
+ create mode 100644 packages/SystemUI/res/values-hi/blueos_08_strings.xml
+ create mode 100644 packages/SystemUI/res/values-hi/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-hi/blueos_widget_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ja/blueos_08_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ja/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ja/blueos_widget_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ko/blueos_08_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ko/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-ko/blueos_widget_strings.xml
+ create mode 100644 packages/SystemUI/res/values-zh-rCN/blueos_08_strings.xml
+ create mode 100644 packages/SystemUI/res/values-zh-rCN/blueos_strings.xml
+ create mode 100644 packages/SystemUI/res/values-zh-rCN/blueos_widget_strings.xml
+
+diff --git a/core/java/android/widget/BlueOSVisualizerView.java b/core/java/android/widget/BlueOSVisualizerView.java
+index b292142a0485..205c201e8c36 100644
+--- a/core/java/android/widget/BlueOSVisualizerView.java
++++ b/core/java/android/widget/BlueOSVisualizerView.java
+@@ -172,7 +172,17 @@ public class BlueOSVisualizerView extends View {
+     public void onVisibilityAggregated(boolean isVisible) {
+         super.onVisibilityAggregated(isVisible);
+         mVisible = isVisible;
+-        if (!isVisible) sRunning.remove(this);
++        if (!isVisible) {
++            sRunning.remove(this);
++            if (!mPlaying) {
++                Arrays.fill(mTarget, 0f);
++                Arrays.fill(mShown, 0f);
++            }
++        } else if (!mPlaying) {
++            // BlueOS 1.0.1: ensure bars never stay frozen if audio stopped while home was hidden.
++            Arrays.fill(mTarget, 0f);
++            Arrays.fill(mShown, 0f);
++        }
+         updateRunning();
+     }
+ 
+@@ -340,6 +350,9 @@ public class BlueOSVisualizerView extends View {
+             sRunning.add(this);
+             tick();
+         } else {
++            if (!running) {
++                Arrays.fill(mShown, 0f);
++            }
+             sRunning.remove(this);
+         }
+     }
+diff --git a/packages/SystemUI/customization/res/values-es/blueos_strings.xml b/packages/SystemUI/customization/res/values-es/blueos_strings.xml
+new file mode 100644
+index 000000000000..b5426e2d0a35
+--- /dev/null
++++ b/packages/SystemUI/customization/res/values-es/blueos_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS lock screen clocks -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="clock_blueos_halo_name">Halo</string>
++    <string name="clock_blueos_halo_description">Reloj de BlueOS con halo</string>
++    <!-- Moe clock + theme name -->
++    <string name="clock_blueos_moe_name">Moe: <xliff:g id="theme" example="moebooru" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <string name="clock_blueos_moe_description">Chicas sosteniendo los dígitos</string>
++    <!-- Moe theme: Blue Archive students with halos -->
++    <string name="clock_blueos_moe_kivotos">Kivotos</string>
++</resources>
+diff --git a/packages/SystemUI/customization/res/values-hi/blueos_strings.xml b/packages/SystemUI/customization/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 000000000000..fcb9d5acf1e8
+--- /dev/null
++++ b/packages/SystemUI/customization/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS lock screen clocks -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="clock_blueos_halo_name">हेलो</string>
++    <string name="clock_blueos_halo_description">हेलो वाली BlueOS घड़ी</string>
++    <!-- Moe clock + theme name -->
++    <string name="clock_blueos_moe_name">मोए: <xliff:g id="theme" example="moebooru" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <string name="clock_blueos_moe_description">अंकों को थामे लड़कियाँ</string>
++    <!-- Moe theme: Blue Archive students with halos -->
++    <string name="clock_blueos_moe_kivotos">किवोटोस</string>
++</resources>
+diff --git a/packages/SystemUI/customization/res/values-ja/blueos_strings.xml b/packages/SystemUI/customization/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 000000000000..d04669c8de3f
+--- /dev/null
++++ b/packages/SystemUI/customization/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS lock screen clocks -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="clock_blueos_halo_name">ヘイロー</string>
++    <string name="clock_blueos_halo_description">ヘイロー付きのBlueOS時計</string>
++    <!-- Moe clock + theme name -->
++    <string name="clock_blueos_moe_name">萌え: <xliff:g id="theme" example="moebooru" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <string name="clock_blueos_moe_description">数字を持つ女の子たち</string>
++    <!-- Moe theme: Blue Archive students with halos -->
++    <string name="clock_blueos_moe_kivotos">キヴォトス</string>
++</resources>
+diff --git a/packages/SystemUI/customization/res/values-ko/blueos_strings.xml b/packages/SystemUI/customization/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 000000000000..ce473b0762f5
+--- /dev/null
++++ b/packages/SystemUI/customization/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS lock screen clocks -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="clock_blueos_halo_name">헤일로</string>
++    <string name="clock_blueos_halo_description">헤일로가 있는 BlueOS 시계</string>
++    <!-- Moe clock + theme name -->
++    <string name="clock_blueos_moe_name">모에: <xliff:g id="theme" example="moebooru">%1$s</xliff:g></string>
++    <string name="clock_blueos_moe_description">숫자를 들고 있는 소녀들</string>
++    <!-- Moe theme: Blue Archive students with halos -->
++    <string name="clock_blueos_moe_kivotos">키보토스</string>
++</resources>
+diff --git a/packages/SystemUI/customization/res/values-zh-rCN/blueos_strings.xml b/packages/SystemUI/customization/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 000000000000..9b4e298e7fbd
+--- /dev/null
++++ b/packages/SystemUI/customization/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS lock screen clocks -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="clock_blueos_halo_name">光环</string>
++    <string name="clock_blueos_halo_description">带光环的 BlueOS 时钟</string>
++    <!-- Moe clock + theme name -->
++    <string name="clock_blueos_moe_name">萌系：<xliff:g id="theme" example="moebooru" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <string name="clock_blueos_moe_description">少女手捧数字</string>
++    <!-- Moe theme: Blue Archive students with halos -->
++    <string name="clock_blueos_moe_kivotos">基沃托斯</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-es/blueos_08_strings.xml b/packages/SystemUI/res/values-es/blueos_08_strings.xml
+new file mode 100644
+index 000000000000..aa29620594f2
+--- /dev/null
++++ b/packages/SystemUI/res/values-es/blueos_08_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS 0.8 widgets -->
++<resources>
++    <!-- the equalizer with no music: a calm state instead of an empty card -->
++    <string name="blueos_eq_idle">Silencio</string>
++    <string name="blueos_eq_idle_d">pon algo de música</string>
++    <!-- short labels under the quick toggles (the long ones stay the content descriptions) -->
++    <string name="blueos_toggles_label_flashlight">Linterna</string>
++    <string name="blueos_toggles_label_dnd">Silencio</string>
++    <string name="blueos_toggles_label_rotate">Giro</string>
++    <string name="blueos_toggles_label_dark">Oscuro</string>
++    <string name="blueos_toggles_label_saver">Ahorro</string>
++    <string name="blueos_lock_conversation">Conversación con el personaje</string>
++    <string name="blueos_lock_conversation_stop">Finalizar conversación con el personaje</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-es/blueos_strings.xml b/packages/SystemUI/res/values-es/blueos_strings.xml
+new file mode 100644
+index 000000000000..29ff2c15b5c0
+--- /dev/null
++++ b/packages/SystemUI/res/values-es/blueos_strings.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Power off / reboot screen -->
++    <string name="blueos_shutdown_greeting">Hasta pronto, Sensei</string>
++    <string name="blueos_reboot_greeting">Vuelvo enseguida, Sensei</string>
++
++    <!-- Lock screen: greeting above the date, by the time of day -->
++    <string name="blueos_greeting_morning">Buenos días, Sensei</string>
++    <string name="blueos_greeting_day">Buenas tardes, Sensei</string>
++    <string name="blueos_greeting_evening">Buenas noches, Sensei</string>
++    <string name="blueos_greeting_night">Buenas noches, Sensei</string>
++    <!-- Lock screen "what's next" card: the next alarm; its time -->
++    <string name="blueos_slice_alarm">Alarma <xliff:g id="time" example="08:30" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event that has started; when it ends -->
++    <string name="blueos_slice_event_now">Ahora, hasta las <xliff:g id="time" example="19:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event tomorrow; when it starts -->
++    <string name="blueos_slice_event_tomorrow">Mañana, <xliff:g id="time" example="10:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS 0.7.2 -->
++    <string name="blueos_sensei">Sensei</string>
++    <string name="blueos_character_volume">Volumen del personaje</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-es/blueos_widget_strings.xml b/packages/SystemUI/res/values-es/blueos_widget_strings.xml
+new file mode 100644
+index 000000000000..a9d2f5371499
+--- /dev/null
++++ b/packages/SystemUI/res/values-es/blueos_widget_strings.xml
+@@ -0,0 +1,47 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_battery_widget">Batería</string>
++    <string name="blueos_battery_widget_description">Carga del teléfono y los auriculares</string>
++    <string name="blueos_battery_widget_charging">Cargando</string>
++    <string name="blueos_battery_widget_headphones">Auriculares</string>
++    <!-- Battery widget while charging: time left until full -->
++    <string name="blueos_battery_widget_full_in">Completa en <xliff:g id="time" example="1:20">%1$s</xliff:g></string>
++    <string name="blueos_battery_widget_full">Cargada</string>
++
++    <string name="blueos_media_widget">Música</string>
++    <string name="blueos_media_widget_description">Lo que suena en cualquier app, con controles</string>
++    <string name="blueos_media_widget_idle">No se está reproduciendo nada</string>
++    <string name="blueos_media_widget_play">Reproducir</string>
++    <string name="blueos_media_widget_pause">Pausar</string>
++    <string name="blueos_media_widget_previous">Anterior</string>
++    <string name="blueos_media_widget_next">Siguiente</string>
++
++    <!-- Live equalizer widgets: they move to the music that is playing -->
++    <string name="blueos_eq_bars">Ecualizador: barras</string>
++    <string name="blueos_eq_bars_description">Barras que se mueven al ritmo de la música</string>
++    <string name="blueos_eq_ring">Ecualizador: halo</string>
++    <string name="blueos_eq_ring_description">Barras alrededor de la portada del álbum</string>
++    <string name="blueos_eq_wave">Ecualizador: onda</string>
++    <string name="blueos_eq_wave_description">Ondas que se mueven al ritmo de la música</string>
++    <string name="blueos_eq_full">Ecualizador: reproductor</string>
++    <string name="blueos_eq_full_description">La canción, reproducir / pausar y barras</string>
++
++    <!-- "Summary" widget: a greeting to Sensei, the date and what's next -->
++    <string name="blueos_summary_widget">Resumen</string>
++    <string name="blueos_summary_widget_description">Saludo, fecha y lo próximo en tu agenda</string>
++    <string name="blueos_summary_morning">"Buenos días, "</string>
++    <string name="blueos_summary_day">"Buenas tardes, "</string>
++    <string name="blueos_summary_evening">"Buenas noches, "</string>
++    <string name="blueos_summary_night">"Buenas noches, "</string>
++    <string name="blueos_summary_sensei">Sensei</string>
++
++    <!-- Quick toggles widget -->
++    <string name="blueos_toggles_widget">Accesos rápidos</string>
++    <string name="blueos_toggles_widget_description">Linterna, no molestar, giro automático, tema oscuro, ahorro de batería</string>
++    <string name="blueos_toggles_flashlight">Linterna</string>
++    <string name="blueos_toggles_dnd">No molestar</string>
++    <string name="blueos_toggles_rotate">Giro automático</string>
++    <string name="blueos_toggles_dark">Tema oscuro</string>
++    <string name="blueos_toggles_saver">Ahorro de batería</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-hi/blueos_08_strings.xml b/packages/SystemUI/res/values-hi/blueos_08_strings.xml
+new file mode 100644
+index 000000000000..a03ba06adc5e
+--- /dev/null
++++ b/packages/SystemUI/res/values-hi/blueos_08_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS 0.8 widgets -->
++<resources>
++    <!-- the equalizer with no music: a calm state instead of an empty card -->
++    <string name="blueos_eq_idle">शांति</string>
++    <string name="blueos_eq_idle_d">कोई संगीत चलाएँ</string>
++    <!-- short labels under the quick toggles (the long ones stay the content descriptions) -->
++    <string name="blueos_toggles_label_flashlight">फ़्लैशलाइट</string>
++    <string name="blueos_toggles_label_dnd">साइलेंट</string>
++    <string name="blueos_toggles_label_rotate">रोटेट</string>
++    <string name="blueos_toggles_label_dark">डार्क</string>
++    <string name="blueos_toggles_label_saver">सेवर</string>
++    <string name="blueos_lock_conversation">कैरेक्टर के साथ बातचीत</string>
++    <string name="blueos_lock_conversation_stop">कैरेक्टर के साथ बातचीत समाप्त करें</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-hi/blueos_strings.xml b/packages/SystemUI/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 000000000000..e70b352e4b21
+--- /dev/null
++++ b/packages/SystemUI/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Power off / reboot screen -->
++    <string name="blueos_shutdown_greeting">फिर मिलते हैं, सेंसेई</string>
++    <string name="blueos_reboot_greeting">अभी वापस आती हूँ, सेंसेई</string>
++
++    <!-- Lock screen: greeting above the date, by the time of day -->
++    <string name="blueos_greeting_morning">सुप्रभात, सेंसेई</string>
++    <string name="blueos_greeting_day">शुभ दोपहर, सेंसेई</string>
++    <string name="blueos_greeting_evening">शुभ संध्या, सेंसेई</string>
++    <string name="blueos_greeting_night">शुभ रात्रि, सेंसेई</string>
++    <!-- Lock screen "what's next" card: the next alarm; its time -->
++    <string name="blueos_slice_alarm">अलार्म <xliff:g id="time" example="08:30" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event that has started; when it ends -->
++    <string name="blueos_slice_event_now">अभी, <xliff:g id="time" example="19:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> तक</string>
++    <!-- "What's next" card: an event tomorrow; when it starts -->
++    <string name="blueos_slice_event_tomorrow">कल, <xliff:g id="time" example="10:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS 0.7.2 -->
++    <string name="blueos_sensei">सेंसेई</string>
++    <string name="blueos_character_volume">कैरेक्टर वॉल्यूम</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-hi/blueos_widget_strings.xml b/packages/SystemUI/res/values-hi/blueos_widget_strings.xml
+new file mode 100644
+index 000000000000..1c8ca123911f
+--- /dev/null
++++ b/packages/SystemUI/res/values-hi/blueos_widget_strings.xml
+@@ -0,0 +1,47 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_battery_widget">बैटरी</string>
++    <string name="blueos_battery_widget_description">फ़ोन और हेडफ़ोन की बैटरी</string>
++    <string name="blueos_battery_widget_charging">चार्ज हो रहा है</string>
++    <string name="blueos_battery_widget_headphones">हेडफ़ोन</string>
++    <!-- Battery widget while charging: time left until full -->
++    <string name="blueos_battery_widget_full_in"><xliff:g id="time" example="1:20">%1$s</xliff:g> में फुल</string>
++    <string name="blueos_battery_widget_full">फुल चार्ज</string>
++
++    <string name="blueos_media_widget">संगीत</string>
++    <string name="blueos_media_widget_description">किसी भी ऐप में चल रहा संगीत, नियंत्रणों के साथ</string>
++    <string name="blueos_media_widget_idle">कुछ भी नहीं चल रहा</string>
++    <string name="blueos_media_widget_play">चलाएँ</string>
++    <string name="blueos_media_widget_pause">रोकें</string>
++    <string name="blueos_media_widget_previous">पिछला</string>
++    <string name="blueos_media_widget_next">अगला</string>
++
++    <!-- Live equalizer widgets: they move to the music that is playing -->
++    <string name="blueos_eq_bars">इक्वलाइज़र: बार्स</string>
++    <string name="blueos_eq_bars_description">संगीत की धुन पर हिलने वाले बार्स</string>
++    <string name="blueos_eq_ring">इक्वलाइज़र: हेलो</string>
++    <string name="blueos_eq_ring_description">एल्बम आर्ट के चारों ओर बार्स</string>
++    <string name="blueos_eq_wave">इक्वलाइज़र: तरंग</string>
++    <string name="blueos_eq_wave_description">संगीत की धुन पर लहराती तरंगें</string>
++    <string name="blueos_eq_full">इक्वलाइज़र: प्लेयर</string>
++    <string name="blueos_eq_full_description">ट्रैक, प्ले / पॉज़ और बार्स</string>
++
++    <!-- "Summary" widget: a greeting to Sensei, the date and what's next -->
++    <string name="blueos_summary_widget">सारांश</string>
++    <string name="blueos_summary_widget_description">अभिवादन, तारीख और आगे क्या है</string>
++    <string name="blueos_summary_morning">"सुप्रभात, "</string>
++    <string name="blueos_summary_day">"शुभ दोपहर, "</string>
++    <string name="blueos_summary_evening">"शुभ संध्या, "</string>
++    <string name="blueos_summary_night">"शुभ रात्रि, "</string>
++    <string name="blueos_summary_sensei">सेंसेई</string>
++
++    <!-- Quick toggles widget -->
++    <string name="blueos_toggles_widget">क्विक टॉगल</string>
++    <string name="blueos_toggles_widget_description">फ़्लैशलाइट, डू नॉट डिस्टर्ब, ऑटो-रोटेट, डार्क थीम, बैटरी सेवर</string>
++    <string name="blueos_toggles_flashlight">फ़्लैशलाइट</string>
++    <string name="blueos_toggles_dnd">डू नॉट डिस्टर्ब</string>
++    <string name="blueos_toggles_rotate">ऑटो-रोटेट</string>
++    <string name="blueos_toggles_dark">डार्क थीम</string>
++    <string name="blueos_toggles_saver">बैटरी सेवर</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ja/blueos_08_strings.xml b/packages/SystemUI/res/values-ja/blueos_08_strings.xml
+new file mode 100644
+index 000000000000..60db5ced43e7
+--- /dev/null
++++ b/packages/SystemUI/res/values-ja/blueos_08_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS 0.8 widgets -->
++<resources>
++    <!-- the equalizer with no music: a calm state instead of an empty card -->
++    <string name="blueos_eq_idle">静寂</string>
++    <string name="blueos_eq_idle_d">音楽を再生してください</string>
++    <!-- short labels under the quick toggles (the long ones stay the content descriptions) -->
++    <string name="blueos_toggles_label_flashlight">ライト</string>
++    <string name="blueos_toggles_label_dnd">サイレント</string>
++    <string name="blueos_toggles_label_rotate">回転</string>
++    <string name="blueos_toggles_label_dark">ダーク</string>
++    <string name="blueos_toggles_label_saver">省電力</string>
++    <string name="blueos_lock_conversation">キャラクターと会話</string>
++    <string name="blueos_lock_conversation_stop">キャラクターとの会話を終了</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ja/blueos_strings.xml b/packages/SystemUI/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 000000000000..21cf2f0e1f37
+--- /dev/null
++++ b/packages/SystemUI/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Power off / reboot screen -->
++    <string name="blueos_shutdown_greeting">またお会いしましょうね、先生</string>
++    <string name="blueos_reboot_greeting">すぐ戻りますね、先生</string>
++
++    <!-- Lock screen: greeting above the date, by the time of day -->
++    <string name="blueos_greeting_morning">おはようございます、先生</string>
++    <string name="blueos_greeting_day">こんにちは、先生</string>
++    <string name="blueos_greeting_evening">こんばんは、先生</string>
++    <string name="blueos_greeting_night">おやすみなさい、先生</string>
++    <!-- Lock screen "what's next" card: the next alarm; its time -->
++    <string name="blueos_slice_alarm">アラーム <xliff:g id="time" example="08:30" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event that has started; when it ends -->
++    <string name="blueos_slice_event_now">進行中 · <xliff:g id="time" example="19:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g>まで</string>
++    <!-- "What's next" card: an event tomorrow; when it starts -->
++    <string name="blueos_slice_event_tomorrow">明日 <xliff:g id="time" example="10:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS 0.7.2 -->
++    <string name="blueos_sensei">先生</string>
++    <string name="blueos_character_volume">キャラクター音量</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ja/blueos_widget_strings.xml b/packages/SystemUI/res/values-ja/blueos_widget_strings.xml
+new file mode 100644
+index 000000000000..adc1cf03386e
+--- /dev/null
++++ b/packages/SystemUI/res/values-ja/blueos_widget_strings.xml
+@@ -0,0 +1,47 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_battery_widget">バッテリー</string>
++    <string name="blueos_battery_widget_description">スマホとヘッドホンのバッテリー残量</string>
++    <string name="blueos_battery_widget_charging">充電中</string>
++    <string name="blueos_battery_widget_headphones">ヘッドホン</string>
++    <!-- Battery widget while charging: time left until full -->
++    <string name="blueos_battery_widget_full_in">充電完了まで <xliff:g id="time" example="1:20">%1$s</xliff:g></string>
++    <string name="blueos_battery_widget_full">充電完了</string>
++
++    <string name="blueos_media_widget">ミュージック</string>
++    <string name="blueos_media_widget_description">再生中のメディアを操作できるプレイヤー</string>
++    <string name="blueos_media_widget_idle">再生中のメディアなし</string>
++    <string name="blueos_media_widget_play">再生</string>
++    <string name="blueos_media_widget_pause">一時停止</string>
++    <string name="blueos_media_widget_previous">前へ</string>
++    <string name="blueos_media_widget_next">次へ</string>
++
++    <!-- Live equalizer widgets: they move to the music that is playing -->
++    <string name="blueos_eq_bars">イコライザー：バー</string>
++    <string name="blueos_eq_bars_description">音楽に合わせて動くバー</string>
++    <string name="blueos_eq_ring">イコライザー：ヘイロー</string>
++    <string name="blueos_eq_ring_description">ジャケットの周りで動くバー</string>
++    <string name="blueos_eq_wave">イコライザー：ウェーブ</string>
++    <string name="blueos_eq_wave_description">音楽に合わせて動く波</string>
++    <string name="blueos_eq_full">イコライザー：プレイヤー</string>
++    <string name="blueos_eq_full_description">曲名、再生/一時停止、イコライザーバー</string>
++
++    <!-- "Summary" widget: a greeting to Sensei, the date and what's next -->
++    <string name="blueos_summary_widget">サマリー</string>
++    <string name="blueos_summary_widget_description">挨拶、日付、次の予定を表示</string>
++    <string name="blueos_summary_morning">"おはようございます、"</string>
++    <string name="blueos_summary_day">"こんにちは、"</string>
++    <string name="blueos_summary_evening">"こんばんは、"</string>
++    <string name="blueos_summary_night">"おやすみなさい、"</string>
++    <string name="blueos_summary_sensei">先生</string>
++
++    <!-- Quick toggles widget -->
++    <string name="blueos_toggles_widget">クイックトグル</string>
++    <string name="blueos_toggles_widget_description">ライト、サイレントモード、自動回転、ダークテーマ、バッテリーセーバー</string>
++    <string name="blueos_toggles_flashlight">ライト</string>
++    <string name="blueos_toggles_dnd">サイレントモード</string>
++    <string name="blueos_toggles_rotate">自動回転</string>
++    <string name="blueos_toggles_dark">ダークテーマ</string>
++    <string name="blueos_toggles_saver">バッテリーセーバー</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ko/blueos_08_strings.xml b/packages/SystemUI/res/values-ko/blueos_08_strings.xml
+new file mode 100644
+index 000000000000..bd0775dee27e
+--- /dev/null
++++ b/packages/SystemUI/res/values-ko/blueos_08_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS 0.8 widgets -->
++<resources>
++    <!-- the equalizer with no music: a calm state instead of an empty card -->
++    <string name="blueos_eq_idle">고요함</string>
++    <string name="blueos_eq_idle_d">음악을 재생해 보세요</string>
++    <!-- short labels under the quick toggles (the long ones stay the content descriptions) -->
++    <string name="blueos_toggles_label_flashlight">손전등</string>
++    <string name="blueos_toggles_label_dnd">무음</string>
++    <string name="blueos_toggles_label_rotate">회전</string>
++    <string name="blueos_toggles_label_dark">다크</string>
++    <string name="blueos_toggles_label_saver">절전</string>
++    <string name="blueos_lock_conversation">캐릭터와 대화</string>
++    <string name="blueos_lock_conversation_stop">캐릭터 대화 종료</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ko/blueos_strings.xml b/packages/SystemUI/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 000000000000..cd4ab1c43e44
+--- /dev/null
++++ b/packages/SystemUI/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Power off / reboot screen -->
++    <string name="blueos_shutdown_greeting">또 뵈어요, 선생님</string>
++    <string name="blueos_reboot_greeting">금방 돌아올게요, 선생님</string>
++
++    <!-- Lock screen: greeting above the date, by the time of day -->
++    <string name="blueos_greeting_morning">좋은 아침이에요, 선생님</string>
++    <string name="blueos_greeting_day">좋은 오후예요, 선생님</string>
++    <string name="blueos_greeting_evening">좋은 저녁이에요, 선생님</string>
++    <string name="blueos_greeting_night">안녕히 주무세요, 선생님</string>
++    <!-- Lock screen "what's next" card: the next alarm; its time -->
++    <string name="blueos_slice_alarm">알람 <xliff:g id="time" example="08:30">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event that has started; when it ends -->
++    <string name="blueos_slice_event_now">진행 중, <xliff:g id="time" example="19:00">%1$s</xliff:g>까지</string>
++    <!-- "What's next" card: an event tomorrow; when it starts -->
++    <string name="blueos_slice_event_tomorrow">내일, <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++    <!-- BlueOS 0.7.2 -->
++    <string name="blueos_sensei">선생님</string>
++    <string name="blueos_character_volume">캐릭터 음량</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-ko/blueos_widget_strings.xml b/packages/SystemUI/res/values-ko/blueos_widget_strings.xml
+new file mode 100644
+index 000000000000..7bd86fcc988c
+--- /dev/null
++++ b/packages/SystemUI/res/values-ko/blueos_widget_strings.xml
+@@ -0,0 +1,47 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_battery_widget">배터리</string>
++    <string name="blueos_battery_widget_description">휴대전화와 헤드폰 배터리 잔량</string>
++    <string name="blueos_battery_widget_charging">충전 중</string>
++    <string name="blueos_battery_widget_headphones">헤드폰</string>
++    <!-- Battery widget while charging: time left until full -->
++    <string name="blueos_battery_widget_full_in">완충까지 <xliff:g id="time" example="1:20">%1$s</xliff:g></string>
++    <string name="blueos_battery_widget_full">충전 완료</string>
++
++    <string name="blueos_media_widget">음악</string>
++    <string name="blueos_media_widget_description">모든 앱에서 재생 중인 음악과 제어 버튼</string>
++    <string name="blueos_media_widget_idle">재생 중인 음악 없음</string>
++    <string name="blueos_media_widget_play">재생</string>
++    <string name="blueos_media_widget_pause">일시정지</string>
++    <string name="blueos_media_widget_previous">이전 곡</string>
++    <string name="blueos_media_widget_next">다음 곡</string>
++
++    <!-- Live equalizer widgets: they move to the music that is playing -->
++    <string name="blueos_eq_bars">이퀄라이저: 막대</string>
++    <string name="blueos_eq_bars_description">음악에 맞춰 움직이는 막대</string>
++    <string name="blueos_eq_ring">이퀄라이저: 헤일로</string>
++    <string name="blueos_eq_ring_description">앨범 아트 주변을 감싸는 막대</string>
++    <string name="blueos_eq_wave">이퀄라이저: 물결</string>
++    <string name="blueos_eq_wave_description">음악에 맞춰 흐르는 물결</string>
++    <string name="blueos_eq_full">이퀄라이저: 플레이어</string>
++    <string name="blueos_eq_full_description">곡 정보, 재생/일시정지 및 막대</string>
++
++    <!-- "Summary" widget: a greeting to Sensei, the date and what's next -->
++    <string name="blueos_summary_widget">요약</string>
++    <string name="blueos_summary_widget_description">인사말, 날짜 및 다음 일정</string>
++    <string name="blueos_summary_morning">"좋은 아침이에요, "</string>
++    <string name="blueos_summary_day">"좋은 오후예요, "</string>
++    <string name="blueos_summary_evening">"좋은 저녁이에요, "</string>
++    <string name="blueos_summary_night">"안녕히 주무세요, "</string>
++    <string name="blueos_summary_sensei">선생님</string>
++
++    <!-- Quick toggles widget -->
++    <string name="blueos_toggles_widget">빠른 토글</string>
++    <string name="blueos_toggles_widget_description">손전등, 방해 금지, 자동 회전, 다크 테마, 배터리 절약</string>
++    <string name="blueos_toggles_flashlight">손전등</string>
++    <string name="blueos_toggles_dnd">방해 금지</string>
++    <string name="blueos_toggles_rotate">자동 회전</string>
++    <string name="blueos_toggles_dark">다크 테마</string>
++    <string name="blueos_toggles_saver">배터리 절약</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-zh-rCN/blueos_08_strings.xml b/packages/SystemUI/res/values-zh-rCN/blueos_08_strings.xml
+new file mode 100644
+index 000000000000..aea80e556435
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rCN/blueos_08_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS 0.8 widgets -->
++<resources>
++    <!-- the equalizer with no music: a calm state instead of an empty card -->
++    <string name="blueos_eq_idle">静谧</string>
++    <string name="blueos_eq_idle_d">播放点音乐吧</string>
++    <!-- short labels under the quick toggles (the long ones stay the content descriptions) -->
++    <string name="blueos_toggles_label_flashlight">手电筒</string>
++    <string name="blueos_toggles_label_dnd">勿扰</string>
++    <string name="blueos_toggles_label_rotate">旋转</string>
++    <string name="blueos_toggles_label_dark">深色</string>
++    <string name="blueos_toggles_label_saver">省电</string>
++    <string name="blueos_lock_conversation">与角色对话</string>
++    <string name="blueos_lock_conversation_stop">结束与角色对话</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-zh-rCN/blueos_strings.xml b/packages/SystemUI/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 000000000000..2a90c42bf08d
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <!-- Power off / reboot screen -->
++    <string name="blueos_shutdown_greeting">再见，老师</string>
++    <string name="blueos_reboot_greeting">马上回来，老师</string>
++
++    <!-- Lock screen: greeting above the date, by the time of day -->
++    <string name="blueos_greeting_morning">早上好，老师</string>
++    <string name="blueos_greeting_day">下午好，老师</string>
++    <string name="blueos_greeting_evening">晚上好，老师</string>
++    <string name="blueos_greeting_night">晚安，老师</string>
++    <!-- Lock screen "what's next" card: the next alarm; its time -->
++    <string name="blueos_slice_alarm">闹钟 <xliff:g id="time" example="08:30" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event that has started; when it ends -->
++    <string name="blueos_slice_event_now">正在进行，至 <xliff:g id="time" example="19:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- "What's next" card: an event tomorrow; when it starts -->
++    <string name="blueos_slice_event_tomorrow">明天 <xliff:g id="time" example="10:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS 0.7.2 -->
++    <string name="blueos_sensei">老师</string>
++    <string name="blueos_character_volume">角色音量</string>
++</resources>
+diff --git a/packages/SystemUI/res/values-zh-rCN/blueos_widget_strings.xml b/packages/SystemUI/res/values-zh-rCN/blueos_widget_strings.xml
+new file mode 100644
+index 000000000000..b3380bb62a85
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rCN/blueos_widget_strings.xml
+@@ -0,0 +1,47 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_battery_widget">电池</string>
++    <string name="blueos_battery_widget_description">手机与耳机电量</string>
++    <string name="blueos_battery_widget_charging">充电中</string>
++    <string name="blueos_battery_widget_headphones">耳机</string>
++    <!-- Battery widget while charging: time left until full -->
++    <string name="blueos_battery_widget_full_in"><xliff:g id="time" example="1:20">%1$s</xliff:g> 后充满</string>
++    <string name="blueos_battery_widget_full">已充满</string>
++
++    <string name="blueos_media_widget">音乐</string>
++    <string name="blueos_media_widget_description">显示任意应用正在播放的音乐并提供控制</string>
++    <string name="blueos_media_widget_idle">当前未播放音乐</string>
++    <string name="blueos_media_widget_play">播放</string>
++    <string name="blueos_media_widget_pause">暂停</string>
++    <string name="blueos_media_widget_previous">上一曲</string>
++    <string name="blueos_media_widget_next">下一曲</string>
++
++    <!-- Live equalizer widgets: they move to the music that is playing -->
++    <string name="blueos_eq_bars">均衡器：柱状</string>
++    <string name="blueos_eq_bars_description">随音乐律动的频谱柱</string>
++    <string name="blueos_eq_ring">均衡器：光环</string>
++    <string name="blueos_eq_ring_description">环绕专辑封面的律动频谱</string>
++    <string name="blueos_eq_wave">均衡器：波浪</string>
++    <string name="blueos_eq_wave_description">随音乐起伏的波浪</string>
++    <string name="blueos_eq_full">均衡器：播放器</string>
++    <string name="blueos_eq_full_description">曲目、播放/暂停与律动频谱</string>
++
++    <!-- "Summary" widget: a greeting to Sensei, the date and what's next -->
++    <string name="blueos_summary_widget">摘要</string>
++    <string name="blueos_summary_widget_description">问候、日期与接下来的日程</string>
++    <string name="blueos_summary_morning">早上好，</string>
++    <string name="blueos_summary_day">下午好，</string>
++    <string name="blueos_summary_evening">晚上好，</string>
++    <string name="blueos_summary_night">晚安，</string>
++    <string name="blueos_summary_sensei">老师</string>
++
++    <!-- Quick toggles widget -->
++    <string name="blueos_toggles_widget">快捷开关</string>
++    <string name="blueos_toggles_widget_description">手电筒、勿扰模式、自动旋转、深色主题、省电模式</string>
++    <string name="blueos_toggles_flashlight">手电筒</string>
++    <string name="blueos_toggles_dnd">勿扰模式</string>
++    <string name="blueos_toggles_rotate">自动旋转</string>
++    <string name="blueos_toggles_dark">深色主题</string>
++    <string name="blueos_toggles_saver">省电模式</string>
++</resources>
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
+index 8cc0ccb31884..65e938a63346 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardSliceView.java
+@@ -183,7 +183,8 @@ public class KeyguardSliceView extends LinearLayout {
+         // style falls back to a synthesized bold — like the Summary widget's greeting
+         mTitle.setTypeface(android.graphics.Typeface.create(mTitleTypeface, android.graphics.Typeface.BOLD));
+         final SpannableStringBuilder s = new SpannableStringBuilder(text);
+-        final String name = mContext.getString(R.string.blueos_sensei);
++        final String name = org.blueos.arona.BlueOSSettings.userName(
++                mContext.getContentResolver(), mContext.getString(R.string.blueos_sensei));
+         final int at = text.toString().lastIndexOf(name);
+         if (at >= 0) {
+             s.setSpan(new android.text.style.ForegroundColorSpan(blueOSDetail(false)), at, at + name.length(),
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/BlueOSScreenColorSampler.kt b/packages/SystemUI/src/com/android/systemui/blueos/BlueOSScreenColorSampler.kt
+index 14068193a1b0..d3b133f08c24 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/BlueOSScreenColorSampler.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/BlueOSScreenColorSampler.kt
+@@ -170,7 +170,7 @@ object BlueOSScreenColorSampler {
+         return try {
+             val builder = ScreenCaptureInternal.CaptureArgs.Builder()
+                 .setSourceCrop(crop)
+-                .setFrameScale(0.15f)
++                .setFrameScale(0.12f)
+             if (excludeSc != null) {
+                 builder.setExcludeLayers(arrayOf(excludeSc))
+             }
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
+index e570dd0a3e78..73a9b0e90231 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
+@@ -15,6 +15,7 @@ import android.graphics.LinearGradient
+ import android.graphics.Paint
+ import android.graphics.Path
+ import android.graphics.RectF
++import android.graphics.RenderEffect
+ import android.graphics.RenderNode
+ import android.graphics.RuntimeShader
+ import android.graphics.Shader
+@@ -95,8 +96,23 @@ class BlueOSWallpaperEffectsPreviewView(
+ 
+     private val blackBg: Bitmap = Bitmap.createBitmap(intArrayOf(Color.BLACK), 1, 1, Bitmap.Config.ARGB_8888)
+     private val emptyFg: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ALPHA_8)
++    // BlueOS 1.0.1: BlendMode.SCREEN against a separate transparent SurfaceView outputs opaque black (alpha=1, rgb=0)
++    // everywhere the shader draws blackBg, hiding the wallpaper underneath. Convert luminance to alpha instead so
++    // black background stays 100% transparent while bright weather particles composite cleanly over the wallpaper.
++    private val lumaAlphaShader by lazy {
++        RuntimeShader(
++            """
++            uniform shader uContent;
++            half4 main(float2 p) {
++                half4 c = uContent.eval(p);
++                half a = max(c.r, max(c.g, c.b));
++                return half4(c.rgb, a);
++            }
++            """.trimIndent(),
++        )
++    }
+     private val effectNode = RenderNode("BlueOSPreviewWx").apply {
+-        setUseCompositingLayer(true, Paint().apply { blendMode = BlendMode.SCREEN })
++        setRenderEffect(RenderEffect.createRuntimeShaderEffect(lumaAlphaShader, "uContent"))
+     }
+     private val paint = Paint()
+     private val eqPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+@@ -741,7 +757,7 @@ class BlueOSKeyguardPreviewOverlay(
+             listOf(
+                 K.ARONA_SHOW, K.ARONA_MODE, K.ARONA_CUSTOM, K.ARONA_SLEEP, K.CHARACTER,
+                 K.WEATHER, K.WEATHER_F, K.WEATHER_LOCK,
+-                K.LOCK_GREETING_STYLE, K.LOCK_DATE_STYLE, K.LOCK_TEXT_COLOR,
++                K.LOCK_GREETING_STYLE, K.LOCK_DATE_STYLE, K.LOCK_TEXT_COLOR, K.USER_NAME,
+                 K.COLOR_LOCK_DIGITS, K.COLOR_LOCK_TEXT, K.COLOR_LOCK_HALO,
+                 K.COLOR_LOCK_SENSEI, K.COLOR_LOCK_WEATHER,
+             ),
+@@ -828,7 +844,7 @@ class BlueOSKeyguardPreviewOverlay(
+             hour in 17..22 -> R.string.blueos_greeting_evening
+             else -> R.string.blueos_greeting_night
+         }
+-        val text = context.getString(greetRes)
++        val text = K.applyUserName(cr, context.getString(greetRes))
+         val textColor = BlueOSColorRoles.lockText(context)
+         val senseiColor = BlueOSColorRoles.lockSensei(context)
+         val baseFont = Typeface.create("google-sans-text", Typeface.NORMAL)
+@@ -836,7 +852,7 @@ class BlueOSKeyguardPreviewOverlay(
+         if (K.int(cr, K.LOCK_GREETING_STYLE) != 0) {
+             greetingText.typeface = Typeface.create(baseFont, Typeface.BOLD)
+             val ssb = SpannableStringBuilder(text)
+-            val sensei = context.getString(R.string.blueos_sensei)
++            val sensei = K.userName(cr, context.getString(R.string.blueos_sensei))
+             val at = text.lastIndexOf(sensei)
+             if (at >= 0) {
+                 ssb.setSpan(
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+index baad8dce5297..703831ce9fd3 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+@@ -379,11 +379,14 @@ object BlueOSDynamicIsland {
+     private var lastDisplayRotation = android.view.Surface.ROTATION_0
+     private var dynamicPalette: com.android.systemui.blueos.BlueOSScreenColorSampler.AdaptivePalette? = null
+     private var samplingInFlight = false
++    private var pendingForcedSample = false
+     private var lastSampleElapsed = 0L
+     private var landscapeAutoHidden = false
+     private var lastLandscapeWakeSig = ""
+     private var restoreOverlayRot = -1
+     private val tmpMappedRect = RectF()
++    private val taskSampleBurst1 = Runnable { requestDynamicSample(force = true) }
++    private val taskSampleBurst2 = Runnable { requestDynamicSample(force = true) }
+     private val landscapeAutoHide = Runnable {
+         if (!started || landscapeAutoHidden || expanded) return@Runnable
+         val rot = currentRotation()
+@@ -397,16 +400,22 @@ object BlueOSDynamicIsland {
+     private val adaptiveTicker = object : Runnable {
+         override fun run() {
+             if (!started || root == null || hiding || !awake || dozing || !isDynamicStyle() || useHomeWidgetStyle()) return
+-            requestDynamicSample(force = false)
+-            mainHandler.postDelayed(this, 1500L)
++            if (com.android.systemui.blueos.BlueOSScreenColorSampler.shouldSampleNow(appCtx)) {
++                requestDynamicSample(force = false)
++            }
++            mainHandler.postDelayed(this, 320L)
+         }
+     }
+     private val taskChangeListener = Runnable {
+         if (!started || root == null || hiding || !awake || dozing || !isDynamicStyle()) return@Runnable
+         lastBgKey = ""
+         updateAppearanceAndContent()
++        mainHandler.removeCallbacks(taskSampleBurst1)
++        mainHandler.removeCallbacks(taskSampleBurst2)
+         if (!useHomeWidgetStyle()) {
+             requestDynamicSample(force = true)
++            mainHandler.postDelayed(taskSampleBurst1, 140L)
++            mainHandler.postDelayed(taskSampleBurst2, 380L)
+         }
+     }
+     private val lobbyListener = Runnable {
+@@ -1419,8 +1428,13 @@ object BlueOSDynamicIsland {
+         if (!started || !isDynamicStyle() || useHomeWidgetStyle() || !awake || dozing) return
+         if (morphAnim != null || presenceAnim != null) return
+         val now = SystemClock.elapsedRealtime()
+-        if (!force && (samplingInFlight || now - lastSampleElapsed < 1100L)) return
++        if (samplingInFlight) {
++            if (force) pendingForcedSample = true
++            return
++        }
++        if (!force && now - lastSampleElapsed < 220L) return
+         samplingInFlight = true
++        pendingForcedSample = false
+         lastSampleElapsed = now
+ 
+         val geom = computeCutoutGeom()
+@@ -1458,11 +1472,13 @@ object BlueOSDynamicIsland {
+             fillAlphaFraction = 0.86f,
+         ) { palette ->
+             samplingInFlight = false
++            val rerunForced = pendingForcedSample
++            pendingForcedSample = false
+             if (!started || !isDynamicStyle()) return@sampleAsync
+             val prev = dynamicPalette
+             val changed = prev == null ||
+                 prev.isLight != palette.isLight ||
+-                com.android.systemui.blueos.BlueOSScreenColorSampler.colorDistance(prev.rawSampleRgb, palette.rawSampleRgb) > 16
++                com.android.systemui.blueos.BlueOSScreenColorSampler.colorDistance(prev.rawSampleRgb, palette.rawSampleRgb) > 10
+             dynamicPalette = palette
+             if (changed && root != null && !hiding) {
+                 lastBgKey = ""
+@@ -1470,6 +1486,9 @@ object BlueOSDynamicIsland {
+                 lastExpKey = ""
+                 updateAppearanceAndContent()
+             }
++            if (rerunForced && root != null && !hiding && !useHomeWidgetStyle()) {
++                mainHandler.post { requestDynamicSample(force = true) }
++            }
+         }
+     }
+ 
+@@ -1845,7 +1864,7 @@ object BlueOSDynamicIsland {
+             }
+             if (!useHomeWidgetStyle()) {
+                 requestDynamicSample(force = wasHidden)
+-                mainHandler.postDelayed(adaptiveTicker, 1500L)
++                mainHandler.postDelayed(adaptiveTicker, 320L)
+             }
+         }
+         mainHandler.removeCallbacks(landscapeAutoHide)
+@@ -1864,6 +1883,9 @@ object BlueOSDynamicIsland {
+ 
+     private fun destroyOverlayImmediate() {
+         mainHandler.removeCallbacks(adaptiveTicker)
++        mainHandler.removeCallbacks(taskSampleBurst1)
++        mainHandler.removeCallbacks(taskSampleBurst2)
++        pendingForcedSample = false
+         mainHandler.removeCallbacks(landscapeAutoHide)
+         mainHandler.removeCallbacks(ticker)
+         mainHandler.removeCallbacks(autoCollapse)
+@@ -1983,7 +2005,10 @@ object BlueOSDynamicIsland {
+                 presenceProgress = 1f
+                 updateMorphClipState()
+                 drawMorph()
+-                if (started && root != null && !hiding) updateAppearanceAndContent()
++                if (started && root != null && !hiding) {
++                    updateAppearanceAndContent()
++                    if (isDynamicStyle() && !useHomeWidgetStyle()) requestDynamicSample(force = true)
++                }
+             }
+         })
+         presenceAnim = anim
+@@ -2031,7 +2056,10 @@ object BlueOSDynamicIsland {
+             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                 override fun onViewAttachedToWindow(v: View) {
+                     lastBgKey = ""
+-                    if (started && root != null && !hiding) updateAppearanceAndContent()
++                    if (started && root != null && !hiding) {
++                    updateAppearanceAndContent()
++                    if (isDynamicStyle() && !useHomeWidgetStyle()) requestDynamicSample(force = true)
++                }
+                 }
+                 override fun onViewDetachedFromWindow(v: View) {}
+             })
+@@ -3063,7 +3091,7 @@ object BlueOSDynamicIsland {
+                 rebuildCardAndBubbleSurface(card, seedSpec, resolved.blurPx, cDim)
+             }
+             themeAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+-                duration = 420L
++                duration = 200L
+                 interpolator = themeInterpolator
+                 addUpdateListener {
+                     val f = it.animatedValue as Float
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt b/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
+index 375860edd0ff..8af76e0ce68c 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
+@@ -192,6 +192,7 @@ class BlueOSWallpaperWeather(
+             size = SizeF(surfaceWidth.toFloat(), surfaceHeight.toFloat())
+             releaseEffect()
+             sceneValid = false
++            fullRepaintFrames = max(fullRepaintFrames, 3)
+         }
+         handler.post { update(reprocess = false) }
+     }
+@@ -330,6 +331,12 @@ class BlueOSWallpaperWeather(
+     private var eqColor = 0
+     private var eqColorLocked = false
+     private var eqColorAt = 0L
++    /** True while at least one surface buffer may still contain equalizer pixels. */
++    private var eqDrawn = false
++    /** Number of upcoming frames that must repaint the entire surface without clipRect (covers triple-buffering). */
++    private var fullRepaintFrames = 0
++    private val lastLiveBox = Rect()
++    private var lastDisplayRotation = -1
+ 
+     private fun readEq() {
+         eqWhere = K.int(cr, K.WALL_EQ)
+@@ -343,7 +350,29 @@ class BlueOSWallpaperWeather(
+     /** The equalizer belongs on the screen showing now (home = bit 1, lock = bit 2). */
+     private fun eqHere() = (eqWhere and if (locked) 2 else 1) != 0
+ 
+-    private val beatListener = Runnable { handler.post { updateRunning() } }
++    private val beatListener = Runnable {
++        handler.post {
++            updateRunning()
++            // BlueOS 1.0.1: when music stops and beat.visible drops to false, updateRunning() stops the
++            // Choreographer loop without drawing a final clean frame, leaving the equalizer frozen on screen.
++            flushCleanBuffersIfNeeded()
++        }
++    }
++
++    private fun flushCleanBuffersIfNeeded() {
++        val needClean = synchronized(lock) {
++            if (sharp == null) false
++            else (eqDrawn && (!eqHere() || !beat.visible)) || fullRepaintFrames > 0
++        }
++        if (visible && screenOn && !running && needClean) {
++            val count = synchronized(lock) {
++                val n = max(fullRepaintFrames, if (eqDrawn && (!eqHere() || !beat.visible)) 3 else 0)
++                fullRepaintFrames = 0
++                n
++            }.coerceIn(1, 3)
++            repeat(count) { render(::drawFrame) }
++        }
++    }
+ 
+     private val displayListener = object : DisplayManager.DisplayListener {
+         override fun onDisplayAdded(id: Int) {}
+@@ -351,13 +380,27 @@ class BlueOSWallpaperWeather(
+         override fun onDisplayChanged(id: Int) {
+             val d = context.display ?: return
+             if (id != d.displayId) return
++            val rot = d.rotation
++            val rotChanged = lastDisplayRotation != -1 && rot != lastDisplayRotation
++            lastDisplayRotation = rot
++            if (rotChanged) {
++                synchronized(lock) {
++                    sceneValid = false
++                    fullRepaintFrames = 3
++                }
++            }
+             // the always-on display keeps the wallpaper «visible» — nothing to animate there
+             val on = d.state == Display.STATE_ON
+-            if (on == screenOn) return
++            if (on == screenOn) {
++                if (rotChanged) flushCleanBuffersIfNeeded()
++                return
++            }
+             screenOn = on
+             if (!on) finishFade()
++            else synchronized(lock) { fullRepaintFrames = max(fullRepaintFrames, 2) }
+             updateSensor()
+             updateRunning()
++            if (on) flushCleanBuffersIfNeeded()
+         }
+     }
+ 
+@@ -476,6 +519,7 @@ class BlueOSWallpaperWeather(
+                 locked = l
+                 eqColorAt = 0L
+                 jellySim?.up()
++                fullRepaintFrames = max(fullRepaintFrames, 2)
+                 // the look may stay the same while the equalizer comes or goes: run / draw anyway
+                 val to = target()
+                 if (to != null && to !== shown) {
+@@ -498,9 +542,19 @@ class BlueOSWallpaperWeather(
+     fun setVisible(v: Boolean) {
+         handler.post {
+             visible = v
+-            if (!v) finishFade()
++            if (!v) {
++                finishFade()
++            } else {
++                // BlueOS 1.0.1: returning from a landscape app or after audio stopped while hidden can leave
++                // stale clipped equalizer pixels in the swapchain; force full-surface repaints.
++                synchronized(lock) {
++                    sceneValid = false
++                    fullRepaintFrames = max(fullRepaintFrames, 3)
++                }
++            }
+             updateSensor()
+             updateRunning()
++            if (v) flushCleanBuffersIfNeeded()
+             publishHome()
+         }
+     }
+@@ -822,7 +876,16 @@ class BlueOSWallpaperWeather(
+                 (jellyActive() && (jellySim?.moving == true || jellyAx != 0f || jellyAy != 0f))
+         }
+         // the last frame before resting is drawn whole, like the engine's own
+-        if (!render(if (more) ::drawLive else ::drawFrame) || !more) {
++        val needFull = synchronized(lock) { fullRepaintFrames > 0 }
++        if (!render(if (more && !needFull) ::drawLive else ::drawFrame) || !more) {
++            if (!more) {
++                val extraClean = synchronized(lock) {
++                    val left = fullRepaintFrames
++                    fullRepaintFrames = 0
++                    max(left, if (eqDrawn) 2 else 0)
++                }
++                repeat(extraClean) { render(::drawFrame) }
++            }
+             running = false
+             synchronized(lock) { dropSceneLayer() }
+             return
+@@ -849,9 +912,14 @@ class BlueOSWallpaperWeather(
+     private fun drawFrame(canvas: Canvas) = synchronized(lock) {
+         val w = canvas.width
+         val h = canvas.height
++        if (fullRepaintFrames > 0) fullRepaintFrames--
+         if (drawScene(canvas, w, h)) {
+             drawJelly(canvas, w, h, null)
+-            if (eqHere()) drawEq(canvas)
++            if (eqHere() && beat.visible) {
++                drawEq(canvas)
++            } else if (fullRepaintFrames == 0) {
++                eqDrawn = false
++            }
+         }
+     }
+ 
+@@ -874,6 +942,14 @@ class BlueOSWallpaperWeather(
+         val w = canvas.width
+         val h = canvas.height
+         visibleBox(w, h, liveBox)
++        if (!lastLiveBox.isEmpty && lastLiveBox != liveBox) {
++            // Visible region changed (e.g. orientation/offset shift): repaint full surface to clear any old edges.
++            lastLiveBox.set(liveBox)
++            fullRepaintFrames = max(fullRepaintFrames, 2)
++            drawFrame(canvas)
++            return@synchronized
++        }
++        lastLiveBox.set(liveBox)
+         canvas.save()
+         canvas.clipRect(liveBox)
+         @Suppress("DEPRECATION") context.display?.getRealSize(realSize)
+@@ -1043,6 +1119,17 @@ class BlueOSWallpaperWeather(
+ 
+     private fun drawEq(canvas: Canvas) {
+         if (!beat.visible) return
++        // BlueOS 1.0.1: avoid drawing distorted equalizer frames while the display is mid-transition
++        // from a landscape app back to the portrait home/lock screen.
++        if (!preview && cropFor.x > 0 && cropFor.y > 0) {
++            @Suppress("DEPRECATION") context.display?.getRealSize(realSize)
++            val cropPortrait = cropFor.y >= cropFor.x
++            val nowPortrait = realSize.y >= realSize.x
++            if (realSize.x > 0 && realSize.y > 0 && cropPortrait != nowPortrait) {
++                fullRepaintFrames = max(fullRepaintFrames, 3)
++                return
++            }
++        }
+         val now = SystemClock.uptimeMillis()
+         if (now - eqColorAt > 1000 || eqColorLocked != locked) {
+             // the palette / theme may change any moment; a second late is fine
+@@ -1051,15 +1138,27 @@ class BlueOSWallpaperWeather(
+             eqColorAt = now
+         }
+         val m = context.resources.displayMetrics
+-        val s = canvas.height / m.heightPixels.coerceAtLeast(1).toFloat()   // the surface is the picture's size
++        // Match screen height to wallpaper orientation so a transient landscape displayMetrics never doubles scale.
++        val screenH = if (canvas.height >= canvas.width) {
++            maxOf(m.widthPixels, m.heightPixels)
++        } else {
++            minOf(m.widthPixels, m.heightPixels)
++        }.coerceAtLeast(1)
++        val screenW = if (canvas.height >= canvas.width) {
++            minOf(m.widthPixels, m.heightPixels)
++        } else {
++            maxOf(m.widthPixels, m.heightPixels)
++        }.coerceAtLeast(1)
++        val s = canvas.height / screenH.toFloat()   // the surface is the picture's size
+         val dp = m.density * s
+         val w = canvas.width.toFloat()
+         val h = canvas.height.toFloat()
+         val str = eqStr
+         val block = beat.topBlock
++        eqDrawn = true
+         if (locked && eqUnderClock && block != null) {
+             // under the clock, greeting and date: a short wave as wide as they are
+-            val ox = (w - m.widthPixels * s) / 2f
++            val ox = (w - screenW * s) / 2f
+             val left = ox + block.left * s
+             val right = ox + maxOf(block.right, block.left + 200f * m.density) * s
+             wave(canvas, left, right, block.bottom * s + 30 * dp, (16 + 22 * str) * dp, 1f, 2.5f * dp)
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSSummaryWidgetProvider.kt b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSSummaryWidgetProvider.kt
+index fc01da182016..cc03bdf68ab5 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSSummaryWidgetProvider.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSSummaryWidgetProvider.kt
+@@ -140,7 +140,10 @@ internal object BlueOSSummaryWidget {
+             rv.setImageViewResource(R.id.blueos_summary_weather_icon, weather.icon)
+             rv.setTextViewText(R.id.blueos_summary_weather, org.blueos.arona.Weather.format(cr, weather.temp))
+         }
++        val senseiName = org.blueos.arona.BlueOSSettings.userName(cr, context.getString(R.string.blueos_summary_sensei))
+         rv.setTextViewText(R.id.blueos_summary_greeting, context.getString(greeting()))
++        rv.setTextViewText(R.id.blueos_summary_sensei, senseiName)
++        rv.setTextViewText(R.id.blueos_summary_sensei_below, senseiName)
+         rv.setViewVisibility(R.id.blueos_summary_sensei, if (twoLines) View.GONE else View.VISIBLE)
+         rv.setViewVisibility(
+             R.id.blueos_summary_sensei_below,
+@@ -265,6 +268,7 @@ internal object BlueOSSummaryWidget {
+                 org.blueos.arona.BlueOSSettings.WEATHER_SUMMARY,
+                 org.blueos.arona.BlueOSSettings.WEATHER_F,
+                 org.blueos.arona.BlueOSSettings.SUMMARY_CARD,
++                org.blueos.arona.BlueOSSettings.USER_NAME,
+             ),
+         ) { push(context) }
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
+index b8758b2b75c0..42289dcff1cb 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
+@@ -46,6 +46,7 @@ class BlueOSVisualizerService : Service() {
+     private val levels = FloatArray(BlueOSVisualizerView.BANDS)
+     private var sequence = 0
+     private var logTicks = 0
++    private var captureFailures = 0
+     private val peakRms = Visualizer.MeasurementPeakRms()
+ 
+     private val poll =
+@@ -201,8 +202,15 @@ class BlueOSVisualizerService : Service() {
+     private fun capture() {
+         val v = visualizer ?: return
+         if (runCatching { v.getFft(fft) }.getOrDefault(Visualizer.ERROR) != Visualizer.SUCCESS) {
++            // BlueOS 1.0.1: never leave the last non-zero FFT frozen in shared memory if capture fails
++            // (e.g. when audio stops or switches output route). Decay to zero and recover cleanly.
++            if (++captureFailures >= 3) {
++                levels.fill(0f)
++                writeLevels(0)
++            }
+             return
+         }
++        captureFailures = 0
+         val rmsDb =
+             if (runCatching { v.getMeasurementPeakRms(peakRms) }.getOrDefault(Visualizer.ERROR) ==
+                     Visualizer.SUCCESS) {
+@@ -332,7 +340,7 @@ object BlueOSMusicPulse {
+                 startTicking()
+                 beat.changed()
+             }
+-            if (on) handler.postDelayed(this, 1000)
++            if (on) handler.postDelayed(this, if (playing) 400 else 1000)
+         }
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/ShutdownUi.java b/packages/SystemUI/src/com/android/systemui/globalactions/ShutdownUi.java
+index 05e2517324f7..fab6a78eadb7 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/ShutdownUi.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/ShutdownUi.java
+@@ -160,9 +160,11 @@ public class ShutdownUi {
+      */
+     private void startBlueOSAnimation(Dialog d, boolean isReboot) {
+         TextView greeting = d.findViewById(com.android.systemui.res.R.id.blueos_shutdown_greeting);
+-        greeting.setText(isReboot
++        int greetRes = isReboot
+                 ? com.android.systemui.res.R.string.blueos_reboot_greeting
+-                : com.android.systemui.res.R.string.blueos_shutdown_greeting);
++                : com.android.systemui.res.R.string.blueos_shutdown_greeting;
++        greeting.setText(org.blueos.arona.BlueOSSettings.applyUserName(
++                mContext.getContentResolver(), mContext.getString(greetRes)));
+ 
+         ImageView logo = d.findViewById(com.android.systemui.res.R.id.blueos_shutdown_logo);
+         logo.setImageResource(isReboot
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+index ff9d37706702..5cabfb5855db 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java
+@@ -399,7 +399,8 @@ public class KeyguardSliceProvider extends SliceProvider implements
+         } else {
+             greeting = R.string.blueos_greeting_night;
+         }
+-        return getContext().getString(greeting);
++        return org.blueos.arona.BlueOSSettings.applyUserName(
++                mContentResolver, getContext().getString(greeting));
+     }
+ 
+     /** BlueOS: recomputes the greeting and the next event off the main thread. */
+@@ -546,7 +547,8 @@ public class KeyguardSliceProvider extends SliceProvider implements
+                 org.blueos.arona.BlueOSSettings.WEATHER_F,
+                 // 0.7.2: the style of the greeting / date row is applied when the slice is shown again
+                 org.blueos.arona.BlueOSSettings.LOCK_GREETING_STYLE,
+-                org.blueos.arona.BlueOSSettings.LOCK_DATE_STYLE}) {
++                org.blueos.arona.BlueOSSettings.LOCK_DATE_STYLE,
++                org.blueos.arona.BlueOSSettings.USER_NAME}) {
+             mContentResolver.registerContentObserver(Settings.Secure.getUriFor(key),
+                     false, mWeatherObserver);
+         }

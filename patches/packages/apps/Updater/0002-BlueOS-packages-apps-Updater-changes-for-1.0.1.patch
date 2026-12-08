@@ -1,0 +1,219 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:54 +0700
+Subject: [PATCH] BlueOS: packages/apps/Updater changes for 1.0.1
+
+Change-Id: Id0b3f0fd8f772c1a492434cc436d98726900c1d4
+---
+ .../updater/deviceinfo/BlueOSCharacter.kt     |  8 ++++--
+ app/src/main/res/values-es/blueos_strings.xml | 27 ++++++++++++++++++
+ app/src/main/res/values-hi/blueos_strings.xml | 27 ++++++++++++++++++
+ app/src/main/res/values-ja/blueos_strings.xml | 28 +++++++++++++++++++
+ app/src/main/res/values-ko/blueos_strings.xml | 27 ++++++++++++++++++
+ .../main/res/values-zh-rCN/blueos_strings.xml | 27 ++++++++++++++++++
+ 6 files changed, 142 insertions(+), 2 deletions(-)
+ create mode 100644 app/src/main/res/values-es/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-hi/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ja/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ko/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-zh-rCN/blueos_strings.xml
+
+diff --git a/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt b/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
+index c271a63..306936b 100644
+--- a/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
++++ b/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
+@@ -29,6 +29,7 @@ import androidx.compose.ui.viewinterop.AndroidView
+ import com.android.settingslib.spa.framework.theme.SettingsDimension
+ import org.blueos.arona.AronaReplies
+ import org.blueos.arona.AronaView
++import org.blueos.arona.BlueOSSettings
+ import org.blueos.arona.Character
+ import org.lineageos.updater.R
+ import org.lineageos.updater.data.Update
+@@ -87,7 +88,7 @@ fun BlueOSCharacter(modifier: Modifier = Modifier) {
+     val mood = BlueOSUpdaterMood.mood
+     AndroidView(
+         factory = { ctx ->
+-            AronaView(ctx).apply {
++            AronaView(ctx, warmUpVoices = false).apply {
+                 viewport = Character.ARONA.upperBody                    // keeps the upper body for Plana too
+                 character = who
+             }
+@@ -106,7 +107,10 @@ fun BlueOSLine(mood: BlueOSMood, modifier: Modifier = Modifier) {
+     val context = LocalContext.current
+     val who = remember { Character.current(context.contentResolver) }
+     val name = stringResource(if (who == Character.PLANA) R.string.blueos_name_plana else R.string.blueos_name_arona)
+-    val text = stringResource(if (who == Character.PLANA) mood.plana else mood.arona)
++    val text = BlueOSSettings.applyUserName(
++        context.contentResolver,
++        stringResource(if (who == Character.PLANA) mood.plana else mood.arona),
++    )
+     val cs = MaterialTheme.colorScheme
+     Surface(
+         modifier = modifier
+diff --git a/app/src/main/res/values-es/blueos_strings.xml b/app/src/main/res/values-es/blueos_strings.xml
+new file mode 100644
+index 0000000..7050cc6
+--- /dev/null
++++ b/app/src/main/res/values-es/blueos_strings.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: BlueOS
++     SPDX-License-Identifier: Apache-2.0
++     BlueOS 0.9: the header's labels and what Arona / Plana says on the system update page -->
++<resources>
++    <string name="blueos_hdr_android">Android</string>
++    <string name="blueos_hdr_build">Compilación</string>
++    <string name="blueos_hdr_security">Seguridad</string>
++    <string name="blueos_name_arona">Arona</string>
++    <string name="blueos_name_plana">Plana</string>
++    <string name="blueos_a_checking">Déjame ver si hay algo nuevo…</string>
++    <string name="blueos_a_none">¡Tienes la versión más reciente, Sensei!</string>
++    <string name="blueos_a_available">¡Sensei! ¡Ha salido una nueva versión de BlueOS!</string>
++    <string name="blueos_a_download">Descargando… ¡Mientras tanto sigue con tu trabajo!</string>
++    <string name="blueos_a_install">¡Instalando! Puedes seguir usando el teléfono.</string>
++    <string name="blueos_a_ready">¡Listo! ¿Reiniciamos el teléfono?</string>
++    <string name="blueos_a_failed">Oh… La instalación no funcionó. ¿Lo intentamos de nuevo?</string>
++    <string name="blueos_a_error">No pude conectarme… Por favor, comprueba internet, Sensei.</string>
++    <string name="blueos_p_checking">Comprobando si hay actualizaciones.</string>
++    <string name="blueos_p_none">Está instalada la última versión.</string>
++    <string name="blueos_p_available">Hay una nueva versión disponible. Recomiendo instalarla.</string>
++    <string name="blueos_p_download">Descargando. Puedes usar el teléfono mientras tanto.</string>
++    <string name="blueos_p_install">Instalando. Esto llevará unos minutos.</string>
++    <string name="blueos_p_ready">Instalada. Es necesario reiniciar.</string>
++    <string name="blueos_p_failed">Error en la instalación. Inténtalo de nuevo.</string>
++    <string name="blueos_p_error">Sin conexión con el servidor. Comprueba internet.</string>
++</resources>
+diff --git a/app/src/main/res/values-hi/blueos_strings.xml b/app/src/main/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 0000000..4bed3cb
+--- /dev/null
++++ b/app/src/main/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: BlueOS
++     SPDX-License-Identifier: Apache-2.0
++     BlueOS 0.9: the header's labels and what Arona / Plana says on the system update page. -->
++<resources>
++    <string name="blueos_hdr_android">Android</string>
++    <string name="blueos_hdr_build">बिल्ड</string>
++    <string name="blueos_hdr_security">सुरक्षा</string>
++    <string name="blueos_name_arona">अरोना</string>
++    <string name="blueos_name_plana">प्लाना</string>
++    <string name="blueos_a_checking">देखती हूँ क्या कुछ नया आया है…</string>
++    <string name="blueos_a_none">आपके पास सबसे नया संस्करण है, सेंसेई!</string>
++    <string name="blueos_a_available">सेंसेई! BlueOS का नया संस्करण आ गया है!</string>
++    <string name="blueos_a_download">डाउनलोड हो रहा है… तब तक आप अपना काम जारी रखें!</string>
++    <string name="blueos_a_install">इंस्टॉल हो रहा है! आप फ़ोन का उपयोग जारी रख सकते हैं।</string>
++    <string name="blueos_a_ready">हो गया! क्या हम फ़ोन रीस्टार्ट करें?</string>
++    <string name="blueos_a_failed">ओह… इंस्टॉल नहीं हो सका। क्या फिर से कोशिश करें?</string>
++    <string name="blueos_a_error">कनेक्ट नहीं हो सका… कृपया इंटरनेट जाँचें, सेंसेई।</string>
++    <string name="blueos_p_checking">अपडेट की जाँच की जा रही है।</string>
++    <string name="blueos_p_none">नवीनतम संस्करण इंस्टॉल है।</string>
++    <string name="blueos_p_available">नया संस्करण उपलब्ध है। मैं इसे इंस्टॉल करने की सलाह देती हूँ।</string>
++    <string name="blueos_p_download">डाउनलोड हो रहा है। आप इस बीच फ़ोन इस्तेमाल कर सकते हैं।</string>
++    <string name="blueos_p_install">इंस्टॉल हो रहा है। इसमें कुछ मिनट लगेंगे।</string>
++    <string name="blueos_p_ready">इंस्टॉल हो गया। रीस्टार्ट आवश्यक है।</string>
++    <string name="blueos_p_failed">इंस्टॉल विफल रहा। कृपया फिर से प्रयास करें।</string>
++    <string name="blueos_p_error">सर्वर से कनेक्शन नहीं हो सका। इंटरनेट जाँचें।</string>
++</resources>
+diff --git a/app/src/main/res/values-ja/blueos_strings.xml b/app/src/main/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 0000000..f2dff1d
+--- /dev/null
++++ b/app/src/main/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,28 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: BlueOS
++     SPDX-License-Identifier: Apache-2.0
++     BlueOS 0.9: the header's labels and what Arona / Plana says on the system update page
++     (mockups/blueos-0.9-updater.html). -->
++<resources>
++    <string name="blueos_hdr_android">Android</string>
++    <string name="blueos_hdr_build">ビルド</string>
++    <string name="blueos_hdr_security">セキュリティ</string>
++    <string name="blueos_name_arona">アロナ</string>
++    <string name="blueos_name_plana">プラナ</string>
++    <string name="blueos_a_checking">新しいバージョンがないか確認しますね…</string>
++    <string name="blueos_a_none">先生、最新バージョンですよ！</string>
++    <string name="blueos_a_available">先生！BlueOSの新しいバージョンが出ていますよ！</string>
++    <string name="blueos_a_download">ダウンロード中です…その間にお仕事を進めてくださいね！</string>
++    <string name="blueos_a_install">インストール中です！スマホはそのまま使っても大丈夫ですよ。</string>
++    <string name="blueos_a_ready">完了しました！スマホを再起動しましょうか？</string>
++    <string name="blueos_a_failed">うぅ…インストールがうまくいきませんでした。もう一度試してみますか？</string>
++    <string name="blueos_a_error">接続できませんでした…先生、インターネット接続を確認してみてください。</string>
++    <string name="blueos_p_checking">アップデートを確認しています。</string>
++    <string name="blueos_p_none">最新バージョンがインストールされています。</string>
++    <string name="blueos_p_available">新しいバージョンが利用可能です。インストールを推奨します。</string>
++    <string name="blueos_p_download">ダウンロード中です。端末はそのままご使用いただけます。</string>
++    <string name="blueos_p_install">インストール中です。数分かかります。</string>
++    <string name="blueos_p_ready">インストール完了。再起動が必要です。</string>
++    <string name="blueos_p_failed">インストールに失敗しました。もう一度お試しください。</string>
++    <string name="blueos_p_error">サーバーに接続できません。インターネット接続を確認してください。</string>
++</resources>
+diff --git a/app/src/main/res/values-ko/blueos_strings.xml b/app/src/main/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 0000000..d535744
+--- /dev/null
++++ b/app/src/main/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: BlueOS
++     SPDX-License-Identifier: Apache-2.0
++     BlueOS 0.9: the header's labels and what Arona / Plana says on the system update page. -->
++<resources>
++    <string name="blueos_hdr_android">Android</string>
++    <string name="blueos_hdr_build">빌드</string>
++    <string name="blueos_hdr_security">보안</string>
++    <string name="blueos_name_arona">아로나</string>
++    <string name="blueos_name_plana">프라나</string>
++    <string name="blueos_a_checking">새로운 업데이트가 있는지 확인해 볼게요…</string>
++    <string name="blueos_a_none">이미 최신 버전을 사용 중이에요, 선생님!</string>
++    <string name="blueos_a_available">선생님! 새로운 BlueOS 버전이 나왔어요!</string>
++    <string name="blueos_a_download">다운로드 중이에요… 그동안 하시던 일을 계속하셔도 돼요!</string>
++    <string name="blueos_a_install">설치하고 있어요! 휴대전화는 계속 사용하셔도 돼요.</string>
++    <string name="blueos_a_ready">완료됐어요! 휴대전화를 다시 시작할까요?</string>
++    <string name="blueos_a_failed">어라… 설치가 잘 안 됐어요. 다시 시도해 볼까요?</string>
++    <string name="blueos_a_error">연결이 되지 않아요… 인터넷 연결을 확인해 주세요, 선생님.</string>
++    <string name="blueos_p_checking">업데이트를 확인하고 있어요.</string>
++    <string name="blueos_p_none">최신 버전이 설치되어 있어요.</string>
++    <string name="blueos_p_available">새 버전이 있어요. 설치를 권장해요.</string>
++    <string name="blueos_p_download">다운로드 중이에요. 그동안 휴대전화를 사용하셔도 돼요.</string>
++    <string name="blueos_p_install">설치 중이에요. 몇 분 정도 걸려요.</string>
++    <string name="blueos_p_ready">설치가 완료되었어요. 다시 시작이 필요해요.</string>
++    <string name="blueos_p_failed">설치에 실패했어요. 다시 시도해 주세요.</string>
++    <string name="blueos_p_error">서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.</string>
++</resources>
+diff --git a/app/src/main/res/values-zh-rCN/blueos_strings.xml b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 0000000..448a845
+--- /dev/null
++++ b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-FileCopyrightText: BlueOS
++     SPDX-License-Identifier: Apache-2.0
++     BlueOS 0.9: the header's labels and what Arona / Plana says on the system update page. -->
++<resources>
++    <string name="blueos_hdr_android">Android</string>
++    <string name="blueos_hdr_build">版本</string>
++    <string name="blueos_hdr_security">安全补丁</string>
++    <string name="blueos_name_arona">阿罗娜</string>
++    <string name="blueos_name_plana">普拉娜</string>
++    <string name="blueos_a_checking">让我看看有没有新版本…</string>
++    <string name="blueos_a_none">老师，您已经是最新版本啦！</string>
++    <string name="blueos_a_available">老师！BlueOS 有新版本发布了！</string>
++    <string name="blueos_a_download">正在下载… 老师可以先忙别的事哦！</string>
++    <string name="blueos_a_install">正在安装！您现在可以继续使用手机。</string>
++    <string name="blueos_a_ready">安装完成！要现在重启手机吗？</string>
++    <string name="blueos_a_failed">唔… 安装失败了。要再试一次吗？</string>
++    <string name="blueos_a_error">连不上服务器… 老师，请检查一下网络吧。</string>
++    <string name="blueos_p_checking">正在检查更新。</string>
++    <string name="blueos_p_none">已安装最新版本。</string>
++    <string name="blueos_p_available">发现新版本，建议立即安装。</string>
++    <string name="blueos_p_download">正在下载，期间可继续使用手机。</string>
++    <string name="blueos_p_install">正在安装，这需要几分钟。</string>
++    <string name="blueos_p_ready">安装完成，需要重启生效。</string>
++    <string name="blueos_p_failed">安装失败，请重试。</string>
++    <string name="blueos_p_error">无法连接服务器，请检查网络。</string>
++</resources>

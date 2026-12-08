@@ -101,6 +101,12 @@ class AronaDeskView(context: Context) : View(context), Choreographer.FrameCallba
             Choreographer.getInstance().postFrameCallback(this)
             return
         }
+        // Pace the idle desk scene to the same phase-locked ~30fps gate as AronaView so it doesn't
+        // invalidate the entire launcher window (and re-run all widget/icon blurs) at 120fps.
+        if (lastFrame != 0L && !BlueOSOnScreen.idleFrame(frameTimeNanos)) {
+            Choreographer.getInstance().postFrameCallback(this)
+            return
+        }
         val dt = if (lastFrame == 0L) 0f else ((frameTimeNanos - lastFrame) / 1e9f).coerceIn(0f, 0.05f)
         lastFrame = frameTimeNanos
         drawable?.let {

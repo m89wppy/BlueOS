@@ -1,0 +1,258 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:48 +0700
+Subject: [PATCH] BlueOS: packages/apps/Etar changes for 1.0.1
+
+Change-Id: Ia7f19d6d578b973df7bacb733a898839f493b153
+---
+ app/src/main/res/values-es/blueos_strings.xml | 43 +++++++++++++++++++
+ app/src/main/res/values-hi/blueos_strings.xml | 43 +++++++++++++++++++
+ app/src/main/res/values-ja/blueos_strings.xml | 41 ++++++++++++++++++
+ app/src/main/res/values-ko/blueos_strings.xml | 41 ++++++++++++++++++
+ .../main/res/values-zh-rCN/blueos_strings.xml | 41 ++++++++++++++++++
+ 5 files changed, 209 insertions(+)
+ create mode 100644 app/src/main/res/values-es/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-hi/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ja/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-ko/blueos_strings.xml
+ create mode 100644 app/src/main/res/values-zh-rCN/blueos_strings.xml
+
+diff --git a/app/src/main/res/values-es/blueos_strings.xml b/app/src/main/res/values-es/blueos_strings.xml
+new file mode 100644
+index 00000000..c2da9dd7
+--- /dev/null
++++ b/app/src/main/res/values-es/blueos_strings.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS calendar widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_date_widget">Fecha y calendario</string>
++    <string name="blueos_date_widget_description">Fecha de hoy y próximos eventos; estíralo para ver el mes</string>
++    <string name="blueos_date_widget_no_events">No hay próximos eventos</string>
++    <string name="blueos_date_widget_no_events_short">Sin eventos</string>
++    <string name="blueos_date_widget_no_access_short">Abrir Calendario</string>
++    <string name="blueos_date_widget_no_access">Abre Calendario para mostrar tus eventos</string>
++    <!-- An event tomorrow; the start time -->
++    <string name="blueos_date_widget_prev">Mes anterior</string>
++    <string name="blueos_date_widget_next">Mes siguiente</string>
++    <string name="blueos_date_widget_tomorrow">Mañana, <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++
++    <!-- Countdown widget: days until a date the user picks -->
++    <string name="blueos_countdown_widget">Cuenta regresiva</string>
++    <string name="blueos_countdown_widget_description">Días hasta una fecha que elijas</string>
++    <string name="blueos_countdown_title_hint">¿Qué estás esperando?</string>
++    <string name="blueos_countdown_yearly">Cada año</string>
++    <string name="blueos_countdown_done">Listo</string>
++    <string name="blueos_countdown_today">Hoy</string>
++    <!-- Under the number of days: "days · 6 Nov" -->
++    <plurals name="blueos_countdown_days_until">
++        <item quantity="one">día · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++        <item quantity="other">días · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <plurals name="blueos_countdown_days_since">
++        <item quantity="one">día atrás · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++        <item quantity="other">días atrás · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <!-- 0.9: the big one has its own entry in the widget list (the same widget, placed big) -->
++    <string name="blueos_calendar_widget">Calendario mensual</string>
++    <string name="blueos_calendar_widget_description">El mes, la fecha de hoy y los próximos eventos; redúcelo para dejar solo la fecha</string>
++    <!-- the widget list's preview of the month (the widget itself shows the real one) -->
++    <string name="blueos_cal_preview_month">Noviembre</string>
++    <string name="blueos_cal_preview_wd0">Lun</string>
++    <string name="blueos_cal_preview_wd1">Mar</string>
++    <string name="blueos_cal_preview_wd2">Mié</string>
++    <string name="blueos_cal_preview_wd3">Jue</string>
++    <string name="blueos_cal_preview_wd4">Vie</string>
++    <string name="blueos_cal_preview_wd5">Sáb</string>
++    <string name="blueos_cal_preview_wd6">Dom</string>
++</resources>
+diff --git a/app/src/main/res/values-hi/blueos_strings.xml b/app/src/main/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 00000000..6d684791
+--- /dev/null
++++ b/app/src/main/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS calendar widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_date_widget">तारीख और कैलेंडर</string>
++    <string name="blueos_date_widget_description">आज की तारीख और आगामी इवेंट; महीना देखने के लिए बड़ा करें</string>
++    <string name="blueos_date_widget_no_events">कोई आगामी इवेंट नहीं</string>
++    <string name="blueos_date_widget_no_events_short">कोई इवेंट नहीं</string>
++    <string name="blueos_date_widget_no_access_short">कैलेंडर खोलें</string>
++    <string name="blueos_date_widget_no_access">अपने इवेंट देखने के लिए कैलेंडर खोलें</string>
++    <!-- An event tomorrow; the start time -->
++    <string name="blueos_date_widget_prev">पिछला महीना</string>
++    <string name="blueos_date_widget_next">अगला महीना</string>
++    <string name="blueos_date_widget_tomorrow">कल, <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++
++    <!-- Countdown widget: days until a date the user picks -->
++    <string name="blueos_countdown_widget">काउंटडाउन</string>
++    <string name="blueos_countdown_widget_description">आपकी चुनी हुई तारीख तक शेष दिन</string>
++    <string name="blueos_countdown_title_hint">आप किसका इंतज़ार कर रहे हैं?</string>
++    <string name="blueos_countdown_yearly">हर साल</string>
++    <string name="blueos_countdown_done">हो गया</string>
++    <string name="blueos_countdown_today">आज</string>
++    <!-- Under the number of days: "days · 6 Nov" -->
++    <plurals name="blueos_countdown_days_until">
++        <item quantity="one">दिन · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++        <item quantity="other">दिन · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <plurals name="blueos_countdown_days_since">
++        <item quantity="one">दिन पहले · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++        <item quantity="other">दिन पहले · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <!-- 0.9: the big one has its own entry in the widget list (the same widget, placed big) -->
++    <string name="blueos_calendar_widget">मासिक कैलेंडर</string>
++    <string name="blueos_calendar_widget_description">महीना, आज की तारीख और आगामी इवेंट; केवल तारीख रखने के लिए छोटा करें</string>
++    <!-- the widget list's preview of the month (the widget itself shows the real one) -->
++    <string name="blueos_cal_preview_month">नवंबर</string>
++    <string name="blueos_cal_preview_wd0">सोम</string>
++    <string name="blueos_cal_preview_wd1">मंगल</string>
++    <string name="blueos_cal_preview_wd2">बुध</string>
++    <string name="blueos_cal_preview_wd3">गुरु</string>
++    <string name="blueos_cal_preview_wd4">शुक्र</string>
++    <string name="blueos_cal_preview_wd5">शनि</string>
++    <string name="blueos_cal_preview_wd6">रवि</string>
++</resources>
+diff --git a/app/src/main/res/values-ja/blueos_strings.xml b/app/src/main/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 00000000..4ed5830b
+--- /dev/null
++++ b/app/src/main/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,41 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS calendar widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_date_widget">日付とカレンダー</string>
++    <string name="blueos_date_widget_description">今日の日付と次の予定を表示。引き伸ばすと月間カレンダーになります</string>
++    <string name="blueos_date_widget_no_events">今後の予定はありません</string>
++    <string name="blueos_date_widget_no_events_short">予定なし</string>
++    <string name="blueos_date_widget_no_access_short">カレンダーを開く</string>
++    <string name="blueos_date_widget_no_access">予定を表示するにはカレンダーを開いてください</string>
++    <!-- An event tomorrow; the start time -->
++    <string name="blueos_date_widget_prev">前の月</string>
++    <string name="blueos_date_widget_next">次の月</string>
++    <string name="blueos_date_widget_tomorrow">明日 <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++
++    <!-- Countdown widget: days until a date the user picks -->
++    <string name="blueos_countdown_widget">カウントダウン</string>
++    <string name="blueos_countdown_widget_description">指定した日までの日数を表示</string>
++    <string name="blueos_countdown_title_hint">待ち遠しい日は？</string>
++    <string name="blueos_countdown_yearly">毎年</string>
++    <string name="blueos_countdown_done">完了</string>
++    <string name="blueos_countdown_today">今日</string>
++    <!-- Under the number of days: "days · 6 Nov" -->
++    <plurals name="blueos_countdown_days_until">
++        <item quantity="other">日 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <plurals name="blueos_countdown_days_since">
++        <item quantity="other">日前 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <!-- 0.9: the big one has its own entry in the widget list (the same widget, placed big) -->
++    <string name="blueos_calendar_widget">月間カレンダー</string>
++    <string name="blueos_calendar_widget_description">月間カレンダー、今日の日付、次の予定を表示。小さくすると日付だけになります</string>
++    <!-- the widget list's preview of the month (the widget itself shows the real one) -->
++    <string name="blueos_cal_preview_month">11月</string>
++    <string name="blueos_cal_preview_wd0">月</string>
++    <string name="blueos_cal_preview_wd1">火</string>
++    <string name="blueos_cal_preview_wd2">水</string>
++    <string name="blueos_cal_preview_wd3">木</string>
++    <string name="blueos_cal_preview_wd4">金</string>
++    <string name="blueos_cal_preview_wd5">土</string>
++    <string name="blueos_cal_preview_wd6">日</string>
++</resources>
+diff --git a/app/src/main/res/values-ko/blueos_strings.xml b/app/src/main/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 00000000..af3109b0
+--- /dev/null
++++ b/app/src/main/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,41 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS calendar widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_date_widget">날짜 및 캘린더</string>
++    <string name="blueos_date_widget_description">오늘 날짜와 다음 일정; 위젯을 늘리면 월간 캘린더가 표시됩니다</string>
++    <string name="blueos_date_widget_no_events">예정된 일정 없음</string>
++    <string name="blueos_date_widget_no_events_short">일정 없음</string>
++    <string name="blueos_date_widget_no_access_short">캘린더 열기</string>
++    <string name="blueos_date_widget_no_access">일정을 보려면 캘린더를 여세요</string>
++    <!-- An event tomorrow; the start time -->
++    <string name="blueos_date_widget_prev">이전 달</string>
++    <string name="blueos_date_widget_next">다음 달</string>
++    <string name="blueos_date_widget_tomorrow">내일, <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++
++    <!-- Countdown widget: days until a date the user picks -->
++    <string name="blueos_countdown_widget">디데이 카운트다운</string>
++    <string name="blueos_countdown_widget_description">선택한 날짜까지 남은 일수</string>
++    <string name="blueos_countdown_title_hint">무엇을 기다리고 있나요?</string>
++    <string name="blueos_countdown_yearly">매년 반복</string>
++    <string name="blueos_countdown_done">완료</string>
++    <string name="blueos_countdown_today">오늘</string>
++    <!-- Under the number of days: "days · 6 Nov" -->
++    <plurals name="blueos_countdown_days_until">
++        <item quantity="other">일 남음 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <plurals name="blueos_countdown_days_since">
++        <item quantity="other">일 전 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <!-- 0.9: the big one has its own entry in the widget list (the same widget, placed big) -->
++    <string name="blueos_calendar_widget">월간 캘린더</string>
++    <string name="blueos_calendar_widget_description">월간 달력, 오늘 날짜 및 다음 일정; 줄이면 날짜만 표시됩니다</string>
++    <!-- the widget list's preview of the month (the widget itself shows the real one) -->
++    <string name="blueos_cal_preview_month">11월</string>
++    <string name="blueos_cal_preview_wd0">월</string>
++    <string name="blueos_cal_preview_wd1">화</string>
++    <string name="blueos_cal_preview_wd2">수</string>
++    <string name="blueos_cal_preview_wd3">목</string>
++    <string name="blueos_cal_preview_wd4">금</string>
++    <string name="blueos_cal_preview_wd5">토</string>
++    <string name="blueos_cal_preview_wd6">일</string>
++</resources>
+diff --git a/app/src/main/res/values-zh-rCN/blueos_strings.xml b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 00000000..8c6cb61d
+--- /dev/null
++++ b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,41 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS calendar widgets -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_date_widget">日期与日历</string>
++    <string name="blueos_date_widget_description">显示今日日期与近期日程；拉大可查看月视图</string>
++    <string name="blueos_date_widget_no_events">暂无近期日程</string>
++    <string name="blueos_date_widget_no_events_short">无日程</string>
++    <string name="blueos_date_widget_no_access_short">打开日历</string>
++    <string name="blueos_date_widget_no_access">打开日历以显示您的日程</string>
++    <!-- An event tomorrow; the start time -->
++    <string name="blueos_date_widget_prev">上个月</string>
++    <string name="blueos_date_widget_next">下个月</string>
++    <string name="blueos_date_widget_tomorrow">明天 <xliff:g id="time" example="10:00">%1$s</xliff:g></string>
++
++    <!-- Countdown widget: days until a date the user picks -->
++    <string name="blueos_countdown_widget">倒数日</string>
++    <string name="blueos_countdown_widget_description">距离指定日期的剩余天数</string>
++    <string name="blueos_countdown_title_hint">在期待什么日子？</string>
++    <string name="blueos_countdown_yearly">每年重复</string>
++    <string name="blueos_countdown_done">完成</string>
++    <string name="blueos_countdown_today">今天</string>
++    <!-- Under the number of days: "days · 6 Nov" -->
++    <plurals name="blueos_countdown_days_until">
++        <item quantity="other">天 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <plurals name="blueos_countdown_days_since">
++        <item quantity="other">天前 · <xliff:g id="date" example="6 Nov">%1$s</xliff:g></item>
++    </plurals>
++    <!-- 0.9: the big one has its own entry in the widget list (the same widget, placed big) -->
++    <string name="blueos_calendar_widget">月历</string>
++    <string name="blueos_calendar_widget_description">显示月视图、今日日期与近期日程；缩小则仅保留日期</string>
++    <!-- the widget list's preview of the month (the widget itself shows the real one) -->
++    <string name="blueos_cal_preview_month">11月</string>
++    <string name="blueos_cal_preview_wd0">一</string>
++    <string name="blueos_cal_preview_wd1">二</string>
++    <string name="blueos_cal_preview_wd2">三</string>
++    <string name="blueos_cal_preview_wd3">四</string>
++    <string name="blueos_cal_preview_wd4">五</string>
++    <string name="blueos_cal_preview_wd5">六</string>
++    <string name="blueos_cal_preview_wd6">日</string>
++</resources>

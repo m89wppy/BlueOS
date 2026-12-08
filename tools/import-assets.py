@@ -278,6 +278,16 @@ def scan_characters():
             cands = by_name.get(n, [])
         if cands:
             found[p] = next((f for f in cands if os.path.getsize(f) == size), cands[0])
+    # 1.0.1: optional extra BlueOS_*.ogg voice lines (e.g. battery/weather/angry lines)
+    for k, fs in by_name.items():
+        if not (k.startswith("blueos_") and k.endswith(".ogg")):
+            continue
+        for f in fs:
+            where = os.path.relpath(os.path.dirname(f), base).lower()
+            for owner, words in OWNERS.items():
+                if any(w in where for w in words):
+                    found.setdefault(f"media/{owner}/voice/{os.path.basename(f)}", f)
+                    break
     groups = {}
     for p, f in found.items():
         out = os.path.join(TOP, p)

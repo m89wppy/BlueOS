@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 GDmio (BlueOS)
+ * SPDX-FileCopyrightText: 2026 m89wppy (BlueOS)
  * SPDX-License-Identifier: Apache-2.0
  *
  * Part of BlueOS by m89wppy: https://github.com/m89wppy/BlueOS
  * Reusing this code (as it is, changed or renamed)? Keep this notice, copy NOTICE and say
- * "based on BlueOS by GDmio" with the link in your project's description. See LICENSE.
+ * "based on BlueOS by m89wppy" with the link in your project's description. See LICENSE.
  */
 
 package org.blueos.arona
@@ -376,6 +376,9 @@ object BlueOSOnScreen {
     fun visible(v: android.view.View): Boolean {
         if (!v.isShown || v.width == 0 || v.height == 0) return false
         val root = v.rootView
+        // Pause launcher idle animations while another focusable window (e.g. NotificationShade)
+        // sits over the home screen so SurfaceFlinger doesn't re-blur the launcher behind it.
+        if (root.context.packageName == "com.android.launcher3" && !v.hasWindowFocus()) return false
         v.getLocationInWindow(loc)
         if (loc[0] >= root.width || loc[0] + v.width <= 0 || loc[1] >= root.height || loc[1] + v.height <= 0) return false
         var p: android.view.View? = v

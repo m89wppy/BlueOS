@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="setup_welcome_message"><xliff:g id="name" example="BlueOS">%1$s</xliff:g> में आपका स्वागत है</string>
+    <string name="intro_restore_subtitle">यदि आपके पास <xliff:g id="name" example="BlueOS">%s</xliff:g> या किसी अन्य OS का Seedvault बैकअप है, तो आप उसे यहाँ पुनर्स्थापित कर सकते हैं।</string>
+    <string name="setup_services">BlueOS सुविधाएँ</string>
+    <string name="services_pp_explanation">ये सेवाएँ आपके डिवाइस की क्षमताओं को बढ़ाने के लिए काम करती हैं। डेटा का उपयोग <xliff:g id="name" example="BlueOS">%1$s</xliff:g> की गोपनीयता नीति के अनुसार किया जाएगा।</string>
+</resources>

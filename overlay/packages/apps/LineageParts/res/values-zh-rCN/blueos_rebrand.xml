@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lineageparts_title">BlueOS 设置</string>
+    <string name="anonymous_statistics_title">BlueOS 统计</string>
+    <string name="trust_feature_security_patches_explain">安全补丁由 Google 与 SoC 厂商每月联合发布，用于修复可能被恶意应用利用以绕过安全限制并对设备造成永久性损坏的漏洞。Google 发布的平台补丁每月都会应用到所有受支持设备，但专有代码的补丁只能由设备制造商提供。为确保设备安全，请始终保持 BlueOS 为最新版本，并在适用时将厂商镜像更新至 BlueOS 推荐的最新版本。</string>
+</resources>

@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:46 +0700
+Subject: [PATCH] BlueOS: packages/apps/DeskClock changes for 1.0.1
+
+Change-Id: Ib0e7c6964402ce649a02b78d5ebb40414cea6ba0
+---
+ res/values-es/blueos_strings.xml     | 13 +++++++++++++
+ res/values-hi/blueos_strings.xml     | 13 +++++++++++++
+ res/values-ja/blueos_strings.xml     | 13 +++++++++++++
+ res/values-ko/blueos_strings.xml     | 13 +++++++++++++
+ res/values-zh-rCN/blueos_strings.xml | 13 +++++++++++++
+ 5 files changed, 65 insertions(+)
+ create mode 100644 res/values-es/blueos_strings.xml
+ create mode 100644 res/values-hi/blueos_strings.xml
+ create mode 100644 res/values-ja/blueos_strings.xml
+ create mode 100644 res/values-ko/blueos_strings.xml
+ create mode 100644 res/values-zh-rCN/blueos_strings.xml
+
+diff --git a/res/values-es/blueos_strings.xml b/res/values-es/blueos_strings.xml
+new file mode 100644
+index 000000000..8a2a59787
+--- /dev/null
++++ b/res/values-es/blueos_strings.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS clock widgets -->
++<resources>
++    <string name="blueos_clock_widget_card">Tarjeta de reloj</string>
++    <string name="blueos_clock_widget_card_description">Hora con halo, fecha y la próxima alarma en una tarjeta</string>
++    <string name="blueos_clock_widget_halo">Reloj con halo</string>
++    <string name="blueos_clock_widget_halo_description">Hora con halo, sin fondo</string>
++    <string name="blueos_clock_widget_tile">Mosaico de reloj</string>
++    <string name="blueos_clock_widget_tile_description">Horas sobre minutos bajo un halo</string>
++    <string name="blueos_clock_widget_alarm">Próxima alarma</string>
++    <string name="blueos_clock_widget_alarm_description">Cuándo suena la próxima alarma</string>
++    <string name="blueos_clock_widget_no_alarms">Sin alarmas</string>
++</resources>
+diff --git a/res/values-hi/blueos_strings.xml b/res/values-hi/blueos_strings.xml
+new file mode 100644
+index 000000000..9ca86591d
+--- /dev/null
++++ b/res/values-hi/blueos_strings.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS clock widgets -->
++<resources>
++    <string name="blueos_clock_widget_card">घड़ी कार्ड</string>
++    <string name="blueos_clock_widget_card_description">कार्ड पर हेलो के साथ समय, तारीख और अगला अलार्म</string>
++    <string name="blueos_clock_widget_halo">हेलो घड़ी</string>
++    <string name="blueos_clock_widget_halo_description">हेलो के साथ समय, बिना बैकग्राउंड के</string>
++    <string name="blueos_clock_widget_tile">घड़ी टाइल</string>
++    <string name="blueos_clock_widget_tile_description">हेलो के नीचे घंटों के साथ मिनट</string>
++    <string name="blueos_clock_widget_alarm">अगला अलार्म</string>
++    <string name="blueos_clock_widget_alarm_description">अगला अलार्म कब बजेगा</string>
++    <string name="blueos_clock_widget_no_alarms">कोई अलार्म नहीं</string>
++</resources>
+diff --git a/res/values-ja/blueos_strings.xml b/res/values-ja/blueos_strings.xml
+new file mode 100644
+index 000000000..ad1e111e8
+--- /dev/null
++++ b/res/values-ja/blueos_strings.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS clock widgets -->
++<resources>
++    <string name="blueos_clock_widget_card">時計カード</string>
++    <string name="blueos_clock_widget_card_description">ヘイロー付き時計、日付、次のアラームをカードに表示</string>
++    <string name="blueos_clock_widget_halo">ヘイロー時計</string>
++    <string name="blueos_clock_widget_halo_description">背景なしのヘイロー付き時計</string>
++    <string name="blueos_clock_widget_tile">時計タイル</string>
++    <string name="blueos_clock_widget_tile_description">ヘイローの下に時・分を縦表示</string>
++    <string name="blueos_clock_widget_alarm">次のアラーム</string>
++    <string name="blueos_clock_widget_alarm_description">次のアラームが鳴る時刻を表示</string>
++    <string name="blueos_clock_widget_no_alarms">アラームなし</string>
++</resources>
+diff --git a/res/values-ko/blueos_strings.xml b/res/values-ko/blueos_strings.xml
+new file mode 100644
+index 000000000..49a82e726
+--- /dev/null
++++ b/res/values-ko/blueos_strings.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS clock widgets -->
++<resources>
++    <string name="blueos_clock_widget_card">시계 카드</string>
++    <string name="blueos_clock_widget_card_description">헤일로가 있는 시계, 날짜 및 다음 알람 카드</string>
++    <string name="blueos_clock_widget_halo">헤일로 시계</string>
++    <string name="blueos_clock_widget_halo_description">배경 없이 헤일로와 함께 표시되는 시계</string>
++    <string name="blueos_clock_widget_tile">시계 타일</string>
++    <string name="blueos_clock_widget_tile_description">헤일로 아래에 시와 분을 세로로 표시</string>
++    <string name="blueos_clock_widget_alarm">다음 알람</string>
++    <string name="blueos_clock_widget_alarm_description">다음 알람이 울리는 시간</string>
++    <string name="blueos_clock_widget_no_alarms">알람 없음</string>
++</resources>
+diff --git a/res/values-zh-rCN/blueos_strings.xml b/res/values-zh-rCN/blueos_strings.xml
+new file mode 100644
+index 000000000..8880f4800
+--- /dev/null
++++ b/res/values-zh-rCN/blueos_strings.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS clock widgets -->
++<resources>
++    <string name="blueos_clock_widget_card">时钟卡片</string>
++    <string name="blueos_clock_widget_card_description">卡片上显示带光环的时间、日期与下一个闹钟</string>
++    <string name="blueos_clock_widget_halo">光环时钟</string>
++    <string name="blueos_clock_widget_halo_description">带光环的时间，无背景</string>
++    <string name="blueos_clock_widget_tile">时钟磁贴</string>
++    <string name="blueos_clock_widget_tile_description">光环下方的上下排布时分显示</string>
++    <string name="blueos_clock_widget_alarm">下一个闹钟</string>
++    <string name="blueos_clock_widget_alarm_description">显示下一个闹钟响铃时间</string>
++    <string name="blueos_clock_widget_no_alarms">暂无闹钟</string>
++</resources>

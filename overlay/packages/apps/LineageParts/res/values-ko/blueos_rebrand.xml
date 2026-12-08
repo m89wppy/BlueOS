@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lineageparts_title">BlueOS 설정</string>
+    <string name="anonymous_statistics_title">BlueOS 통계</string>
+    <string name="trust_feature_security_patches_explain">보안 패치는 악성 앱이 보안 제한을 우회하여 기기에 영구적인 손상을 입힐 수 있는 취약점을 해결하기 위해 Google이 SoC 제조업체와 협력하여 매월 배포합니다. Google에서 제공하는 패치는 지원되는 모든 기기에 매월 적용되지만, 독점 코드에 대한 패치는 기기 제조업체에서만 적용할 수 있습니다. 기기를 안전하게 유지하려면 BlueOS 빌드를 항상 최신 상태로 유지하고, 해당하는 경우 제조업체(벤더) 이미지도 BlueOS에서 권장하는 최신 버전으로 업데이트하세요.</string>
+</resources>

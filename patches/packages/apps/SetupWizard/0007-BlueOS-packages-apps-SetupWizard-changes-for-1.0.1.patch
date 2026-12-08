@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:44 +0700
+Subject: [PATCH] BlueOS: packages/apps/SetupWizard changes for 1.0.1
+
+Change-Id: Ief7ba2c3d628608b41dc0901139c99b5fdd87a83
+---
+ app/src/main/res/values-es/blueos_welcome.xml     | 9 +++++++++
+ app/src/main/res/values-hi/blueos_welcome.xml     | 9 +++++++++
+ app/src/main/res/values-ja/blueos_welcome.xml     | 9 +++++++++
+ app/src/main/res/values-ko/blueos_welcome.xml     | 9 +++++++++
+ app/src/main/res/values-zh-rCN/blueos_welcome.xml | 9 +++++++++
+ 5 files changed, 45 insertions(+)
+ create mode 100644 app/src/main/res/values-es/blueos_welcome.xml
+ create mode 100644 app/src/main/res/values-hi/blueos_welcome.xml
+ create mode 100644 app/src/main/res/values-ja/blueos_welcome.xml
+ create mode 100644 app/src/main/res/values-ko/blueos_welcome.xml
+ create mode 100644 app/src/main/res/values-zh-rCN/blueos_welcome.xml
+
+diff --git a/app/src/main/res/values-es/blueos_welcome.xml b/app/src/main/res/values-es/blueos_welcome.xml
+new file mode 100644
+index 0000000..6aa2aa3
+--- /dev/null
++++ b/app/src/main/res/values-es/blueos_welcome.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS: welcome screen ("Halo" design) -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_welcome_title">Te damos la bienvenida, Sensei</string>
++    <!-- Content description of the language button; the current language -->
++    <string name="blueos_welcome_language_description">Idioma: <xliff:g id="language" example="English (United States)" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS version, Android version -->
++    <string name="blueos_welcome_subtitle">BlueOS <xliff:g id="blueos" example="0.4" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> · Android <xliff:g id="android" example="17" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g></string>
++</resources>
+diff --git a/app/src/main/res/values-hi/blueos_welcome.xml b/app/src/main/res/values-hi/blueos_welcome.xml
+new file mode 100644
+index 0000000..0409caf
+--- /dev/null
++++ b/app/src/main/res/values-hi/blueos_welcome.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS: welcome screen ("Halo" design) -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_welcome_title">स्वागत है, सेंसेई</string>
++    <!-- Content description of the language button; the current language -->
++    <string name="blueos_welcome_language_description">भाषा: <xliff:g id="language" example="English (United States)" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS version, Android version -->
++    <string name="blueos_welcome_subtitle">BlueOS <xliff:g id="blueos" example="0.4" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> · Android <xliff:g id="android" example="17" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g></string>
++</resources>
+diff --git a/app/src/main/res/values-ja/blueos_welcome.xml b/app/src/main/res/values-ja/blueos_welcome.xml
+new file mode 100644
+index 0000000..865d597
+--- /dev/null
++++ b/app/src/main/res/values-ja/blueos_welcome.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS: welcome screen ("Halo" design) -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_welcome_title">ようこそ、先生</string>
++    <!-- Content description of the language button; the current language -->
++    <string name="blueos_welcome_language_description">言語：<xliff:g id="language" example="English (United States)" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS version, Android version -->
++    <string name="blueos_welcome_subtitle">BlueOS <xliff:g id="blueos" example="0.4" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> · Android <xliff:g id="android" example="17" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g></string>
++</resources>
+diff --git a/app/src/main/res/values-ko/blueos_welcome.xml b/app/src/main/res/values-ko/blueos_welcome.xml
+new file mode 100644
+index 0000000..0a4a9e4
+--- /dev/null
++++ b/app/src/main/res/values-ko/blueos_welcome.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS: welcome screen ("Halo" design) -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_welcome_title">환영해요, 선생님</string>
++    <!-- Content description of the language button; the current language -->
++    <string name="blueos_welcome_language_description">언어: <xliff:g id="language" example="English (United States)">%1$s</xliff:g></string>
++    <!-- BlueOS version, Android version -->
++    <string name="blueos_welcome_subtitle">BlueOS <xliff:g id="blueos" example="0.4">%1$s</xliff:g> · Android <xliff:g id="android" example="17">%2$s</xliff:g></string>
++</resources>
+diff --git a/app/src/main/res/values-zh-rCN/blueos_welcome.xml b/app/src/main/res/values-zh-rCN/blueos_welcome.xml
+new file mode 100644
+index 0000000..f88ec06
+--- /dev/null
++++ b/app/src/main/res/values-zh-rCN/blueos_welcome.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- BlueOS: welcome screen ("Halo" design) -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="blueos_welcome_title">欢迎，老师</string>
++    <!-- Content description of the language button; the current language -->
++    <string name="blueos_welcome_language_description">语言：<xliff:g id="language" example="English (United States)" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
++    <!-- BlueOS version, Android version -->
++    <string name="blueos_welcome_subtitle">BlueOS <xliff:g id="blueos" example="0.4" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> · Android <xliff:g id="android" example="17" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g></string>
++</resources>

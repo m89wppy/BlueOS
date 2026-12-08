@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 GDmio (BlueOS)
+ * SPDX-FileCopyrightText: 2026 m89wppy (BlueOS)
  * SPDX-License-Identifier: Apache-2.0
  *
  * Part of BlueOS by m89wppy: https://github.com/m89wppy/BlueOS
  * Reusing this code (as it is, changed or renamed)? Keep this notice, copy NOTICE and say
- * "based on BlueOS by GDmio" with the link in your project's description. See LICENSE.
+ * "based on BlueOS by m89wppy" with the link in your project's description. See LICENSE.
  */
 
 package org.blueos.arona
@@ -43,7 +43,11 @@ import kotlin.math.sin
  *
  * Draws only while attached, shown and not [frozen] (AOD = frozen, optionally as a [silhouette]).
  */
-class AronaView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+class AronaView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    private val warmUpVoices: Boolean = true,
+) :
     View(context, attrs), Choreographer.FrameCallback {
 
     /** World rectangle shown (Spine units, y up). Default = full body incl. umbrella and halo. */
@@ -128,7 +132,7 @@ class AronaView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private fun load() {
         val c = character
         val token = ++loadToken
-        AronaReplies.warmUp(c)                         // her voices' loudness, for the mouth (0.7.1)
+        if (warmUpVoices) AronaReplies.warmUp(c)       // her voices' loudness, for the mouth (0.7.1)
         AronaModel.newDrawable(c) { d ->
             if (token != loadToken) return@newDrawable           // the character changed meanwhile
             drawable = d ?: return@newDrawable

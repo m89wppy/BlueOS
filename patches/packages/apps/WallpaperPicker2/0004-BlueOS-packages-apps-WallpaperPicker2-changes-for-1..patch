@@ -1,0 +1,192 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:18:54 +0700
+Subject: [PATCH] BlueOS: packages/apps/WallpaperPicker2 changes for 1.0.1
+
+Change-Id: I5a6b864d12b31a479f9fa416ad4c6908e6786a27
+---
+ .../preview/ui/binder/BasePreviewBinder.kt    | 42 +++++++++++++++++--
+ .../preview/ui/binder/StaticPreviewBinder.kt  | 19 ++++++++-
+ .../ui/binder/WallpaperPreviewBinder.kt       | 31 +++++++++++++-
+ 3 files changed, 85 insertions(+), 7 deletions(-)
+
+diff --git a/src/com/android/wallpaper/picker/common/preview/ui/binder/BasePreviewBinder.kt b/src/com/android/wallpaper/picker/common/preview/ui/binder/BasePreviewBinder.kt
+index 9d4c44b7e..e561699cc 100644
+--- a/src/com/android/wallpaper/picker/common/preview/ui/binder/BasePreviewBinder.kt
++++ b/src/com/android/wallpaper/picker/common/preview/ui/binder/BasePreviewBinder.kt
+@@ -203,7 +203,10 @@ object BasePreviewBinder {
+                     tag = TAG_BLUEOS_HOME_FX_SURFACE
+                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                     setAccessibilityHierarchyEmbeddingEnabled(false)
++                    // BlueOS 1.0.1: set translucent format and compositionOrder BEFORE adding to parent so an
++                    // uninitialized surface never punches a black hole over wallpaperSurface on first boot.
+                     holder.setFormat(PixelFormat.TRANSLUCENT)
++                    compositionOrder = -2
+                     val wpIndex = parent.indexOfChild(wallpaperSurface)
+                     val lp = ViewGroup.LayoutParams(
+                         ViewGroup.LayoutParams.MATCH_PARENT,
+@@ -221,17 +224,27 @@ object BasePreviewBinder {
+                         var job: Job? = null
+                         var disposable: DisposableHandle? = null
+ 
+-                        override fun surfaceCreated(holder: SurfaceHolder) {
++                        private var renderedW = 0
++                        private var renderedH = 0
++
++                        private fun requestRender() {
++                            val surfacePosition: Rect = fxSurface.holder.surfaceFrame
++                            val w = if (surfacePosition.width() > 0) surfacePosition.width() else fxSurface.width
++                            val h = if (surfacePosition.height() > 0) surfacePosition.height() else fxSurface.height
++                            if (w <= 0 || h <= 0) return
++                            if (w == renderedW && h == renderedH && job != null) return
++                            renderedW = w
++                            renderedH = h
++                            job?.cancel()
+                             job =
+                                 lifecycleOwner.lifecycleScope.launch {
+-                                    val surfacePosition: Rect = fxSurface.holder.surfaceFrame
+                                     val orientation =
+                                         fxSurface.context.resources.configuration.orientation
+                                     val extras =
+                                         bundleOf(
+                                             SurfaceViewUtils.KEY_DISPLAY_ID to displayId,
+-                                            SurfaceViewUtils.KEY_VIEW_WIDTH to surfacePosition.width(),
+-                                            SurfaceViewUtils.KEY_VIEW_HEIGHT to surfacePosition.height(),
++                                            SurfaceViewUtils.KEY_VIEW_WIDTH to w,
++                                            SurfaceViewUtils.KEY_VIEW_HEIGHT to h,
+                                             SurfaceViewUtils.KEY_ORIENTATION to orientation,
+                                             KEY_BLUEOS_HOME_OVERLAY to true,
+                                         )
+@@ -253,6 +266,9 @@ object BasePreviewBinder {
+                                                                     fxSurface.setChildSurfacePackage(
+                                                                         it
+                                                                     )
++                                                                    fxSurface.post {
++                                                                        fxSurface.alpha = 1f
++                                                                    }
+                                                                 }
+                                                             cont.resume(
+                                                                 SurfaceViewUtils.getCallback(
+@@ -273,7 +289,25 @@ object BasePreviewBinder {
+                                 }
+                         }
+ 
++                        override fun surfaceCreated(holder: SurfaceHolder) {
++                            fxSurface.alpha = 0f
++                            requestRender()
++                        }
++
++                        override fun surfaceChanged(
++                            holder: SurfaceHolder,
++                            format: Int,
++                            width: Int,
++                            height: Int,
++                        ) {
++                            if (width > 0 && height > 0 && (renderedW <= 0 || renderedH <= 0)) {
++                                requestRender()
++                            }
++                        }
++
+                         override fun surfaceDestroyed(holder: SurfaceHolder) {
++                            renderedW = 0
++                            renderedH = 0
+                             job?.cancel()
+                             job = null
+                             disposable?.dispose()
+diff --git a/src/com/android/wallpaper/picker/common/preview/ui/binder/StaticPreviewBinder.kt b/src/com/android/wallpaper/picker/common/preview/ui/binder/StaticPreviewBinder.kt
+index c92cc0778..e56e1298f 100644
+--- a/src/com/android/wallpaper/picker/common/preview/ui/binder/StaticPreviewBinder.kt
++++ b/src/com/android/wallpaper/picker/common/preview/ui/binder/StaticPreviewBinder.kt
+@@ -133,7 +133,23 @@ object StaticPreviewBinder {
+                         )
+ 
+                         if (lowResImageView.isVisible) {
+-                            crossFadeInFullResImageView(lowResImageView, fullResImageView)
++                            if (fullResImageView.isReady) {
++                                crossFadeInFullResImageView(lowResImageView, fullResImageView)
++                            } else {
++                                // BlueOS 1.0.1: wait until fullResImageView has actually loaded its tiles before
++                                // fading out and clearing lowResImageView, preventing black preview cards on first boot.
++                                fullResImageView.setOnImageEventListener(
++                                    object : SubsamplingScaleImageView.DefaultOnImageEventListener() {
++                                        override fun onReady() {
++                                            fullResImageView.setOnImageEventListener(null)
++                                            crossFadeInFullResImageView(
++                                                lowResImageView,
++                                                fullResImageView,
++                                            )
++                                        }
++                                    }
++                                )
++                            }
+                         } else {
+                             onPreviewReady?.invoke()
+                         }
+@@ -201,6 +217,7 @@ object StaticPreviewBinder {
+             .setListener(
+                 object : AnimatorListenerAdapter() {
+                     override fun onAnimationEnd(animation: Animator) {
++                        lowResImageView.isVisible = false
+                         lowResImageView.setImageBitmap(null)
+                     }
+                 }
+diff --git a/src/com/android/wallpaper/picker/common/preview/ui/binder/WallpaperPreviewBinder.kt b/src/com/android/wallpaper/picker/common/preview/ui/binder/WallpaperPreviewBinder.kt
+index f533978d8..c5eefdc22 100644
+--- a/src/com/android/wallpaper/picker/common/preview/ui/binder/WallpaperPreviewBinder.kt
++++ b/src/com/android/wallpaper/picker/common/preview/ui/binder/WallpaperPreviewBinder.kt
+@@ -123,6 +123,23 @@ object WallpaperPreviewBinder {
+ 
+             var job: Job? = null
+             var surfaceControlViewHost: SurfaceControlViewHost? = null
++            var attachedW = 0
++            var attachedH = 0
++
++            override fun surfaceChanged(
++                holder: SurfaceHolder,
++                format: Int,
++                width: Int,
++                height: Int,
++            ) {
++                if (width > 0 && height > 0 && (attachedW != width || attachedH != height)) {
++                    surfaceControlViewHost?.let { host ->
++                        attachedW = width
++                        attachedH = height
++                        host.relayout(width, height)
++                    }
++                }
++            }
+ 
+             override fun surfaceCreated(holder: SurfaceHolder) {
+                 job =
+@@ -173,12 +190,20 @@ object WallpaperPreviewBinder {
+                                 // size of the surface. When setting a view to the surface host,
+                                 // we want to set it based on the surface's size not the view's size
+                                 val surfacePosition = surfaceView.holder.surfaceFrame
++                                val hostW =
++                                    if (surfacePosition.width() > 0) surfacePosition.width()
++                                    else surfaceView.width.coerceAtLeast(displaySize.x.coerceAtLeast(1))
++                                val hostH =
++                                    if (surfacePosition.height() > 0) surfacePosition.height()
++                                    else surfaceView.height.coerceAtLeast(displaySize.y.coerceAtLeast(1))
++                                attachedW = hostW
++                                attachedH = hostH
+                                 surfaceControlViewHost?.release()
+                                 surfaceControlViewHost =
+                                     surfaceView.attachView(
+                                         staticPreviewView,
+-                                        surfacePosition.width(),
+-                                        surfacePosition.height(),
++                                        hostW,
++                                        hostH,
+                                     )
+                                 // Bind static wallpaper
+                                 StaticPreviewBinder.bind(
+@@ -218,6 +243,8 @@ object WallpaperPreviewBinder {
+             override fun surfaceDestroyed(holder: SurfaceHolder) {
+                 job?.cancel()
+                 job = null
++                attachedW = 0
++                attachedH = 0
+                 surfaceControlViewHost?.release()
+                 surfaceControlViewHost = null
+                 onPreviewSurfaceDestroyed?.invoke(screen)

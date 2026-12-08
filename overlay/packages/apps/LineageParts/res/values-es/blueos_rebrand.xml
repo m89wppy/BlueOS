@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BlueOS Spanish rebrand strings -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lineageparts_title">Ajustes de BlueOS</string>
+    <string name="anonymous_statistics_title">Estadísticas de BlueOS</string>
+    <string name="trust_feature_security_patches_explain">Google publica parches de seguridad mensualmente en colaboración con los fabricantes de SoC para corregir vulnerabilidades que podrían ser aprovechadas por aplicaciones maliciosas para eludir las restricciones de seguridad y causar daños permanentes en tu dispositivo. Los parches proporcionados por Google se aplican cada mes en todos los dispositivos compatibles, pero los parches del código propietario solo puede aplicarlos el fabricante de tu dispositivo. Para mantener tu dispositivo seguro, asegúrate de que tu compilación de BlueOS esté siempre actualizada y (si corresponde) comprueba que la imagen de proveedor esté actualizada a la última versión recomendada por BlueOS.</string>
+</resources>

@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 GDmio (BlueOS)
+ * SPDX-FileCopyrightText: 2026 m89wppy (BlueOS)
  * SPDX-License-Identifier: Apache-2.0
  *
  * Part of BlueOS by m89wppy: https://github.com/m89wppy/BlueOS
  * Reusing this code (as it is, changed or renamed)? Keep this notice, copy NOTICE and say
- * "based on BlueOS by GDmio" with the link in your project's description. See LICENSE.
+ * "based on BlueOS by m89wppy" with the link in your project's description. See LICENSE.
  */
 
 package org.blueos.arona
@@ -35,7 +35,8 @@ object BlueOSSettings {
 
     const val ARONA_VOICE = "blueos_arona_voice"             // 0 voice, 1 emotion SFX, 2 silent
     const val ARONA_TEXT = "blueos_arona_text"
-    const val ARONA_LANG = "blueos_arona_lang"               // "ru", "en", "ja"
+    const val ARONA_LANG = "blueos_arona_lang"               // "ru", "en", "zh", "ko", "ja", "hi", "es"
+    const val USER_NAME = "blueos_user_name"                 // 1.0.1: optional custom nickname replacing "Sensei" (empty = default)
     const val ARONA_EMO_ONLY = "blueos_arona_emo_only"
     const val ARONA_NOTIF = "blueos_arona_notif"
     const val ARONA_SLEEP = "blueos_arona_sleep"
@@ -254,6 +255,21 @@ object BlueOSSettings {
     const val BACK_FAN_STYLE = "blueos_back_fan_style"           // 0 dynamic screen, 1 follow theme
     const val BACK_FAN_DYNAMIC_HOME_WIDGET = "blueos_back_fan_dynamic_home_widget" // 1: use widget style on Home screen
 
+    // 1.0.1: Assistant language, templates, prompts, extra wake phrases, TTS mode
+    const val ASSISTANT_LANG = "blueos_assistant_lang"             // "auto", "ru", "en", "zh", "ko", "ja", "hi", "es"
+    const val ASSISTANT_TEMPLATE = "blueos_assistant_template"     // "canon", "operator", "companion", "tutor", "coder", "custom"
+    const val ASSISTANT_PROMPT_ARONA = "blueos_assistant_prompt_arona"
+    const val ASSISTANT_PROMPT_PLANA = "blueos_assistant_prompt_plana"
+    const val ASSISTANT_USE_TOOLS = "blueos_assistant_use_tools"   // 1: include device tool instructions, 0: chat only
+    const val ASSISTANT_WAKE_EXTRA = "blueos_assistant_wake_extra" // 1: accept extra multilingual wake phrases
+    const val ASSISTANT_WAKE_CUSTOM_ARONA = "blueos_assistant_wake_custom_arona"
+    const val ASSISTANT_WAKE_CUSTOM_PLANA = "blueos_assistant_wake_custom_plana"
+    const val ASSISTANT_TTS_MODE = "blueos_assistant_tts_mode"     // 0 auto (EL->Android), 1 ElevenLabs, 2 Android TTS, 3 text only
+    const val ASSISTANT_TTS_AUTO = 0
+    const val ASSISTANT_TTS_ELEVENLABS = 1
+    const val ASSISTANT_TTS_ANDROID = 2
+    const val ASSISTANT_TTS_TEXT_ONLY = 3
+
     @JvmStatic fun str(cr: ContentResolver, key: String, def: String): String =
         Settings.Secure.getString(cr, key)?.takeIf { it.isNotEmpty() } ?: def
 
@@ -370,6 +386,7 @@ object BlueOSSettings {
         SIDEBAR_ON to 1, SIDEBAR_SIDE to 0, SIDEBAR_Y to 420, SIDEBAR_STYLE to 0, SIDEBAR_DYNAMIC_HOME_WIDGET to 0,
         FLOATING_WINDOWS to 1,
         BACK_FAN_ON to 1, BACK_FAN_STYLE to 0, BACK_FAN_DYNAMIC_HOME_WIDGET to 0,
+        ASSISTANT_USE_TOOLS to 1, ASSISTANT_WAKE_EXTRA to 1, ASSISTANT_TTS_MODE to ASSISTANT_TTS_AUTO,
     )
 
 
@@ -406,7 +423,32 @@ object BlueOSSettings {
     fun string(cr: ContentResolver, key: String, def: String): String =
         Settings.Secure.getString(cr, key) ?: def
 
-    fun lang(cr: ContentResolver): String = string(cr, ARONA_LANG, "ru")
+    private val SENSEI_REGEX = Regex("(?iu)(?:сэнсэ(?:ем|[йяюе])|\\bsensei\\b|先生|老师|선생님|सेंसेई)")
+
+    /** 1.0.1: User's custom nickname (empty = default localized "Sensei"). */
+    @JvmStatic
+    fun customUserName(cr: ContentResolver): String =
+        Settings.Secure.getString(cr, USER_NAME)?.trim()?.take(32).orEmpty()
+
+    /** Returns custom nickname if set, otherwise [fallback]. */
+    @JvmStatic
+    fun userName(cr: ContentResolver, fallback: String): String =
+        customUserName(cr).ifEmpty { fallback }
+
+    /** Replaces default Sensei address in [text] with user's custom nickname when configured. */
+    @JvmStatic
+    fun applyUserName(cr: ContentResolver, text: String): String {
+        val custom = customUserName(cr)
+        if (custom.isEmpty() || text.isEmpty()) return text
+        return SENSEI_REGEX.replace(text, Regex.escapeReplacement(custom))
+    }
+
+    fun defaultLang(): String {
+        val sys = java.util.Locale.getDefault().language.lowercase(java.util.Locale.ROOT)
+        return if (sys in setOf("ru", "en", "zh", "ko", "ja", "hi", "es")) sys else "en"
+    }
+
+    fun lang(cr: ContentResolver): String = string(cr, ARONA_LANG, defaultLang())
 
     /** Calls [onChange] on the main thread whenever one of [keys] changes; returns the unregister action. */
     fun observe(context: Context, keys: Collection<String>, onChange: () -> Unit): () -> Unit {
