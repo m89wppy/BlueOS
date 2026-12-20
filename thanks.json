@@ -90,13 +90,6 @@
       "ru": "Донатер",
       "en": "Donor",
       "link": "https://t.me/belkov1902"
-    },
-    {
-      "name": "Claude",
-      "kind": "help",
-      "ru": "Просто лучший",
-      "en": "Simply the best",
-      "link": "https://claude.ai/new"
     }
   ],
   "donate": null

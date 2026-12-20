@@ -7,7 +7,6 @@ BlueOS is made by one person in their free time. These people supported it or he
 ## Helped
 
 - **[@lsd4me](https://t.me/lsd4me)** — Admin, helper, tester, donor
-- **[Claude](https://claude.ai/new)** — Simply the best
 
 <details>
 <summary><strong>Supported the project (12)</strong></summary>

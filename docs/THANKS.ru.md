@@ -7,7 +7,6 @@ BlueOS делает один человек в свободное время. Э
 ## Помогли
 
 - **[@lsd4me](https://t.me/lsd4me)** — Админ, помощник, тестер, донатер
-- **[Claude](https://claude.ai/new)** — Просто лучший
 
 <details>
 <summary><strong>Поддержали проект (12)</strong></summary>
