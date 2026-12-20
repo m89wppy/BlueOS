@@ -19,7 +19,8 @@
 | Устройство | Релиз | Инструкция |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-bluejay) | [Установка](docs/install/INSTALL.ru.md) |
-| **Google Pixel 6** (`oriole`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Установка](docs/install/INSTALL-Pixel6.ru.md) |
+| **Google Pixel 6** (`oriole`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole) | [Установка](docs/install/INSTALL-Pixel6.ru.md) |
+| **Nothing Phone (1)** (`Spacewar`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-Spacewar) | [Установка](docs/install/INSTALL-NothingPhone1.ru.md) |
 | **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Установка](docs/install/INSTALL-S20FE.ru.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Установка](docs/install/INSTALL-RedmiNote8.ru.md) |
 | **Xiaomi 12 Pro** (`zeus`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Установка](docs/install/INSTALL-Xiaomi12Pro.ru.md) |

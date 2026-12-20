@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1797511477,
+    "type": "UNOFFICIAL",
+    "version": "1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1-Spacewar-20261217.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1-Spacewar/BlueOS-1.1-Spacewar-20261217.zip",
+        "size": 1700408698,
+        "sha256": "30011a83b684e6e4db1bf46fc926a15ed41ed739ebe477ede5d97853b3a06ba0",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4419:112660,payload.bin:4419:1700401080,payload_properties.txt:1700405557:156,apex_info.pb:2097:1448,care_map.pb:3592:780,metadata:69:678,metadata.pb:815:1234"
+      }
+    ]
+  }
+]

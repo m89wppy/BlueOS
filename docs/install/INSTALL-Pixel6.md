@@ -2,7 +2,7 @@
 
 **English** | [Русский](INSTALL-Pixel6.ru.md)
 
-This guide and this zip are **only for the Pixel 6** (codename `oriole`), build from the [BlueOS 1.0 Pixel 6 release](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole). Do not install it on a Pixel 6 Pro or Pixel 6a: it will not boot. For the Pixel 6 Pro see [INSTALL-Pixel6Pro.md](INSTALL-Pixel6Pro.md), and for the Pixel 6a see [INSTALL.md](INSTALL.md).
+This guide and this zip are **only for the Pixel 6** (codename `oriole`), build from the [BlueOS 1.1 Pixel 6 release](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole). Do not install it on a Pixel 6 Pro or Pixel 6a: it will not boot. For the Pixel 6 Pro see [INSTALL-Pixel6Pro.md](INSTALL-Pixel6Pro.md), and for the Pixel 6a see [INSTALL.md](INSTALL.md).
 
 
 ## ⚠️ Read before you start
@@ -17,11 +17,11 @@ This guide and this zip are **only for the Pixel 6** (codename `oriole`), build 
 ## What to download
 | File | What for |
 |---|---|
-| `BlueOS-1.0-oriole-20261202.zip` | the ROM itself (do not extract it) |
+| `BlueOS-1.1-oriole-20261218.zip` | the ROM itself (do not extract it) |
 | `boot.img`, `dtbo.img`, `vendor_boot.img` | for the first install: the boot partition and the BlueOS recovery |
 | `SHA256SUMS` | checksums, to check that the files downloaded completely |
 
-Check: Windows (PowerShell) `Get-FileHash .\BlueOS-1.0-oriole-20261202.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
+Check: Windows (PowerShell) `Get-FileHash .\BlueOS-1.1-oriole-20261218.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
 The sums must match. If they don't, download again and don't flash.
 
 ## Before you start
@@ -55,7 +55,7 @@ Then pick **Recovery mode** with the volume buttons and press power: the BlueOS 
 2. Back → **Apply update → Apply from ADB**.
 3. On the computer:
 ```
-adb sideload BlueOS-1.0-oriole-20261202.zip
+adb sideload BlueOS-1.1-oriole-20261218.zip
 ```
    It may stop at 47 % or print «failed to read command» — that's normal. The phone should say «Install completed».
 4. If recovery asks about rebooting for add-ons, choose **No** — Google Play is already included.

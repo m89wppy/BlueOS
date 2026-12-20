@@ -2,7 +2,7 @@
 
 [English](INSTALL-Pixel6.md) | **Русский**
 
-Эта инструкция и этот zip — только для **Pixel 6** (кодовое имя `oriole`), сборка из [релиза BlueOS 1.0 для Pixel 6](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole). На Pixel 6 Pro и Pixel 6a его ставить нельзя: не загрузится. Для Pixel 6 Pro —
+Эта инструкция и этот zip — только для **Pixel 6** (кодовое имя `oriole`), сборка из [релиза BlueOS 1.1 для Pixel 6](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole). На Pixel 6 Pro и Pixel 6a его ставить нельзя: не загрузится. Для Pixel 6 Pro —
 [INSTALL-Pixel6Pro.ru.md](INSTALL-Pixel6Pro.ru.md), для Pixel 6a — [INSTALL.ru.md](INSTALL.ru.md).
 
 
@@ -24,11 +24,11 @@
 ## Что скачать
 | Файл | Зачем |
 |---|---|
-| `BlueOS-1.0-oriole-20261202.zip` | сама прошивка, его не распаковывать |
+| `BlueOS-1.1-oriole-20261218.zip` | сама прошивка, его не распаковывать |
 | `boot.img`, `dtbo.img`, `vendor_boot.img` | для первой установки: загрузочный раздел и recovery BlueOS |
 | `SHA256SUMS` | контрольные суммы — проверить, что файлы скачались целиком |
 
-Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.0-oriole-20261202.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
+Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.1-oriole-20261218.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
 Суммы должны совпасть. Не совпали — скачайте заново, не прошивайте.
 
 ## Перед началом
@@ -65,7 +65,7 @@ fastboot flash vendor_boot vendor_boot.img
 2. Назад → **Apply update → Apply from ADB**.
 3. На компьютере:
 ```
-adb sideload BlueOS-1.0-oriole-20261202.zip
+adb sideload BlueOS-1.1-oriole-20261218.zip
 ```
    Может остановиться на 47 % или написать «failed to read command» — это нормально. На телефоне должно быть
    «Install completed».

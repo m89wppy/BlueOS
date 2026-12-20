@@ -19,7 +19,8 @@ A fan-made Android 17 ROM inspired by **Blue Archive**, built on **LineageOS 24.
 | Device | Release | Guide |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-bluejay) | [Install](docs/install/INSTALL.md) |
-| **Google Pixel 6** (`oriole`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
+| **Google Pixel 6** (`oriole`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
+| **Nothing Phone (1)** (`Spacewar`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-Spacewar) | [Install](docs/install/INSTALL-NothingPhone1.md) |
 | **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](docs/install/INSTALL-S20FE.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](docs/install/INSTALL-RedmiNote8.md) |
 | **Xiaomi 12 Pro** (`zeus`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](docs/install/INSTALL-Xiaomi12Pro.md) |

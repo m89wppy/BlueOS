@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1797616165,
+    "type": "UNOFFICIAL",
+    "version": "1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1-oriole-20261218.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1-oriole/BlueOS-1.1-oriole-20261218.zip",
+        "size": 1780020309,
+        "sha256": "4118ebdd8922a24eef4b168a362180ef1835a9e69494b2c877d75ec1dd216e7e",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4365:123575,payload.bin:4365:1780012745,payload_properties.txt:1780017168:156,apex_info.pb:1954:1669,care_map.pb:3670:648,metadata:69:672,metadata.pb:809:1097"
+      }
+    ]
+  }
+]
