@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: m89wppy <106643038+m89wppy@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 22:09:45 +0700
-Subject: [PATCH 24/26] BlueOS: packages/apps/ThemePicker changes for 1.0
+Subject: [PATCH 24/27] BlueOS: packages/apps/ThemePicker changes for 1.0
 
 ---
  AndroidManifest.xml                           |    7 +-

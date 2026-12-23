@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1797953075,
+    "type": "UNOFFICIAL",
+    "version": "1.1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1.1-lemonadep-20261222.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1.1-lemonadep/BlueOS-1.1.1-lemonadep-20261222.zip",
+        "size": 2111555425,
+        "sha256": "62c2b6e1c768caf621a8124c5d17bce81460135d24a537d93ff8b90bbb12cd09",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4624:135132,payload.bin:4624:2111547602,payload_properties.txt:2111552284:156,apex_info.pb:2224:1448,care_map.pb:3719:858,metadata:69:695,metadata.pb:832:1344"
+      }
+    ]
+  }
+]

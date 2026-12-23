@@ -39,6 +39,16 @@ class WeatherIconView @JvmOverloads constructor(context: Context, attrs: Attribu
     private var t = 0f
     private var last = 0L
     private var running = false
+    private var aggregatedVisible = true
+    private val offscreenRetry = Runnable {
+        if (running) {
+            last = 0L
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    private fun isAnimatedWeather(w: Weather?): Boolean =
+        w != null && !(w.kind == Weather.Kind.CLEAR && !w.day)
 
     private fun drawableFor(w: Weather?) {
         icon = w?.let { context.getDrawable(it.icon)?.mutate()?.apply { setTint(color) } }
@@ -106,7 +116,8 @@ class WeatherIconView @JvmOverloads constructor(context: Context, attrs: Attribu
         // a cloud drifts ±2 px in 6 s and was redrawn 60 times a second (the night's moon doesn't move at all)
         if (!BlueOSOnScreen.visible(this)) {
             last = 0L
-            Choreographer.getInstance().postFrameCallback(this)
+            removeCallbacks(offscreenRetry)
+            postDelayed(offscreenRetry, 200L)
             return
         }
         val kind = weather?.kind
@@ -122,14 +133,19 @@ class WeatherIconView @JvmOverloads constructor(context: Context, attrs: Attribu
     }
 
     private fun updateRunning(detaching: Boolean = false) {
-        val want = !detaching && live && weather != null && isAttachedToWindow && isShown
+        val want = !detaching && live && isAnimatedWeather(weather) &&
+            isAttachedToWindow && isShown && aggregatedVisible && windowVisibility == View.VISIBLE &&
+            (context.packageName != "com.android.launcher3" || hasWindowFocus())
         if (want == running) return
         running = want
+        removeCallbacks(offscreenRetry)
         if (want) { last = 0L; Choreographer.getInstance().postFrameCallback(this) }
         else Choreographer.getInstance().removeFrameCallback(this)
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); updateRunning() }
     override fun onDetachedFromWindow() { updateRunning(detaching = true); super.onDetachedFromWindow() }
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); updateRunning() }
+    override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); updateRunning() }
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) { super.onWindowFocusChanged(hasWindowFocus); updateRunning() }
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); aggregatedVisible = isVisible; updateRunning() }
 }

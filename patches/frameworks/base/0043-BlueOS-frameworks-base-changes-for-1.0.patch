@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: m89wppy <106643038+m89wppy@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 22:09:36 +0700
-Subject: [PATCH 43/45] BlueOS: frameworks/base changes for 1.0
+Subject: [PATCH 43/46] BlueOS: frameworks/base changes for 1.0
 
 ---
  cmds/bootanimation/BootAnimation.cpp          |   83 +

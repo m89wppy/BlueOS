@@ -1,25 +1,19 @@
-# Тестовая BlueOS для OnePlus 9 Pro
+# Установка BlueOS 1.1.1 на OnePlus 9 Pro
 
 [English](INSTALL-OnePlus9Pro.md) | **Русский**
 
-Это инструкция по чистой установке BlueOS на OnePlus 9 Pro (`lemonadep`). Загрузку этой сборки на телефоне ещё предстоит проверить.
+Эта сборка предназначена для OnePlus 9 Pro (`lemonadep`). Загрузка и работа на устройстве проверены тестером. Google Play (MindTheGapps) уже входит в сборку.
 
 ## Подготовка
 
-1. Сделайте резервную копию на ПК или в облаке. Разблокировка загрузчика и форматирование в Recovery стирают приложения и файлы в памяти телефона.
-2. Сверьте заводскую модель. Для LE2120, LE2121, LE2123 и LE2125 действует обычная инструкция LineageOS. Для LE2127 (T-Mobile) предусмотрена отдельная процедура разблокировки. [LE2120, LE2121, LE2123, LE2125](https://wiki.lineageos.org/devices/lemonadep/install/variant1/) · [LE2127 (T-Mobile)](https://wiki.lineageos.org/devices/lemonadep/install/variant2/)
-3. Для первой установки нужна прошивка от штатной системы на Android 13 или 14 для вашей модели и региона. На китайской версии штатная система называется ColorOS. Если у вас уже стоит подходящая заводская версия, переходите к следующему шагу. Если версия прошивки неизвестна, сверьтесь с инструкцией LineageOS для своей модели. [OnePlus 9 Pro для Китая](https://www.oneplus.com/cn/9-pro/specs)
-4. Установите Android Platform-Tools на ПК и добавьте папку `platform-tools` в `PATH`, чтобы команды `adb` и `fastboot` были доступны из папки с комплектом. [Загрузка Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
+- Сделайте резервную копию файлов, переписок и кодов двухфакторной защиты. Разблокировка загрузчика и форматирование в Recovery стирают данные. Не блокируйте загрузчик, пока установлена BlueOS.
+- Сверьте модель. Для первой установки нужна прошивка от штатной системы на Android 13 или 14 для вашей модели и региона (на китайской версии — ColorOS). [LE2120, LE2121, LE2123, LE2125](https://wiki.lineageos.org/devices/lemonadep/install/variant1/) · [LE2127 (T-Mobile)](https://wiki.lineageos.org/devices/lemonadep/install/variant2/)
+- Установите [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools). Скачайте `BlueOS-1.1.1-lemonadep-20261222.zip`, `boot.img`, `dtbo.img`, `vbmeta.img`, `vendor_boot.img` и `SHA256SUMS` из [одного релиза](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-lemonadep). Сверьте суммы с `SHA256SUMS` командой `sha256sum -c SHA256SUMS` (Linux) или `Get-FileHash -Algorithm SHA256` (PowerShell).
 
-## Разблокировка загрузчика
+## Чистая установка
 
-Если загрузчик уже разблокирован, переходите к установке. Для LE2120, LE2121, LE2123 и LE2125 включите «Заводскую разблокировку» в параметрах разработчика, если переключатель доступен. Выключите телефон и зажмите обе кнопки громкости и питание, чтобы войти в Fastboot. Подключите телефон по USB. Когда `fastboot devices` покажет устройство, выполните `fastboot oem unlock` и подтвердите разблокировку на экране телефона.
-
-Для **LE2127 (T-Mobile)** выполните процедуру разблокировки для операторской версии. [Инструкция LineageOS для LE2127](https://wiki.lineageos.org/devices/lemonadep/install/variant2/#unlocking-the-bootloader)
-
-## Установка
-
-1. Войдите в Fastboot, подключите телефон по USB и откройте терминал в папке с комплектом. Убедитесь, что `fastboot devices` показывает телефон. Запишите образы из этого комплекта. Если команда вернула ошибку, остановитесь на этом шаге.
+1. Если загрузчик заблокирован, включите **«Заводскую разблокировку»** на LE2120, LE2121, LE2123 и LE2125 (если доступна). Выключите телефон и зажмите обе кнопки громкости + питание, чтобы войти в Fastboot. Выполните `fastboot devices`, затем `fastboot oem unlock` и подтвердите на экране. Для LE2127 выполните [процедуру для T-Mobile](https://wiki.lineageos.org/devices/lemonadep/install/variant2/#unlocking-the-bootloader).
+2. Вернитесь в Fastboot и откройте терминал в папке со скачанными файлами. Выполняйте команды по порядку и остановитесь при любой ошибке:
 
    ```sh
    fastboot flash dtbo dtbo.img
@@ -28,14 +22,13 @@
    fastboot reboot bootloader
    ```
 
-2. Дождитесь возвращения телефона в Fastboot, затем запишите `boot.img`, необходимый для запуска Recovery.
+3. Дождитесь возвращения в Fastboot и выполните `fastboot flash boot boot.img`. Выберите **Recovery mode** на телефоне.
+4. В Recovery выберите **Factory reset → Format data / factory reset** и подтвердите. Затем выберите **Apply update → Apply from ADB** и выполните `adb -d sideload BlueOS-1.1.1-lemonadep-20261222.zip`. Дождитесь подтверждения успеха на экране телефона и выберите **Reboot system now**.
 
-   ```sh
-   fastboot flash boot boot.img
-   ```
+## Обновление
 
-3. Кнопками громкости выберите **Recovery mode** в меню загрузчика и подтвердите кнопкой питания. В Recovery выберите **Factory reset → Format data / factory reset** и подтвердите удаление данных.
-4. В главном меню Recovery выберите **Apply update → Apply from ADB** и выполните на ПК `adb -d sideload BlueOS-0.9.0-lemonadep-20261118.zip`. Проверяйте результат на экране телефона. Индикатор ADB на ПК иногда останавливается на 47% даже при успешной установке. Когда Recovery подтвердит успех, выберите **Reboot system now**.
-5. После первой загрузки проверьте звонки, мобильный интернет, Wi-Fi, Bluetooth, камеры, звук и отпечаток пальца. Google Play уже входит в сборку.
+С уже установленной BlueOS на OnePlus 9 Pro можно обновиться **без сброса данных**: через **Настройки → Система → Обновление системы** (OTA или локальный ZIP) либо через **Apply update → Apply from ADB** в Recovery командой `adb -d sideload BlueOS-1.1.1-lemonadep-20261222.zip`.
 
-Контрольные суммы ZIP и образов перечислены в `SHA256SUMS`. Комплект основан на [BlueOS by m89wppy](https://github.com/m89wppy/BlueOS).
+Индикатор ADB на ПК иногда останавливается на 47% — ориентируйтесь на статус на экране телефона. При ошибке сохраните сообщение из Recovery и [создайте Issue](https://github.com/m89wppy/BlueOS/issues).
+
+[BlueOS by m89wppy](https://github.com/m89wppy/BlueOS)

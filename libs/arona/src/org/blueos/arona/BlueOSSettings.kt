@@ -99,6 +99,8 @@ object BlueOSSettings {
     const val ICON_MATERIAL = "blueos_icon_material"         // -1 like widgets, else as above (0 = solid plate)
     const val ICON_ROUNDNESS = "blueos_icon_roundness"       // 0 square … 100 circle
     const val ICON_SHAPE_CUSTOM = "blueos_icon_shape_custom" // 0 system shape, 1 custom roundness override
+    const val WIDGET_RADIUS = "blueos_widget_radius"         // dp, corners of every widget; the default = the system's own
+    const val QSB_ROUND = "blueos_qsb_round"                 // 0 straight … 100 round ends: the search bar under the dock
     const val WIDGET_BLUR = "blueos_widget_blur"             // 0…100: blur of the wallpaper under the widget cards
     const val WIDGET_TRANSPARENCY = "blueos_widget_transparency" // 0…100 (0.6), every material but solid since 0.7.2
     const val ICON_TRANSPARENCY = "blueos_icon_transparency" // 0.7.2: 0…100, the icon plates
@@ -180,12 +182,24 @@ object BlueOSSettings {
     const val CHIBI_SOUND = "blueos_chibi_sound"             // 0 silent, 1 sounds (emotions, hop/land), 2 + her voice
     const val CHIBI_TALK = "blueos_chibi_talk"               // 1: now and then one of them says something by herself
     const val CHIBI_STAY = "blueos_chibi_stay"               // 1: each lives on her own home screen page, 0: they follow
+    const val CHIBI_TRAVEL = "blueos_chibi_travel"           // 1.1.1: 1 = with CHIBI_STAY they walk over to the next page
+    const val CHIBI_HOME = "blueos_chibi_home"               // 1.1.1: where they appear: 0… = that page (the last one if
+                                                             // there are fewer), -1 the open page, -2 one on each page
     const val CHIBI_LANG = "blueos_chibi_lang"               // string: her words over her head: ru / en / ja / none
     const val CHIBI_TOSS = "blueos_chibi_toss"               // 1: shaking the phone throws them around the screen
     const val BUBBLE_FOLLOW = "blueos_bubble_follow"         // 1: Arona's chip and the chibis' words move with her;
                                                              // 0: they stay where they appeared on the screen
     // 0.9 «Лобби»: a swipe from the lock screen's left edge opens a memorial lobby (BlueOSLobby.kt;
     // spec mockups/blueos-0.9-lobby.html). Files: «Файлы персонажа» → /data/misc/blueos/lobby/<name>/
+    // 1.1.1 «Автосмена» ([BlueOSRotation]): 1 = on. Each has its own _pool (0 all, 1 only picked), _order (0 random without
+    // repeats, 1 random, 2 by the list), _every (minutes, 0 = each time the screen goes off), _limit (changes a day,
+    // 0 = any), _list (picked names, ';'); its state: _now (who is shown), _at, _seen, _day. The user's own choice
+    // (LOBBY, CHIBI_SHOWN, CHARACTER) is never overwritten: it is back when this is off.
+    const val ROT_LOBBY = "blueos_rot_lobby"
+    const val ROT_CHIBI = "blueos_rot_chibi"
+    const val ROT_CHARACTER = "blueos_rot_character"
+    const val ROT_CHIBI_COUNT = "blueos_rot_chibi_count"     // 1…5 on the screen at once
+    @JvmField val CHARACTER_KEYS = listOf(CHARACTER, ROT_CHARACTER, ROT_CHARACTER + "_now")
     const val LOBBY_ON = "blueos_lobby_on"                   // 1: the lobby screen is there
     const val LOBBY = "blueos_lobby"                         // string: the lobby's folder name; unset = the first one
     const val LOBBY_CLOCK = "blueos_lobby_clock"             // 0 nothing, 1 time, 2 time and date (small, top left)
@@ -205,10 +219,12 @@ object BlueOSSettings {
     const val LOBBY_AWAKE = "blueos_lobby_awake"             // the screen while the lobby is open: 0 goes off as usual,
                                                              // 1 stays on while charging, 2 always stays on
     @JvmField val LOBBY_KEYS = listOf(LOBBY_ON, LOBBY, LOBBY_CLOCK, LOBBY_FP, LOBBY_AUTOHIDE, LOBBY_ZOOM, LOBBY_PAN,
-        LOBBY_TILT, LOBBY_SOUND, LOBBY_FPS, LOBBY_INTRO, LOBBY_ORIENT, LOBBY_AWAKE, LOBBY_FP_UNLOCK)
+        LOBBY_TILT, LOBBY_SOUND, LOBBY_FPS, LOBBY_INTRO, LOBBY_ORIENT, LOBBY_AWAKE, LOBBY_FP_UNLOCK,
+        ROT_LOBBY, ROT_LOBBY + "_now")
 
     @JvmField val CHIBI_KEYS = listOf(CHIBI_ON, CHIBI_WALK, CHIBI_SIT, CHIBI_PAT, CHIBI_ACTS, CHIBI_SIZE, CHIBI_LIGHT,
-        CHIBI_FPS, CHIBI_SIT_DEPTH, CHIBI_SHOWN, CHIBI_SOUND, CHIBI_TALK, CHIBI_STAY, CHIBI_LANG, CHIBI_TOSS, BUBBLE_FOLLOW)
+        CHIBI_FPS, CHIBI_SIT_DEPTH, CHIBI_SHOWN, CHIBI_SOUND, CHIBI_TALK, CHIBI_STAY, CHIBI_LANG, CHIBI_TOSS, BUBBLE_FOLLOW,
+        ROT_CHIBI, ROT_CHIBI + "_now", CHIBI_TRAVEL, CHIBI_HOME)
 
     // 1.0: Dynamic Island, Fingerprint icon, Boot finale, Smooth transitions, Side panel, Floating windows, 3-action Back
     const val ISLAND_ON = "blueos_island_on"
@@ -238,6 +254,15 @@ object BlueOSSettings {
     const val ISLAND_HIDE_LOBBY = "blueos_island_hide_lobby"       // 0 show in lobby, 1 hide in Memorial Lobby
     const val ISLAND_DYNAMIC_HOME_WIDGET = "blueos_island_dynamic_home_widget" // 1: use widget material on Home screen in dynamic mode
     const val ISLAND_MUSIC_ART_COLOR = "blueos_island_music_art_color" // 1: tint island background & accent from album art when playing music
+    // 1.1.1 «Положение и размер» of the island; the defaults = exactly the look before these sliders
+    const val ISLAND_X = "blueos_island_x"                         // dp from the camera, portrait only
+    const val ISLAND_Y = "blueos_island_y"                         // dp from the camera, portrait only
+    const val ISLAND_W = "blueos_island_w"                         // dp added to the pill's width
+    const val ISLAND_H = "blueos_island_h"                         // dp added to the pill's height
+    const val ISLAND_CORNER = "blueos_island_corner"               // the pill's corners: 0 square … 100 fully round
+    const val ISLAND_CARD_W = "blueos_island_card_w"               // % of the open card's width
+    const val ISLAND_CARD_CORNER = "blueos_island_card_corner"     // dp
+    @JvmField val ISLAND_GEOM_KEYS = listOf(ISLAND_X, ISLAND_Y, ISLAND_W, ISLAND_H, ISLAND_CORNER, ISLAND_CARD_W, ISLAND_CARD_CORNER)
     const val FP_ICON_STYLE = "blueos_fp_icon_style"             // 0 system, 1 halo, 2 tongue
     const val BOOT_FINALE = "blueos_boot_finale"                 // 0 system, 1 Arona, 2 Plana
     const val APP_TRANSITION_STYLE = "blueos_app_transition_style" // 0 system, 5 One UI, 6 iOS
@@ -348,7 +373,9 @@ object BlueOSSettings {
     const val FASTFETCH_SEP = "blueos_fastfetch_sep"                // 0 ':', 1 '→', 2 '│', 3 '~'
     const val FASTFETCH_ICONS = "blueos_fastfetch_icons"            // 1 geometric Nerd-style icons before keys, 0 off
     const val FASTFETCH_CHAR_FRAME = "blueos_fastfetch_char_frame"  // 0 flush on card edge/divider (default), 1 framed portrait window, 2 soft bottom fade
+    const val FASTFETCH_HALO = "blueos_fastfetch_halo"              // 1.1.1: 1 = the logo's halo over the minutes (Outfit digits only)
     @JvmField val FASTFETCH_KEYS = listOf(
+        FASTFETCH_HALO,
         FASTFETCH_LAYOUT, FASTFETCH_STYLE, FASTFETCH_LOGO, FASTFETCH_CHAR_FRAME, FASTFETCH_DIGITS, FASTFETCH_MOE_THEME,
         FASTFETCH_TIME_ACCENT, FASTFETCH_GREETING, FASTFETCH_FIELDS, FASTFETCH_BARS, FASTFETCH_PROMPT,
         FASTFETCH_AOD, FASTFETCH_COLORS, FASTFETCH_WEATHER, FASTFETCH_BG_ALPHA, FASTFETCH_RADIUS,
@@ -413,7 +440,7 @@ object BlueOSSettings {
         FASTFETCH_GREETING to 0, FASTFETCH_FIELDS to 0, FASTFETCH_BARS to 1, FASTFETCH_PROMPT to 1,
         FASTFETCH_AOD to 0, FASTFETCH_COLORS to 1, FASTFETCH_WEATHER to 1,
         FASTFETCH_BG_ALPHA to 62, FASTFETCH_RADIUS to 18,
-        FASTFETCH_THEME to 0, FASTFETCH_SEP to 0, FASTFETCH_ICONS to 1, FASTFETCH_CHAR_FRAME to 0,
+        FASTFETCH_THEME to 0, FASTFETCH_SEP to 0, FASTFETCH_ICONS to 1, FASTFETCH_CHAR_FRAME to 0, FASTFETCH_HALO to 1,
         SCHALE_LAYOUT to 0, SCHALE_CHROME to 0, SCHALE_GREETING to 1,
         MATRIX_SHAPE to 0, MATRIX_GRID to 1, MATRIX_LAYOUT to 0, MATRIX_INFO to 1, COLOR_PROTECT to 0, COLOR_PROTECT_STR to 100, COLOR_LOCK_DIGITS to 3 /* 1 */, COLOR_LOCK_MINUTES to 2, COLOR_LOCK_HALO to 2, COLOR_LOCK_SENSEI to 2, COLOR_LOCK_TEXT to 0,
         COLOR_LOCK_WEATHER to 2 /* 0 */, COLOR_GLOW to 2, COLOR_AOD to 0, COLOR_AOD_BRIGHT to 80, COLOR_AOD_ARONA to 1 /* 0 */,
@@ -437,6 +464,12 @@ object BlueOSSettings {
         ISLAND_DISMISS to ISLAND_DISMISS_BUTTON_AND_HOLD,
         ISLAND_LANDSCAPE to 0, ISLAND_LANDSCAPE_AUTOHIDE to 0, ISLAND_HIDE_LOBBY to 0, ISLAND_DYNAMIC_HOME_WIDGET to 0,
         ISLAND_MUSIC_ART_COLOR to 0,
+        ISLAND_X to 0, ISLAND_Y to 0, ISLAND_W to 0, ISLAND_H to 0, ISLAND_CORNER to 100, ISLAND_CARD_W to 100, ISLAND_CARD_CORNER to 28,
+        WIDGET_RADIUS to 24, QSB_ROUND to 100, CHIBI_TRAVEL to 1, CHIBI_HOME to 0,
+        ROT_LOBBY to 0, ROT_LOBBY + "_pool" to 0, ROT_LOBBY + "_order" to 0, ROT_LOBBY + "_every" to 60, ROT_LOBBY + "_limit" to 0,
+        ROT_CHIBI to 0, ROT_CHIBI + "_pool" to 0, ROT_CHIBI + "_order" to 0, ROT_CHIBI + "_every" to 60, ROT_CHIBI + "_limit" to 0,
+        ROT_CHARACTER to 0, ROT_CHARACTER + "_pool" to 0, ROT_CHARACTER + "_order" to 0, ROT_CHARACTER + "_every" to 60,
+        ROT_CHARACTER + "_limit" to 0, ROT_CHIBI_COUNT to 3,
         FP_ICON_STYLE to 0, BOOT_FINALE to 0, APP_TRANSITION_STYLE to 0,
         APP_TRANSITION_SPEED to 0, APP_TRANSITION_BLUR to 1,
         SIDEBAR_ON to 1, SIDEBAR_SIDE to 0, SIDEBAR_Y to 420, SIDEBAR_STYLE to 0, SIDEBAR_DYNAMIC_HOME_WIDGET to 0,

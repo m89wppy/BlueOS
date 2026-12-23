@@ -54,7 +54,7 @@ class AronaView @JvmOverloads constructor(
     data class Viewport(val x: Float, val y: Float, val w: Float, val h: Float)
 
     var viewport = FULL_BODY
-        set(value) { field = value; invalidate() }
+        set(value) { if (field == value) return; field = value; invalidate() }
 
     /**
      * 0.7.2: Arona or Plana. Changing it loads the other model; the viewport follows (her full body / upper body).
@@ -104,7 +104,15 @@ class AronaView @JvmOverloads constructor(
 
     /** 0.8: the silhouette as a thin outline only (AOD: far fewer lit pixels than a fill). */
     var outline = false
-        set(value) { field = value; invalidate() }
+        set(value) { if (field == value) return; field = value; invalidate() }
+
+    private var aggregatedVisible = true
+    private val offscreenRetry = Runnable {
+        if (running) {
+            lastFrame = 0L
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
 
     /**
      * 0.8: how far she has turned into the [silhouette] (0 = in colour, 1 = silhouette only) — the host animates it
@@ -553,7 +561,8 @@ class AronaView @JvmOverloads constructor(
         // 0.8: off the screen (another home screen page, under «Все приложения») she holds her pose: no frames
         if (!BlueOSOnScreen.visible(this)) {
             lastFrame = 0L
-            Choreographer.getInstance().postFrameCallback(this)
+            removeCallbacks(offscreenRetry)
+            postDelayed(offscreenRetry, 200L)
             return
         }
         // Pace idle breathing and music sway to phase-locked ~20fps so SurfaceFlinger stays idle 2/3 of VSyncs;
@@ -572,9 +581,11 @@ class AronaView @JvmOverloads constructor(
     }
 
     private fun updateRunning(detaching: Boolean = false) {
-        val want = !detaching && isAttachedToWindow && isShown && !frozen && drawable != null
+        val want = !detaching && isAttachedToWindow && isShown && aggregatedVisible &&
+            windowVisibility == View.VISIBLE && !frozen && drawable != null
         if (want == running) return
         running = want
+        removeCallbacks(offscreenRetry)
         if (want) {
             lastFrame = 0L
             Choreographer.getInstance().postFrameCallback(this)
@@ -588,7 +599,8 @@ class AronaView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); updateRunning() }
     override fun onDetachedFromWindow() { updateRunning(detaching = true); super.onDetachedFromWindow() }
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); updateRunning() }
+    override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); updateRunning() }
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); aggregatedVisible = isVisible; updateRunning() }
 
     // ---------------------------------------------------------------- drawing
 

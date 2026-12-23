@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: BlueOS <blueos@localhost>
 Date: Tue, 15 Dec 2026 16:30:15 +0100
-Subject: [PATCH 45/45] BlueOS: frameworks/base changes for 1.1
+Subject: [PATCH 45/46] BlueOS: frameworks/base changes for 1.1
 
 Change-Id: I5c6ba923699b1491e02a91ac38a5e2482b1206cd
 ---

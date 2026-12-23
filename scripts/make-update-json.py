@@ -40,6 +40,7 @@ def main():
     ap.add_argument("zip")
     ap.add_argument("url")
     ap.add_argument("--type", default="UNOFFICIAL")
+    ap.add_argument("--pre-device", default=None)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     if not a.url.startswith("https://"):
@@ -50,8 +51,9 @@ def main():
         sys.exit("not a BlueOS zip name: " + name)
     version, device = m.group(1), m.group(2)
     md = metadata(a.zip)
-    if md.get("pre-device", device) != device:
-        sys.exit("the zip is for %s, its name says %s" % (md.get("pre-device"), device))
+    expected_device = a.pre_device or device
+    if md.get("pre-device", expected_device) != expected_device:
+        sys.exit("the zip is for %s, expected %s" % (md.get("pre-device"), expected_device))
     entry = {
         "datetime": int(md["post-timestamp"]),
         "type": a.type,

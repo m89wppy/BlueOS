@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: m89wppy <106643038+m89wppy@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 23:17:55 +0700
-Subject: [PATCH 44/45] BlueOS: frameworks/base changes for 1.0.1
+Subject: [PATCH 44/46] BlueOS: frameworks/base changes for 1.0.1
 
 Change-Id: I657868e5243903b0997f765d2801c98fb8e5588a
 ---

@@ -157,6 +157,8 @@ object BlueOSLobbies {
     @JvmStatic
     fun chosen(context: Context): Lobby? {
         val all = list()
+        val turn = BlueOSRotation.now(context.contentResolver, BlueOSRotation.Kind.LOBBY)?.firstOrNull()
+        all.firstOrNull { it.name == turn }?.let { return it }
         val want = Settings.Secure.getString(context.contentResolver, BlueOSSettings.LOBBY)
         return all.firstOrNull { it.name == want } ?: all.firstOrNull()
     }

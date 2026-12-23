@@ -1,0 +1,916 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 23:12:12 +0100
+Subject: [PATCH 27/27] BlueOS: packages/apps/ThemePicker changes for 1.1.1
+
+Change-Id: I8988a5126aead98704791091c0032b3f99d0565e
+---
+ res/values-es/blueos_09_strings.xml           |  74 ++++++
+ res/values-hi/blueos_09_strings.xml           |  74 ++++++
+ res/values-ja/blueos_09_strings.xml           |  74 ++++++
+ res/values-ko/blueos_09_strings.xml           |  74 ++++++
+ res/values-ru/blueos_09_strings.xml           |  74 ++++++
+ res/values-zh-rCN/blueos_09_strings.xml       |  74 ++++++
+ res/values/blueos_09_strings.xml              |  74 ++++++
+ .../blueos/BlueOSSettingsActivity.kt          | 216 ++++++++++++++++++
+ .../ThemePickerCustomizationOptionViewUtil.kt |   2 +-
+ 9 files changed, 735 insertions(+), 1 deletion(-)
+
+diff --git a/res/values-es/blueos_09_strings.xml b/res/values-es/blueos_09_strings.xml
+index 8752c13..78691d9 100644
+--- a/res/values-es/blueos_09_strings.xml
++++ b/res/values-es/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">Muy rápida</string>
+     <string name="blueos_s_app_blur">Desenfoque de fondo en transiciones</string>
+     <string name="blueos_s_app_blur_d">Desenfoca suavemente la pantalla de inicio al abrir y cerrar apps</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">Esquinas de los widgets</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · como el sistema</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">Posición y tamaño</string>
++    <string name="blueos_s_island_geom_tip">Los cambios se ven al instante</string>
++    <string name="blueos_s_island_geom_tip_d">Pon música o un temporizador para ver la isla mientras mueves los controles. Junto a la cámara la isla se ensancha un poco para que nada quede debajo. La posición funciona en vertical</string>
++    <string name="blueos_s_island_x">Izquierda y derecha</string>
++    <string name="blueos_s_island_y">Arriba y abajo</string>
++    <string name="blueos_s_island_left">%1$d dp a la izquierda</string>
++    <string name="blueos_s_island_right">%1$d dp a la derecha</string>
++    <string name="blueos_s_island_up">%1$d dp hacia arriba</string>
++    <string name="blueos_s_island_down">%1$d dp hacia abajo</string>
++    <string name="blueos_s_island_at_camera">En la cámara</string>
++    <string name="blueos_s_island_w">Ancho</string>
++    <string name="blueos_s_island_h">Alto</string>
++    <string name="blueos_s_island_normal">Normal</string>
++    <string name="blueos_s_island_corner">Esquinas de la isla</string>
++    <string name="blueos_s_island_card_w">Ancho de la tarjeta abierta</string>
++    <string name="blueos_s_island_card_corner">Esquinas de la tarjeta abierta</string>
++    <string name="blueos_s_island_geom_reset">Restablecer posición y tamaño</string>
++    <string name="blueos_s_island_geom_reset_d">Deja la isla como estaba</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">Cambio automático</string>
++    <string name="blueos_s_rot_lobby">Cambiar el lobby solo</string>
++    <string name="blueos_s_rot_lobby_d">Un lobby abierto no cambia hasta que lo cierres</string>
++    <string name="blueos_s_rot_chibi">Cambiar los chibis solos</string>
++    <string name="blueos_s_rot_chibi_d">Van llegando otros a la pantalla de inicio</string>
++    <string name="blueos_s_rot_char">Cambiar el personaje</string>
++    <string name="blueos_s_rot_char_d">En la pantalla de bloqueo y en el widget, si sigue a la pantalla de bloqueo</string>
++    <string name="blueos_s_rot_pool">Quién participa</string>
++    <string name="blueos_s_rot_pool_all">Todos</string>
++    <string name="blueos_s_rot_pool_sel">Solo los elegidos</string>
++    <string name="blueos_s_rot_list">Elegir quién participa</string>
++    <string name="blueos_s_rot_list_none">Nadie elegido</string>
++    <string name="blueos_s_rot_order">Orden</string>
++    <string name="blueos_s_rot_order_bag">Al azar, sin repetir hasta mostrar todos</string>
++    <string name="blueos_s_rot_order_any">Al azar</string>
++    <string name="blueos_s_rot_order_list">Por la lista, en orden</string>
++    <string name="blueos_s_rot_count">Cuántos a la vez</string>
++    <string name="blueos_s_rot_every">Con qué frecuencia</string>
++    <string name="blueos_s_rot_e0">Cada vez que se apaga la pantalla</string>
++    <string name="blueos_s_rot_e5">Cada 5 minutos</string>
++    <string name="blueos_s_rot_e15">Cada 15 minutos</string>
++    <string name="blueos_s_rot_e30">Cada 30 minutos</string>
++    <string name="blueos_s_rot_e60">Cada hora</string>
++    <string name="blueos_s_rot_e180">Cada 3 horas</string>
++    <string name="blueos_s_rot_e360">Cada 6 horas</string>
++    <string name="blueos_s_rot_e720">Cada 12 horas</string>
++    <string name="blueos_s_rot_e1440">Una vez al día</string>
++    <string name="blueos_s_rot_limit">Cambios al día</string>
++    <string name="blueos_s_rot_l0">Sin límite</string>
++    <string name="blueos_s_rot_l1">Solo 1</string>
++    <string name="blueos_s_rot_l2">Hasta 2</string>
++    <string name="blueos_s_rot_l3">Hasta 3</string>
++    <string name="blueos_s_rot_l5">Hasta 5</string>
++    <string name="blueos_s_rot_l10">Hasta 10</string>
++    <string name="blueos_s_rot_l20">Hasta 20</string>
++    <string name="blueos_s_rot_now">Cambiar ahora</string>
++    <string name="blueos_s_rot_select_all">Elegir todo</string>
++    <string name="blueos_s_chibi_travel">Pasean entre páginas</string>
++    <string name="blueos_s_chibi_travel_d">A veces cruzan el borde de la pantalla hacia la página vecina</string>
++    <string name="blueos_s_chibi_home">Dónde aparecen</string>
++    <string name="blueos_s_chibi_home_1">Primera página</string>
++    <string name="blueos_s_chibi_home_2">Segunda página</string>
++    <string name="blueos_s_chibi_home_3">Tercera página</string>
++    <string name="blueos_s_chibi_home_4">Cuarta página</string>
++    <string name="blueos_s_chibi_home_5">Quinta página</string>
++    <string name="blueos_s_chibi_home_last">Última página</string>
++    <string name="blueos_s_chibi_home_open">La página abierta</string>
++    <string name="blueos_s_chibi_home_each">Repartidos por las páginas</string>
++    <string name="blueos_s_ff_halo">Halo sobre la hora</string>
++    <string name="blueos_s_ff_halo_d">El halo de BlueOS sobre los minutos, con dígitos Outfit</string>
+ </resources>
+diff --git a/res/values-hi/blueos_09_strings.xml b/res/values-hi/blueos_09_strings.xml
+index d285c38..67bff5b 100644
+--- a/res/values-hi/blueos_09_strings.xml
++++ b/res/values-hi/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">बहुत तेज़</string>
+     <string name="blueos_s_app_blur">ट्रांज़िशन पर बैकग्राउंड ब्लर</string>
+     <string name="blueos_s_app_blur_d">ऐप खोलते और बंद करते समय होम स्क्रीन को हल्का धुंधला करता है</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">विजेट के कोने</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · सिस्टम जैसा</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">स्थिति और आकार</string>
++    <string name="blueos_s_island_geom_tip">बदलाव तुरंत दिखते हैं</string>
++    <string name="blueos_s_island_geom_tip_d">स्लाइडर चलाते समय आइलैंड देखने के लिए संगीत या टाइमर चलाएँ। कैमरे के पास आइलैंड थोड़ा चौड़ा हो जाता है ताकि कुछ भी उसके नीचे न छिपे। स्थिति पोर्ट्रेट मोड में काम करती है</string>
++    <string name="blueos_s_island_x">बाएँ और दाएँ</string>
++    <string name="blueos_s_island_y">ऊपर और नीचे</string>
++    <string name="blueos_s_island_left">%1$d dp बाएँ</string>
++    <string name="blueos_s_island_right">%1$d dp दाएँ</string>
++    <string name="blueos_s_island_up">%1$d dp ऊपर</string>
++    <string name="blueos_s_island_down">%1$d dp नीचे</string>
++    <string name="blueos_s_island_at_camera">कैमरे पर</string>
++    <string name="blueos_s_island_w">चौड़ाई</string>
++    <string name="blueos_s_island_h">ऊँचाई</string>
++    <string name="blueos_s_island_normal">सामान्य</string>
++    <string name="blueos_s_island_corner">आइलैंड के कोने</string>
++    <string name="blueos_s_island_card_w">खुले कार्ड की चौड़ाई</string>
++    <string name="blueos_s_island_card_corner">खुले कार्ड के कोने</string>
++    <string name="blueos_s_island_geom_reset">स्थिति और आकार रीसेट करें</string>
++    <string name="blueos_s_island_geom_reset_d">आइलैंड को पहले जैसा कर देता है</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">अपने आप बदलना</string>
++    <string name="blueos_s_rot_lobby">लॉबी अपने आप बदलें</string>
++    <string name="blueos_s_rot_lobby_d">खुली लॉबी बंद करने तक नहीं बदलती</string>
++    <string name="blueos_s_rot_chibi">चिबी अपने आप बदलें</string>
++    <string name="blueos_s_rot_chibi_d">होम स्क्रीन पर बारी-बारी से नए आते हैं</string>
++    <string name="blueos_s_rot_char">किरदार बदलें</string>
++    <string name="blueos_s_rot_char_d">लॉक स्क्रीन पर और विजेट में, अगर विजेट लॉक स्क्रीन जैसा चुना है</string>
++    <string name="blueos_s_rot_pool">कौन शामिल है</string>
++    <string name="blueos_s_rot_pool_all">सभी</string>
++    <string name="blueos_s_rot_pool_sel">सिर्फ़ चुने हुए</string>
++    <string name="blueos_s_rot_list">चुनें कि कौन शामिल है</string>
++    <string name="blueos_s_rot_list_none">कोई नहीं चुना</string>
++    <string name="blueos_s_rot_order">क्रम</string>
++    <string name="blueos_s_rot_order_bag">बेतरतीब, सभी दिखने तक दोहराव नहीं</string>
++    <string name="blueos_s_rot_order_any">बेतरतीब</string>
++    <string name="blueos_s_rot_order_list">सूची के क्रम से</string>
++    <string name="blueos_s_rot_count">एक साथ कितने</string>
++    <string name="blueos_s_rot_every">कितनी बार</string>
++    <string name="blueos_s_rot_e0">हर बार स्क्रीन बंद होने पर</string>
++    <string name="blueos_s_rot_e5">हर 5 मिनट</string>
++    <string name="blueos_s_rot_e15">हर 15 मिनट</string>
++    <string name="blueos_s_rot_e30">हर 30 मिनट</string>
++    <string name="blueos_s_rot_e60">हर घंटे</string>
++    <string name="blueos_s_rot_e180">हर 3 घंटे</string>
++    <string name="blueos_s_rot_e360">हर 6 घंटे</string>
++    <string name="blueos_s_rot_e720">हर 12 घंटे</string>
++    <string name="blueos_s_rot_e1440">दिन में एक बार</string>
++    <string name="blueos_s_rot_limit">एक दिन में कितने बदलाव</string>
++    <string name="blueos_s_rot_l0">कोई सीमा नहीं</string>
++    <string name="blueos_s_rot_l1">सिर्फ़ 1</string>
++    <string name="blueos_s_rot_l2">2 तक</string>
++    <string name="blueos_s_rot_l3">3 तक</string>
++    <string name="blueos_s_rot_l5">5 तक</string>
++    <string name="blueos_s_rot_l10">10 तक</string>
++    <string name="blueos_s_rot_l20">20 तक</string>
++    <string name="blueos_s_rot_now">अभी बदलें</string>
++    <string name="blueos_s_rot_select_all">सभी चुनें</string>
++    <string name="blueos_s_chibi_travel">पेजों के बीच चलते हैं</string>
++    <string name="blueos_s_chibi_travel_d">कभी-कभी स्क्रीन के किनारे से अगले पेज पर चले जाते हैं</string>
++    <string name="blueos_s_chibi_home">कहाँ दिखते हैं</string>
++    <string name="blueos_s_chibi_home_1">पहला पेज</string>
++    <string name="blueos_s_chibi_home_2">दूसरा पेज</string>
++    <string name="blueos_s_chibi_home_3">तीसरा पेज</string>
++    <string name="blueos_s_chibi_home_4">चौथा पेज</string>
++    <string name="blueos_s_chibi_home_5">पाँचवाँ पेज</string>
++    <string name="blueos_s_chibi_home_last">आखिरी पेज</string>
++    <string name="blueos_s_chibi_home_open">खुला हुआ पेज</string>
++    <string name="blueos_s_chibi_home_each">अलग-अलग पेजों पर</string>
++    <string name="blueos_s_ff_halo">समय के ऊपर प्रभामंडल</string>
++    <string name="blueos_s_ff_halo_d">मिनटों के ऊपर BlueOS का प्रभामंडल, Outfit अंकों के साथ</string>
+ </resources>
+diff --git a/res/values-ja/blueos_09_strings.xml b/res/values-ja/blueos_09_strings.xml
+index 225f1fc..1d35748 100644
+--- a/res/values-ja/blueos_09_strings.xml
++++ b/res/values-ja/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">最速</string>
+     <string name="blueos_s_app_blur">遷移時の背景ぼかし</string>
+     <string name="blueos_s_app_blur_d">アプリの開閉時にホーム画面を柔らかくぼかします</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">ウィジェットの角の丸み</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · システム標準</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">位置とサイズ</string>
++    <string name="blueos_s_island_geom_tip">変更はすぐに反映されます</string>
++    <string name="blueos_s_island_geom_tip_d">音楽かタイマーを動かすと、スライダーを動かしながらアイランドを確認できます。カメラの近くでは、内容が隠れないようにアイランドが少し広がります。位置は縦向きで有効です</string>
++    <string name="blueos_s_island_x">左右</string>
++    <string name="blueos_s_island_y">上下</string>
++    <string name="blueos_s_island_left">左へ %1$d dp</string>
++    <string name="blueos_s_island_right">右へ %1$d dp</string>
++    <string name="blueos_s_island_up">上へ %1$d dp</string>
++    <string name="blueos_s_island_down">下へ %1$d dp</string>
++    <string name="blueos_s_island_at_camera">カメラの位置</string>
++    <string name="blueos_s_island_w">幅</string>
++    <string name="blueos_s_island_h">高さ</string>
++    <string name="blueos_s_island_normal">標準</string>
++    <string name="blueos_s_island_corner">アイランドの角の丸み</string>
++    <string name="blueos_s_island_card_w">開いたカードの幅</string>
++    <string name="blueos_s_island_card_corner">開いたカードの角の丸み</string>
++    <string name="blueos_s_island_geom_reset">位置とサイズをリセット</string>
++    <string name="blueos_s_island_geom_reset_d">アイランドを元の状態に戻します</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">自動切り替え</string>
++    <string name="blueos_s_rot_lobby">ロビーを自動で切り替える</string>
++    <string name="blueos_s_rot_lobby_d">開いているロビーは閉じるまで変わりません</string>
++    <string name="blueos_s_rot_chibi">ちびキャラを自動で切り替える</string>
++    <string name="blueos_s_rot_chibi_d">ホーム画面に順番に新しい子が来ます</string>
++    <string name="blueos_s_rot_char">キャラクターを切り替える</string>
++    <string name="blueos_s_rot_char_d">ロック画面と、「ロック画面と同じ」に設定したウィジェットで切り替わります</string>
++    <string name="blueos_s_rot_pool">対象</string>
++    <string name="blueos_s_rot_pool_all">すべて</string>
++    <string name="blueos_s_rot_pool_sel">選んだものだけ</string>
++    <string name="blueos_s_rot_list">対象を選ぶ</string>
++    <string name="blueos_s_rot_list_none">選択なし</string>
++    <string name="blueos_s_rot_order">順番</string>
++    <string name="blueos_s_rot_order_bag">ランダム（全員が出るまで重複なし）</string>
++    <string name="blueos_s_rot_order_any">ランダム</string>
++    <string name="blueos_s_rot_order_list">リスト順</string>
++    <string name="blueos_s_rot_count">同時に表示する数</string>
++    <string name="blueos_s_rot_every">切り替えの間隔</string>
++    <string name="blueos_s_rot_e0">画面が消えるたび</string>
++    <string name="blueos_s_rot_e5">5分ごと</string>
++    <string name="blueos_s_rot_e15">15分ごと</string>
++    <string name="blueos_s_rot_e30">30分ごと</string>
++    <string name="blueos_s_rot_e60">1時間ごと</string>
++    <string name="blueos_s_rot_e180">3時間ごと</string>
++    <string name="blueos_s_rot_e360">6時間ごと</string>
++    <string name="blueos_s_rot_e720">12時間ごと</string>
++    <string name="blueos_s_rot_e1440">1日1回</string>
++    <string name="blueos_s_rot_limit">1日の切り替え回数</string>
++    <string name="blueos_s_rot_l0">制限なし</string>
++    <string name="blueos_s_rot_l1">1回のみ</string>
++    <string name="blueos_s_rot_l2">2回まで</string>
++    <string name="blueos_s_rot_l3">3回まで</string>
++    <string name="blueos_s_rot_l5">5回まで</string>
++    <string name="blueos_s_rot_l10">10回まで</string>
++    <string name="blueos_s_rot_l20">20回まで</string>
++    <string name="blueos_s_rot_now">今すぐ切り替える</string>
++    <string name="blueos_s_rot_select_all">すべて選択</string>
++    <string name="blueos_s_chibi_travel">ページ間を歩く</string>
++    <string name="blueos_s_chibi_travel_d">ときどき画面の端を越えて隣のページへ歩いていきます</string>
++    <string name="blueos_s_chibi_home">現れる場所</string>
++    <string name="blueos_s_chibi_home_1">1ページ目</string>
++    <string name="blueos_s_chibi_home_2">2ページ目</string>
++    <string name="blueos_s_chibi_home_3">3ページ目</string>
++    <string name="blueos_s_chibi_home_4">4ページ目</string>
++    <string name="blueos_s_chibi_home_5">5ページ目</string>
++    <string name="blueos_s_chibi_home_last">最後のページ</string>
++    <string name="blueos_s_chibi_home_open">開いているページ</string>
++    <string name="blueos_s_chibi_home_each">各ページに分かれる</string>
++    <string name="blueos_s_ff_halo">時刻の上のヘイロー</string>
++    <string name="blueos_s_ff_halo_d">分の上に BlueOS のヘイローを表示(Outfit の数字のみ)</string>
+ </resources>
+diff --git a/res/values-ko/blueos_09_strings.xml b/res/values-ko/blueos_09_strings.xml
+index b4bbc8e..c61c67a 100644
+--- a/res/values-ko/blueos_09_strings.xml
++++ b/res/values-ko/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">매우 빠르게</string>
+     <string name="blueos_s_app_blur">전환 시 배경 흐림</string>
+     <string name="blueos_s_app_blur_d">앱을 열고 닫을 때 홈 화면 배경을 부드럽게 흐리게 합니다</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">위젯 모서리</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · 시스템 기본값</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">위치 및 크기</string>
++    <string name="blueos_s_island_geom_tip">변경 사항이 바로 보입니다</string>
++    <string name="blueos_s_island_geom_tip_d">슬라이더를 움직이는 동안 아일랜드를 보려면 음악이나 타이머를 실행하세요. 카메라 옆에서는 내용이 가려지지 않도록 아일랜드가 조금 넓어집니다. 위치는 세로 모드에서 적용됩니다</string>
++    <string name="blueos_s_island_x">좌우</string>
++    <string name="blueos_s_island_y">상하</string>
++    <string name="blueos_s_island_left">왼쪽으로 %1$d dp</string>
++    <string name="blueos_s_island_right">오른쪽으로 %1$d dp</string>
++    <string name="blueos_s_island_up">위로 %1$d dp</string>
++    <string name="blueos_s_island_down">아래로 %1$d dp</string>
++    <string name="blueos_s_island_at_camera">카메라 위치</string>
++    <string name="blueos_s_island_w">너비</string>
++    <string name="blueos_s_island_h">높이</string>
++    <string name="blueos_s_island_normal">기본</string>
++    <string name="blueos_s_island_corner">아일랜드 모서리</string>
++    <string name="blueos_s_island_card_w">펼친 카드 너비</string>
++    <string name="blueos_s_island_card_corner">펼친 카드 모서리</string>
++    <string name="blueos_s_island_geom_reset">위치 및 크기 초기화</string>
++    <string name="blueos_s_island_geom_reset_d">아일랜드를 원래대로 되돌립니다</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">자동 변경</string>
++    <string name="blueos_s_rot_lobby">로비 자동 변경</string>
++    <string name="blueos_s_rot_lobby_d">열려 있는 로비는 닫을 때까지 바뀌지 않습니다</string>
++    <string name="blueos_s_rot_chibi">치비 자동 변경</string>
++    <string name="blueos_s_rot_chibi_d">홈 화면에 새로운 치비가 차례로 나옵니다</string>
++    <string name="blueos_s_rot_char">캐릭터 변경</string>
++    <string name="blueos_s_rot_char_d">잠금 화면과, 잠금 화면과 같게 설정한 위젯에서 바뀝니다</string>
++    <string name="blueos_s_rot_pool">대상</string>
++    <string name="blueos_s_rot_pool_all">모두</string>
++    <string name="blueos_s_rot_pool_sel">선택한 것만</string>
++    <string name="blueos_s_rot_list">대상 선택</string>
++    <string name="blueos_s_rot_list_none">선택 없음</string>
++    <string name="blueos_s_rot_order">순서</string>
++    <string name="blueos_s_rot_order_bag">무작위(모두 나올 때까지 반복 없음)</string>
++    <string name="blueos_s_rot_order_any">무작위</string>
++    <string name="blueos_s_rot_order_list">목록 순서대로</string>
++    <string name="blueos_s_rot_count">동시에 표시할 수</string>
++    <string name="blueos_s_rot_every">변경 주기</string>
++    <string name="blueos_s_rot_e0">화면이 꺼질 때마다</string>
++    <string name="blueos_s_rot_e5">5분마다</string>
++    <string name="blueos_s_rot_e15">15분마다</string>
++    <string name="blueos_s_rot_e30">30분마다</string>
++    <string name="blueos_s_rot_e60">1시간마다</string>
++    <string name="blueos_s_rot_e180">3시간마다</string>
++    <string name="blueos_s_rot_e360">6시간마다</string>
++    <string name="blueos_s_rot_e720">12시간마다</string>
++    <string name="blueos_s_rot_e1440">하루에 한 번</string>
++    <string name="blueos_s_rot_limit">하루 변경 횟수</string>
++    <string name="blueos_s_rot_l0">제한 없음</string>
++    <string name="blueos_s_rot_l1">1회만</string>
++    <string name="blueos_s_rot_l2">최대 2회</string>
++    <string name="blueos_s_rot_l3">최대 3회</string>
++    <string name="blueos_s_rot_l5">최대 5회</string>
++    <string name="blueos_s_rot_l10">최대 10회</string>
++    <string name="blueos_s_rot_l20">최대 20회</string>
++    <string name="blueos_s_rot_now">지금 변경</string>
++    <string name="blueos_s_rot_select_all">모두 선택</string>
++    <string name="blueos_s_chibi_travel">페이지 사이를 걷기</string>
++    <string name="blueos_s_chibi_travel_d">가끔 화면 가장자리를 넘어 옆 페이지로 걸어갑니다</string>
++    <string name="blueos_s_chibi_home">나타나는 곳</string>
++    <string name="blueos_s_chibi_home_1">첫 번째 페이지</string>
++    <string name="blueos_s_chibi_home_2">두 번째 페이지</string>
++    <string name="blueos_s_chibi_home_3">세 번째 페이지</string>
++    <string name="blueos_s_chibi_home_4">네 번째 페이지</string>
++    <string name="blueos_s_chibi_home_5">다섯 번째 페이지</string>
++    <string name="blueos_s_chibi_home_last">마지막 페이지</string>
++    <string name="blueos_s_chibi_home_open">열려 있는 페이지</string>
++    <string name="blueos_s_chibi_home_each">페이지마다 나누어</string>
++    <string name="blueos_s_ff_halo">시간 위 헤일로</string>
++    <string name="blueos_s_ff_halo_d">분 위에 BlueOS 헤일로 표시 (Outfit 숫자 전용)</string>
+ </resources>
+diff --git a/res/values-ru/blueos_09_strings.xml b/res/values-ru/blueos_09_strings.xml
+index db26f21..03d2647 100644
+--- a/res/values-ru/blueos_09_strings.xml
++++ b/res/values-ru/blueos_09_strings.xml
+@@ -379,4 +379,78 @@
+     <string name="blueos_s_app_speed_vfast">Очень быстрая</string>
+     <string name="blueos_s_app_blur">Размытие фона при переходах</string>
+     <string name="blueos_s_app_blur_d">Мягко размывает рабочий стол при открытии и закрытии приложений</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">Скругление виджетов</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · как в системе</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">Положение и размер</string>
++    <string name="blueos_s_island_geom_tip">Изменения видны сразу</string>
++    <string name="blueos_s_island_geom_tip_d">Включите музыку или таймер, чтобы видеть остров, пока двигаете ползунки. Рядом с камерой остров становится немного шире, чтобы под ней ничего не пряталось. Положение работает в вертикальной ориентации</string>
++    <string name="blueos_s_island_x">Влево и вправо</string>
++    <string name="blueos_s_island_y">Вверх и вниз</string>
++    <string name="blueos_s_island_left">Влево на %1$d dp</string>
++    <string name="blueos_s_island_right">Вправо на %1$d dp</string>
++    <string name="blueos_s_island_up">Вверх на %1$d dp</string>
++    <string name="blueos_s_island_down">Вниз на %1$d dp</string>
++    <string name="blueos_s_island_at_camera">У камеры</string>
++    <string name="blueos_s_island_w">Ширина</string>
++    <string name="blueos_s_island_h">Высота</string>
++    <string name="blueos_s_island_normal">Обычная</string>
++    <string name="blueos_s_island_corner">Скругление острова</string>
++    <string name="blueos_s_island_card_w">Ширина раскрытой карточки</string>
++    <string name="blueos_s_island_card_corner">Скругление раскрытой карточки</string>
++    <string name="blueos_s_island_geom_reset">Сбросить положение и размер</string>
++    <string name="blueos_s_island_geom_reset_d">Вернёт остров, каким он был</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">Автосмена</string>
++    <string name="blueos_s_rot_lobby">Менять лобби само</string>
++    <string name="blueos_s_rot_lobby_d">Открытое лобби не сменится, пока вы его не закроете</string>
++    <string name="blueos_s_rot_chibi">Менять чиби самих</string>
++    <string name="blueos_s_rot_chibi_d">На рабочий стол по очереди приходят новые</string>
++    <string name="blueos_s_rot_char">Менять персонажа</string>
++    <string name="blueos_s_rot_char_d">На экране блокировки и в виджете, если в нём выбрано «Как на блокировке»</string>
++    <string name="blueos_s_rot_pool">Кто участвует</string>
++    <string name="blueos_s_rot_pool_all">Все</string>
++    <string name="blueos_s_rot_pool_sel">Только выбранные</string>
++    <string name="blueos_s_rot_list">Выбрать, кто участвует</string>
++    <string name="blueos_s_rot_list_none">Никто не выбран</string>
++    <string name="blueos_s_rot_order">Порядок</string>
++    <string name="blueos_s_rot_order_bag">Случайно, без повторов, пока не покажутся все</string>
++    <string name="blueos_s_rot_order_any">Случайно</string>
++    <string name="blueos_s_rot_order_list">По списку, по очереди</string>
++    <string name="blueos_s_rot_count">Сколько одновременно</string>
++    <string name="blueos_s_rot_every">Как часто менять</string>
++    <string name="blueos_s_rot_e0">При каждом выключении экрана</string>
++    <string name="blueos_s_rot_e5">Каждые 5 минут</string>
++    <string name="blueos_s_rot_e15">Каждые 15 минут</string>
++    <string name="blueos_s_rot_e30">Каждые 30 минут</string>
++    <string name="blueos_s_rot_e60">Каждый час</string>
++    <string name="blueos_s_rot_e180">Каждые 3 часа</string>
++    <string name="blueos_s_rot_e360">Каждые 6 часов</string>
++    <string name="blueos_s_rot_e720">Каждые 12 часов</string>
++    <string name="blueos_s_rot_e1440">Раз в сутки</string>
++    <string name="blueos_s_rot_limit">Сколько раз менять за день</string>
++    <string name="blueos_s_rot_l0">Без ограничения</string>
++    <string name="blueos_s_rot_l1">Только 1</string>
++    <string name="blueos_s_rot_l2">Не больше 2</string>
++    <string name="blueos_s_rot_l3">Не больше 3</string>
++    <string name="blueos_s_rot_l5">Не больше 5</string>
++    <string name="blueos_s_rot_l10">Не больше 10</string>
++    <string name="blueos_s_rot_l20">Не больше 20</string>
++    <string name="blueos_s_rot_now">Сменить сейчас</string>
++    <string name="blueos_s_rot_select_all">Выбрать все</string>
++    <string name="blueos_s_chibi_travel">Ходят между страницами</string>
++    <string name="blueos_s_chibi_travel_d">Иногда уходят за край экрана на соседнюю страницу</string>
++    <string name="blueos_s_chibi_home">Где появляются</string>
++    <string name="blueos_s_chibi_home_1">На первой странице</string>
++    <string name="blueos_s_chibi_home_2">На второй странице</string>
++    <string name="blueos_s_chibi_home_3">На третьей странице</string>
++    <string name="blueos_s_chibi_home_4">На четвёртой странице</string>
++    <string name="blueos_s_chibi_home_5">На пятой странице</string>
++    <string name="blueos_s_chibi_home_last">На последней странице</string>
++    <string name="blueos_s_chibi_home_open">На открытой странице</string>
++    <string name="blueos_s_chibi_home_each">По одной на разных страницах</string>
++    <string name="blueos_s_ff_halo">Нимб над временем</string>
++    <string name="blueos_s_ff_halo_d">Фирменный нимб BlueOS над минутами, для цифр Outfit</string>
+ </resources>
+diff --git a/res/values-zh-rCN/blueos_09_strings.xml b/res/values-zh-rCN/blueos_09_strings.xml
+index cfd101f..ca186ec 100644
+--- a/res/values-zh-rCN/blueos_09_strings.xml
++++ b/res/values-zh-rCN/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">极速</string>
+     <string name="blueos_s_app_blur">过渡背景模糊</string>
+     <string name="blueos_s_app_blur_d">打开与关闭应用时柔和模糊桌面背景</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">微件圆角</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · 系统默认</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">位置和大小</string>
++    <string name="blueos_s_island_geom_tip">更改立即可见</string>
++    <string name="blueos_s_island_geom_tip_d">播放音乐或启动计时器，即可在拖动滑块时看到灵动岛。靠近摄像头时灵动岛会稍微变宽，以免内容被遮住。位置仅在竖屏时生效</string>
++    <string name="blueos_s_island_x">左右</string>
++    <string name="blueos_s_island_y">上下</string>
++    <string name="blueos_s_island_left">向左 %1$d dp</string>
++    <string name="blueos_s_island_right">向右 %1$d dp</string>
++    <string name="blueos_s_island_up">向上 %1$d dp</string>
++    <string name="blueos_s_island_down">向下 %1$d dp</string>
++    <string name="blueos_s_island_at_camera">摄像头处</string>
++    <string name="blueos_s_island_w">宽度</string>
++    <string name="blueos_s_island_h">高度</string>
++    <string name="blueos_s_island_normal">正常</string>
++    <string name="blueos_s_island_corner">灵动岛圆角</string>
++    <string name="blueos_s_island_card_w">展开卡片的宽度</string>
++    <string name="blueos_s_island_card_corner">展开卡片的圆角</string>
++    <string name="blueos_s_island_geom_reset">重置位置和大小</string>
++    <string name="blueos_s_island_geom_reset_d">将灵动岛恢复原样</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">自动更换</string>
++    <string name="blueos_s_rot_lobby">自动更换大厅</string>
++    <string name="blueos_s_rot_lobby_d">已打开的大厅在关闭前不会更换</string>
++    <string name="blueos_s_rot_chibi">自动更换Q版角色</string>
++    <string name="blueos_s_rot_chibi_d">新的角色会轮流来到主屏幕</string>
++    <string name="blueos_s_rot_char">更换角色</string>
++    <string name="blueos_s_rot_char_d">在锁屏上更换；小部件设为与锁屏相同时也会更换</string>
++    <string name="blueos_s_rot_pool">参与范围</string>
++    <string name="blueos_s_rot_pool_all">全部</string>
++    <string name="blueos_s_rot_pool_sel">仅所选</string>
++    <string name="blueos_s_rot_list">选择参与者</string>
++    <string name="blueos_s_rot_list_none">未选择</string>
++    <string name="blueos_s_rot_order">顺序</string>
++    <string name="blueos_s_rot_order_bag">随机，全部出现前不重复</string>
++    <string name="blueos_s_rot_order_any">随机</string>
++    <string name="blueos_s_rot_order_list">按列表依次</string>
++    <string name="blueos_s_rot_count">同时显示数量</string>
++    <string name="blueos_s_rot_every">更换频率</string>
++    <string name="blueos_s_rot_e0">每次熄屏时</string>
++    <string name="blueos_s_rot_e5">每 5 分钟</string>
++    <string name="blueos_s_rot_e15">每 15 分钟</string>
++    <string name="blueos_s_rot_e30">每 30 分钟</string>
++    <string name="blueos_s_rot_e60">每小时</string>
++    <string name="blueos_s_rot_e180">每 3 小时</string>
++    <string name="blueos_s_rot_e360">每 6 小时</string>
++    <string name="blueos_s_rot_e720">每 12 小时</string>
++    <string name="blueos_s_rot_e1440">每天一次</string>
++    <string name="blueos_s_rot_limit">每天更换次数</string>
++    <string name="blueos_s_rot_l0">不限</string>
++    <string name="blueos_s_rot_l1">仅 1 次</string>
++    <string name="blueos_s_rot_l2">最多 2 次</string>
++    <string name="blueos_s_rot_l3">最多 3 次</string>
++    <string name="blueos_s_rot_l5">最多 5 次</string>
++    <string name="blueos_s_rot_l10">最多 10 次</string>
++    <string name="blueos_s_rot_l20">最多 20 次</string>
++    <string name="blueos_s_rot_now">立即更换</string>
++    <string name="blueos_s_rot_select_all">全选</string>
++    <string name="blueos_s_chibi_travel">在页面之间走动</string>
++    <string name="blueos_s_chibi_travel_d">偶尔会越过屏幕边缘走到相邻页面</string>
++    <string name="blueos_s_chibi_home">出现位置</string>
++    <string name="blueos_s_chibi_home_1">第一页</string>
++    <string name="blueos_s_chibi_home_2">第二页</string>
++    <string name="blueos_s_chibi_home_3">第三页</string>
++    <string name="blueos_s_chibi_home_4">第四页</string>
++    <string name="blueos_s_chibi_home_5">第五页</string>
++    <string name="blueos_s_chibi_home_last">最后一页</string>
++    <string name="blueos_s_chibi_home_open">当前打开的页面</string>
++    <string name="blueos_s_chibi_home_each">分散在各页</string>
++    <string name="blueos_s_ff_halo">时间上方的光环</string>
++    <string name="blueos_s_ff_halo_d">在分钟上方显示 BlueOS 光环(仅限 Outfit 数字)</string>
+ </resources>
+diff --git a/res/values/blueos_09_strings.xml b/res/values/blueos_09_strings.xml
+index 0f8b2b0..b5671b5 100644
+--- a/res/values/blueos_09_strings.xml
++++ b/res/values/blueos_09_strings.xml
+@@ -380,4 +380,78 @@
+     <string name="blueos_s_app_speed_vfast">Very fast</string>
+     <string name="blueos_s_app_blur">Background blur on transitions</string>
+     <string name="blueos_s_app_blur_d">Softly blurs the home screen while opening and closing apps</string>
++    <!-- 1.1.1: widget corners, the island's position and size -->
++    <string name="blueos_s_wround">Widget corners</string>
++    <string name="blueos_s_dp">%1$d dp</string>
++    <string name="blueos_s_wround_system">%1$d dp · system default</string>
++    <string name="blueos_s_dp_signed">%1$+d dp</string>
++    <string name="blueos_s_h_island_geom">Position and size</string>
++    <string name="blueos_s_island_geom_tip">Changes show at once</string>
++    <string name="blueos_s_island_geom_tip_d">Start some music or a timer to see the island while you move the sliders. Next to the camera the island gets a little wider, so nothing hides under it. Position works in portrait</string>
++    <string name="blueos_s_island_x">Left and right</string>
++    <string name="blueos_s_island_y">Up and down</string>
++    <string name="blueos_s_island_left">%1$d dp to the left</string>
++    <string name="blueos_s_island_right">%1$d dp to the right</string>
++    <string name="blueos_s_island_up">%1$d dp up</string>
++    <string name="blueos_s_island_down">%1$d dp down</string>
++    <string name="blueos_s_island_at_camera">At the camera</string>
++    <string name="blueos_s_island_w">Width</string>
++    <string name="blueos_s_island_h">Height</string>
++    <string name="blueos_s_island_normal">Normal</string>
++    <string name="blueos_s_island_corner">Island corners</string>
++    <string name="blueos_s_island_card_w">Open card width</string>
++    <string name="blueos_s_island_card_corner">Open card corners</string>
++    <string name="blueos_s_island_geom_reset">Reset position and size</string>
++    <string name="blueos_s_island_geom_reset_d">Puts the island back the way it was</string>
++    <!-- 1.1.1: automatic change of the lobby, the chibis and the character -->
++    <string name="blueos_s_h_rot">Automatic change</string>
++    <string name="blueos_s_rot_lobby">Change the lobby by itself</string>
++    <string name="blueos_s_rot_lobby_d">An open lobby stays until you close it</string>
++    <string name="blueos_s_rot_chibi">Change the chibis by themselves</string>
++    <string name="blueos_s_rot_chibi_d">New ones come to the home screen in turn</string>
++    <string name="blueos_s_rot_char">Change the character by herself</string>
++    <string name="blueos_s_rot_char_d">On the lock screen and in the widget, if the widget is set to “Same as lock screen”</string>
++    <string name="blueos_s_rot_pool">Who takes part</string>
++    <string name="blueos_s_rot_pool_all">Everyone</string>
++    <string name="blueos_s_rot_pool_sel">Only the picked ones</string>
++    <string name="blueos_s_rot_list">Pick who takes part</string>
++    <string name="blueos_s_rot_list_none">Nobody picked</string>
++    <string name="blueos_s_rot_order">Order</string>
++    <string name="blueos_s_rot_order_bag">Random, no repeats until all were shown</string>
++    <string name="blueos_s_rot_order_any">Random</string>
++    <string name="blueos_s_rot_order_list">By the list, in turn</string>
++    <string name="blueos_s_rot_count">How many at once</string>
++    <string name="blueos_s_rot_every">How often</string>
++    <string name="blueos_s_rot_e0">Each time the screen goes off</string>
++    <string name="blueos_s_rot_e5">Every 5 minutes</string>
++    <string name="blueos_s_rot_e15">Every 15 minutes</string>
++    <string name="blueos_s_rot_e30">Every 30 minutes</string>
++    <string name="blueos_s_rot_e60">Every hour</string>
++    <string name="blueos_s_rot_e180">Every 3 hours</string>
++    <string name="blueos_s_rot_e360">Every 6 hours</string>
++    <string name="blueos_s_rot_e720">Every 12 hours</string>
++    <string name="blueos_s_rot_e1440">Once a day</string>
++    <string name="blueos_s_rot_limit">Changes per day</string>
++    <string name="blueos_s_rot_l0">No limit</string>
++    <string name="blueos_s_rot_l1">Only 1</string>
++    <string name="blueos_s_rot_l2">Up to 2</string>
++    <string name="blueos_s_rot_l3">Up to 3</string>
++    <string name="blueos_s_rot_l5">Up to 5</string>
++    <string name="blueos_s_rot_l10">Up to 10</string>
++    <string name="blueos_s_rot_l20">Up to 20</string>
++    <string name="blueos_s_rot_now">Change now</string>
++    <string name="blueos_s_rot_select_all">Select all</string>
++    <string name="blueos_s_chibi_travel">Walk between pages</string>
++    <string name="blueos_s_chibi_travel_d">Now and then they walk over the edge of the screen to the next page</string>
++    <string name="blueos_s_chibi_home">Where they appear</string>
++    <string name="blueos_s_chibi_home_1">First page</string>
++    <string name="blueos_s_chibi_home_2">Second page</string>
++    <string name="blueos_s_chibi_home_3">Third page</string>
++    <string name="blueos_s_chibi_home_4">Fourth page</string>
++    <string name="blueos_s_chibi_home_5">Fifth page</string>
++    <string name="blueos_s_chibi_home_last">Last page</string>
++    <string name="blueos_s_chibi_home_open">The page that is open</string>
++    <string name="blueos_s_chibi_home_each">Spread over the pages</string>
++    <string name="blueos_s_ff_halo">Halo over the time</string>
++    <string name="blueos_s_ff_halo_d">The BlueOS halo above the minutes, with Outfit digits</string>
+ </resources>
+diff --git a/src/com/android/customization/blueos/BlueOSSettingsActivity.kt b/src/com/android/customization/blueos/BlueOSSettingsActivity.kt
+index c2a13ac..c250dfa 100644
+--- a/src/com/android/customization/blueos/BlueOSSettingsActivity.kt
++++ b/src/com/android/customization/blueos/BlueOSSettingsActivity.kt
+@@ -227,6 +227,8 @@ class BlueOSSettingsActivity : Activity() {
+                 })
+             }) { pickCharacter() },
+             Item.Value(R.string.blueos_s_user_name, ::userNameDisplay) { pickUserName() },
++        ) + rotationItems(org.blueos.arona.BlueOSRotation.Kind.CHARACTER, { true },
++            R.string.blueos_s_rot_char, R.string.blueos_s_rot_char_d) + listOf(
+             Item.Header(R.string.blueos_s_h_arona),
+             Item.Sw(K.ARONA_SHOW, R.string.blueos_s_arona_show, R.string.blueos_s_arona_show_d),
+             Item.Choice(K.ARONA_MODE, R.string.blueos_s_h_where, listOf(
+@@ -471,6 +473,8 @@ class BlueOSSettingsActivity : Activity() {
+                 ),
+                 sub = true, dep = notMoe, hide = true,
+             ),
++            Item.Sw(K.FASTFETCH_HALO, R.string.blueos_s_ff_halo, R.string.blueos_s_ff_halo_d, sub = true,
++                dep = { int(K.FASTFETCH_DIGITS) in setOf(0, 3, 4) }, hide = true),
+             Item.Choice(K.FASTFETCH_LOGO, R.string.blueos_s_ff_logo, listOf(
+                 R.string.blueos_s_ff_logo_vector to 0,
+                 R.string.blueos_s_ff_logo_ascii to 1,
+@@ -570,6 +574,9 @@ class BlueOSSettingsActivity : Activity() {
+             Item.Slider(K.WIDGET_BLUR, R.string.blueos_s_blur, dep = { int(K.WIDGET_MATERIAL) != 2 }, hide = true) { v ->
+                 if (v == 0) getString(R.string.blueos_s_blur_off) else getString(R.string.blueos_s_blur_d, v)
+             },
++            Item.Slider(K.WIDGET_RADIUS, R.string.blueos_s_wround, max = 44) { v ->
++                if (v == K.default(K.WIDGET_RADIUS)) getString(R.string.blueos_s_wround_system, v) else getString(R.string.blueos_s_dp, v)
++            },
+             Item.Sw(K.SUMMARY_CARD, R.string.blueos_s_sum_card_t, R.string.blueos_s_sum_card_d),
+             Item.Btn(R.string.blueos_s_go_widget_colors, R.string.blueos_s_go_widget_colors_d) { open(this, COLORS) },
+             Item.Header(R.string.blueos_s_h_icons),
+@@ -758,6 +765,9 @@ class BlueOSSettingsActivity : Activity() {
+         else -> sys(android.R.color.system_primary_light, android.R.color.system_primary_dark)
+     }
+ 
++    private fun islandDelta(v: Int): String =
++        if (v == 0) getString(R.string.blueos_s_island_normal) else getString(R.string.blueos_s_dp_signed, v)
++
+     private fun islandPage(): List<Item> {
+         val onIsland = { on(K.ISLAND_ON) }
+         val customLook = { onIsland() && int(K.ISLAND_STYLE) == 2 }
+@@ -866,6 +876,33 @@ class BlueOSSettingsActivity : Activity() {
+                 R.string.blueos_s_island_border_always to 1,
+                 R.string.blueos_s_island_border_none to 2,
+             ), dep = onIsland, hide = true),
++            Item.Header(R.string.blueos_s_h_island_geom, dep = onIsland),
++            Item.Info(R.string.blueos_s_island_geom_tip, R.string.blueos_s_island_geom_tip_d, dep = onIsland, hide = true),
++            Item.Slider(K.ISLAND_X, R.string.blueos_s_island_x, dep = onIsland, hide = true, min = -100, max = 100) { v ->
++                when {
++                    v < 0 -> getString(R.string.blueos_s_island_left, -v)
++                    v > 0 -> getString(R.string.blueos_s_island_right, v)
++                    else -> getString(R.string.blueos_s_island_at_camera)
++                }
++            },
++            Item.Slider(K.ISLAND_Y, R.string.blueos_s_island_y, dep = onIsland, hide = true, min = -10, max = 120) { v ->
++                when {
++                    v < 0 -> getString(R.string.blueos_s_island_up, -v)
++                    v > 0 -> getString(R.string.blueos_s_island_down, v)
++                    else -> getString(R.string.blueos_s_island_at_camera)
++                }
++            },
++            Item.Slider(K.ISLAND_W, R.string.blueos_s_island_w, dep = onIsland, hide = true, min = -10, max = 120, desc = ::islandDelta),
++            Item.Slider(K.ISLAND_H, R.string.blueos_s_island_h, dep = onIsland, hide = true, min = -6, max = 20, desc = ::islandDelta),
++            Item.Slider(K.ISLAND_CORNER, R.string.blueos_s_island_corner, dep = onIsland, hide = true) { v -> "$v %" },
++            Item.Slider(K.ISLAND_CARD_W, R.string.blueos_s_island_card_w, dep = onIsland, hide = true, min = 90, max = 120) { v -> "$v %" },
++            Item.Slider(K.ISLAND_CARD_CORNER, R.string.blueos_s_island_card_corner, dep = onIsland, hide = true, min = 4, max = 44) { v ->
++                getString(R.string.blueos_s_dp, v)
++            },
++            Item.Btn(R.string.blueos_s_island_geom_reset, R.string.blueos_s_island_geom_reset_d, dep = onIsland, hide = true) {
++                K.ISLAND_GEOM_KEYS.forEach { Settings.Secure.putInt(contentResolver, it, K.default(it)) }
++                refresh()
++            },
+             Item.Header(R.string.blueos_s_h_more, dep = onIsland),
+             Item.Info(R.string.blueos_s_island_tip, R.string.blueos_s_island_tip_d, dep = onIsland, hide = true),
+         )
+@@ -945,6 +982,8 @@ class BlueOSSettingsActivity : Activity() {
+             Item.Sw(K.CHIBI_ON, R.string.blueos_s_chibi_on, R.string.blueos_s_chibi_on_d),
+             Item.Value(R.string.blueos_s_chibi_who, { chibiCount() }, dep = shown, hide = true) { pickChibis() },
+             Item.Btn(R.string.blueos_s_chibi_files, R.string.blueos_s_chibi_files_d) { openAssets() },
++        ) + rotationItems(org.blueos.arona.BlueOSRotation.Kind.CHIBI, shown,
++            R.string.blueos_s_rot_chibi, R.string.blueos_s_rot_chibi_d) + listOf(
+             Item.Header(R.string.blueos_s_h_chibi_look, dep = shown),
+             Item.Slider(K.CHIBI_SIZE, R.string.blueos_s_chibi_size, min = 80, max = 170, dep = shown, hide = true) { v ->
+                 getString(when {
+@@ -962,6 +1001,13 @@ class BlueOSSettingsActivity : Activity() {
+             Item.Header(R.string.blueos_s_h_chibi_life, dep = shown),
+             Item.Sw(K.CHIBI_WALK, R.string.blueos_s_chibi_walk, R.string.blueos_s_chibi_walk_d, dep = shown, hide = true),
+             Item.Sw(K.CHIBI_STAY, R.string.blueos_s_chibi_stay, R.string.blueos_s_chibi_stay_d, dep = shown, hide = true),
++            Item.Sw(K.CHIBI_TRAVEL, R.string.blueos_s_chibi_travel, R.string.blueos_s_chibi_travel_d, sub = true,
++                dep = { shown() && on(K.CHIBI_STAY) && on(K.CHIBI_WALK) }, hide = true),
++            Item.Choice(K.CHIBI_HOME, R.string.blueos_s_chibi_home, listOf(
++                R.string.blueos_s_chibi_home_1 to 0, R.string.blueos_s_chibi_home_2 to 1, R.string.blueos_s_chibi_home_3 to 2,
++                R.string.blueos_s_chibi_home_4 to 3, R.string.blueos_s_chibi_home_5 to 4, R.string.blueos_s_chibi_home_last to 99,
++                R.string.blueos_s_chibi_home_open to -1, R.string.blueos_s_chibi_home_each to -2), sub = true,
++                dep = { shown() && on(K.CHIBI_STAY) }, hide = true),
+             Item.Sw(K.CHIBI_SIT, R.string.blueos_s_chibi_sit, R.string.blueos_s_chibi_sit_d, dep = shown, hide = true),
+             Item.Slider(K.CHIBI_SIT_DEPTH, R.string.blueos_s_chibi_depth, sub = true, max = 60,
+                 dep = { shown() && on(K.CHIBI_SIT) }, hide = true) { v ->
+@@ -995,6 +1041,8 @@ class BlueOSSettingsActivity : Activity() {
+             }, dep = shown, hide = true) { pickLobby() },
+             Item.Btn(R.string.blueos_s_lobby_preview, R.string.blueos_s_lobby_preview_d, dep = any, hide = true) { previewLobby() },
+             Item.Btn(R.string.blueos_s_lobby_files, R.string.blueos_s_lobby_files_d) { openAssets() },
++        ) + rotationItems(org.blueos.arona.BlueOSRotation.Kind.LOBBY, shown,
++            R.string.blueos_s_rot_lobby, R.string.blueos_s_rot_lobby_d) + listOf(
+             Item.Header(R.string.blueos_s_h_lobby_over, dep = shown),
+             Item.Choice(K.LOBBY_CLOCK, R.string.blueos_s_lobby_clock, listOf(
+                 R.string.blueos_s_lobby_clock_none to 0, R.string.blueos_s_lobby_clock_time to 1,
+@@ -1378,6 +1426,7 @@ class BlueOSSettingsActivity : Activity() {
+                 setPadding((16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+                 background = m3ePillBg(if (sel) cSecCont else cPage, 20f, if (sel) accent else 0)
+                 setOnClickListener {
++                    org.blueos.arona.BlueOSRotation.show(contentResolver, org.blueos.arona.BlueOSRotation.Kind.CHARACTER, listOf(ch.id.toString()))
+                     put(K.CHARACTER, ch.id)
+                     dialog.dismiss()
+                 }
+@@ -1510,6 +1559,171 @@ class BlueOSSettingsActivity : Activity() {
+         input.requestFocus()
+     }
+ 
++    // ------------------------------------------------------------------ 1.1.1 «Автосмена»
++
++    /** The same set for the lobby, the chibis and the character; each keeps its own values. */
++    private fun rotationItems(kind: org.blueos.arona.BlueOSRotation.Kind, dep: () -> Boolean, title: Int, desc: Int): List<Item> {
++        val rot = org.blueos.arona.BlueOSRotation
++        val on = { dep() && on(kind.key) }
++        val count = if (kind != org.blueos.arona.BlueOSRotation.Kind.CHIBI) emptyList() else listOf(
++            Item.Slider(K.ROT_CHIBI_COUNT, R.string.blueos_s_rot_count, dep = on, hide = true, min = 1,
++                max = org.blueos.arona.BlueOSMedia.CHIBI_MAX) { v -> v.toString() })
++        return listOf(
++            Item.Header(R.string.blueos_s_h_rot, dep = dep),
++            Item.Sw(kind.key, title, desc, dep = dep, hide = true),
++            Item.Choice(kind.pool, R.string.blueos_s_rot_pool, listOf(
++                R.string.blueos_s_rot_pool_all to 0, R.string.blueos_s_rot_pool_sel to 1), dep = on, hide = true),
++            Item.Value(R.string.blueos_s_rot_list, {
++                val all = rot.all(kind)
++                val n = rot.picked(contentResolver, kind).count { it in all }
++                if (n == 0) getString(R.string.blueos_s_rot_list_none) else getString(R.string.blueos_s_selected_of, n, all.size)
++            }, dep = { on() && int(kind.pool) == 1 }, hide = true) { pickRotation(kind) },
++            Item.Choice(kind.order, R.string.blueos_s_rot_order, listOf(
++                R.string.blueos_s_rot_order_bag to 0, R.string.blueos_s_rot_order_any to 1,
++                R.string.blueos_s_rot_order_list to 2), dep = on, hide = true),
++        ) + count + listOf(
++            Item.Choice(kind.every, R.string.blueos_s_rot_every, listOf(
++                R.string.blueos_s_rot_e0 to 0, R.string.blueos_s_rot_e5 to 5, R.string.blueos_s_rot_e15 to 15,
++                R.string.blueos_s_rot_e30 to 30, R.string.blueos_s_rot_e60 to 60, R.string.blueos_s_rot_e180 to 180,
++                R.string.blueos_s_rot_e360 to 360, R.string.blueos_s_rot_e720 to 720, R.string.blueos_s_rot_e1440 to 1440),
++                dep = on, hide = true),
++            Item.Choice(kind.limit, R.string.blueos_s_rot_limit, listOf(
++                R.string.blueos_s_rot_l0 to 0, R.string.blueos_s_rot_l1 to 1, R.string.blueos_s_rot_l2 to 2,
++                R.string.blueos_s_rot_l3 to 3, R.string.blueos_s_rot_l5 to 5, R.string.blueos_s_rot_l10 to 10,
++                R.string.blueos_s_rot_l20 to 20), dep = on, hide = true),
++            Item.Value(R.string.blueos_s_rot_now, {
++                rot.now(contentResolver, kind)?.joinToString(", ") { rotationName(kind, it) } ?: getString(R.string.blueos_s_rot_list_none)
++            }, dep = on, hide = true) { rot.advance(contentResolver, kind); refresh() },
++        )
++    }
++
++    private fun rotationName(kind: org.blueos.arona.BlueOSRotation.Kind, name: String): String = when (kind) {
++        org.blueos.arona.BlueOSRotation.Kind.LOBBY ->
++            org.blueos.arona.BlueOSLobbies.Lobby(name, java.io.File(name)).title
++        org.blueos.arona.BlueOSRotation.Kind.CHIBI -> name
++        org.blueos.arona.BlueOSRotation.Kind.CHARACTER -> getString(when (name) {
++            "1" -> R.string.blueos_s_char_plana
++            "2" -> R.string.blueos_s_char_bluechan
++            else -> R.string.blueos_s_char_arona
++        })
++    }
++
++    /** Who takes part in the turns: any number of them, with a search. */
++    private fun pickRotation(kind: org.blueos.arona.BlueOSRotation.Kind) {
++        val all = org.blueos.arona.BlueOSRotation.all(kind).map { it to rotationName(kind, it) }
++        if (all.isEmpty()) { openAssets(); return }
++        val chosen = org.blueos.arona.BlueOSRotation.picked(contentResolver, kind).filter { n -> all.any { it.first == n } }.toMutableSet()
++        val rowsShown = all.toMutableList()
++        val root = LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding((20 * dp).toInt(), (22 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt())
++        }
++        root.addView(TextView(this).apply {
++            setText(R.string.blueos_s_rot_list)
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
++            typeface = tfMedium
++            setTextColor(cOn)
++        })
++        val count = TextView(this).apply {
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
++            setTextColor(cOnVar)
++            setPadding(0, (2 * dp).toInt(), 0, (12 * dp).toInt())
++        }
++        root.addView(count)
++        val adapter = object : android.widget.BaseAdapter() {
++            override fun getCount() = rowsShown.size
++            override fun getItem(p: Int) = rowsShown[p]
++            override fun getItemId(p: Int) = p.toLong()
++            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
++                val (name, label) = rowsShown[position]
++                val sel = name in chosen
++                val wrap = (convertView as? LinearLayout) ?: LinearLayout(this@BlueOSSettingsActivity).apply {
++                    setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
++                    addView(LinearLayout(context).apply {
++                        tag = "card"
++                        gravity = Gravity.CENTER_VERTICAL
++                        setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
++                        minimumHeight = (52 * dp).toInt()
++                        addView(TextView(context).apply {
++                            tag = "title"
++                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
++                            typeface = tfMedium
++                        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = (8 * dp).toInt() })
++                        addView(m3eCheckCircle(false).apply { tag = "chk" }, LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()))
++                    }, LinearLayout.LayoutParams(-1, -2))
++                }
++                wrap.findViewWithTag<View>("card").background = m3ePillBg(if (sel) cSecCont else cPage, 16f, if (sel) accent else 0)
++                wrap.findViewWithTag<TextView>("title").apply { text = label; setTextColor(if (sel) cOnSecCont else cOn) }
++                wrap.findViewWithTag<TextView>("chk").apply {
++                    text = if (sel) "✓" else ""
++                    background = android.graphics.drawable.GradientDrawable().apply {
++                        shape = android.graphics.drawable.GradientDrawable.OVAL
++                        if (sel) setColor(accent) else setStroke((1.5f * dp).toInt(), cOutline)
++                    }
++                }
++                return wrap
++            }
++        }
++        fun update() {
++            count.text = getString(R.string.blueos_s_selected_of, chosen.size, all.size)
++            adapter.notifyDataSetChanged()
++        }
++        if (all.size > 5) root.addView(android.widget.EditText(this).apply {
++            setHint(if (kind == org.blueos.arona.BlueOSRotation.Kind.LOBBY) R.string.blueos_s_search_lobby else R.string.blueos_s_search_chibi)
++            setHintTextColor(cOnVar)
++            setTextColor(cOn)
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
++            isSingleLine = true
++            setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
++            background = android.graphics.drawable.GradientDrawable().apply {
++                cornerRadius = 16 * dp
++                setColor(cSurfLow)
++                setStroke((1 * dp).toInt(), cOutline)
++            }
++            addTextChangedListener(object : android.text.TextWatcher {
++                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
++                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
++                override fun afterTextChanged(s: android.text.Editable?) {
++                    val q = s?.toString().orEmpty().trim()
++                    rowsShown.clear()
++                    rowsShown.addAll(all.filter { q.isEmpty() || it.second.contains(q, true) || it.first.contains(q, true) })
++                    update()
++                }
++            })
++        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (10 * dp).toInt() })
++        // the buttons work on what the search has found
++        val tools = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
++        tools.addView(m3eChip(getString(R.string.blueos_s_rot_select_all), false) { chosen += rowsShown.map { it.first }; update() })
++        tools.addView(m3eChip(getString(R.string.blueos_s_clear_all), false) { chosen -= rowsShown.map { it.first }.toSet(); update() },
++            LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * dp).toInt() })
++        root.addView(tools, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (10 * dp).toInt() })
++        root.addView(android.widget.ListView(this).apply {
++            divider = null
++            dividerHeight = 0
++            selector = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
++            this.adapter = adapter
++            setOnItemClickListener { _, _, pos, _ ->
++                val name = rowsShown[pos].first
++                if (!chosen.remove(name)) chosen += name
++                update()
++            }
++        }, if (all.size > 5) LinearLayout.LayoutParams(-1, 0, 1f) else LinearLayout.LayoutParams(-1, (all.size * 62 * dp).toInt()))
++        lateinit var dialog: android.app.Dialog
++        val footer = LinearLayout(this).apply {
++            gravity = Gravity.END or Gravity.CENTER_VERTICAL
++            setPadding(0, (12 * dp).toInt(), 0, 0)
++        }
++        footer.addView(m3eButton(getString(android.R.string.cancel), android.graphics.Color.TRANSPARENT, accent) { dialog.dismiss() },
++            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (6 * dp).toInt() })
++        footer.addView(m3eButton(getString(R.string.blueos_s_apply), accent, cOnPri) {
++            put(kind.list, all.map { it.first }.filter { it in chosen }.joinToString(";"))
++            dialog.dismiss()
++        })
++        root.addView(footer)
++        update()
++        dialog = showM3eDialog(root, fullHeight = all.size > 5)
++    }
++
+     private fun pickLobby() {
+         val all = org.blueos.arona.BlueOSLobbies.list()
+         if (all.isEmpty()) { openAssets(); return }
+@@ -1632,6 +1846,7 @@ class BlueOSSettingsActivity : Activity() {
+             selector = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
+             this.adapter = adapter
+             setOnItemClickListener { _, _, pos, _ ->
++                org.blueos.arona.BlueOSRotation.show(contentResolver, org.blueos.arona.BlueOSRotation.Kind.LOBBY, listOf(shownList[pos].name))
+                 put(K.LOBBY, shownList[pos].name)
+                 dialog.dismiss()
+             }
+@@ -1907,6 +2122,7 @@ class BlueOSSettingsActivity : Activity() {
+             dialog.dismiss()
+         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (6 * dp).toInt() })
+         footer.addView(m3eButton(getString(R.string.blueos_s_apply), accent, cOnPri) {
++            org.blueos.arona.BlueOSRotation.show(contentResolver, org.blueos.arona.BlueOSRotation.Kind.CHIBI, names.filter { it in shown })
+             put(K.CHIBI_SHOWN, names.filter { it in shown }.joinToString(";"))
+             dialog.dismiss()
+         })
+diff --git a/src/com/android/wallpaper/customization/ui/util/ThemePickerCustomizationOptionViewUtil.kt b/src/com/android/wallpaper/customization/ui/util/ThemePickerCustomizationOptionViewUtil.kt
+index 2599863..2a9b075 100644
+--- a/src/com/android/wallpaper/customization/ui/util/ThemePickerCustomizationOptionViewUtil.kt
++++ b/src/com/android/wallpaper/customization/ui/util/ThemePickerCustomizationOptionViewUtil.kt
+@@ -502,7 +502,7 @@ constructor(
+         )
+         applyLobbyState()
+ 
+-        val unobserve = K.observe(ctx, K.LOBBY_KEYS + K.CHARACTER) {
++        val unobserve = K.observe(ctx, K.LOBBY_KEYS + K.CHARACTER_KEYS) {
+             host.post { if (host.isAttachedToWindow) applyLobbyState() }
+         }
+         val observer = object : LifecycleEventObserver {

@@ -1,5 +1,21 @@
 [
   {
+    "datetime": 1797941325,
+    "type": "UNOFFICIAL",
+    "version": "1.1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1.1-bluejay-20261222.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1.1-bluejay/BlueOS-1.1.1-bluejay-20261222.zip",
+        "size": 1792547585,
+        "sha256": "d041cb28e2e58ddebf459be6cdd699143f5216e8d24504a5a1357f73db414bae",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4786:162019,payload.bin:4786:1792539600,payload_properties.txt:1792544444:156,apex_info.pb:1977:1669,care_map.pb:3693:1046,metadata:69:677,metadata.pb:814:1115"
+      }
+    ]
+  },
+  {
     "datetime": 1797347142,
     "type": "UNOFFICIAL",
     "version": "1.1",

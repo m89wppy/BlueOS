@@ -1,0 +1,1587 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 23:12:11 +0100
+Subject: [PATCH 46/46] BlueOS: frameworks/base changes for 1.1.1
+
+Change-Id: I89eba16f88a5609e2083c9823b4b6ed132058d7a
+---
+ .../systemui/shared/clocks/view/BlueOSHalo.kt | 115 +++++--
+ .../shared/clocks/view/FastfetchClockView.kt  |  53 +++-
+ .../lockscreen/BlueOSCharacterSection.kt      |   2 +-
+ .../BlueOSKeyguardPreviewOverlay.kt           |   6 +-
+ .../systemui/blueos/media/BlueOSMediaGlass.kt | 299 +++++++++++++++---
+ .../wallpaper/BlueOSWallpaperWeather.kt       |   1 +
+ .../blueos/widgets/BlueOSVisualizerService.kt |  64 +++-
+ .../blueos/widgets/BlueOSWidgetStyle.kt       |   5 +
+ .../phone/KeyguardStatusBarView.java          |   7 +
+ .../phone/NotificationIconContainer.java      |  57 +++-
+ .../statusbar/phone/PhoneStatusBarView.java   |  98 ++++--
+ .../statusbar/phone/StatusIconContainer.java  |  26 +-
+ 12 files changed, 587 insertions(+), 146 deletions(-)
+
+diff --git a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/BlueOSHalo.kt b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/BlueOSHalo.kt
+index 7abad000d..78a1c5287 100644
+--- a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/BlueOSHalo.kt
++++ b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/BlueOSHalo.kt
+@@ -138,6 +138,7 @@ internal fun drawHaloShape(
+     paint.strokeWidth = rx * if (isDozing) 0.08f else 0.18f
+     paint.color = color
+     oval.set(cx - rx, cy - ry, cx + rx, cy + ry)
++    if (!isDozing) BlueOSHaloLive.onDrawObserved()
+     val live = !isDozing && BlueOSHaloLive.active
+     canvas.withSave {
+         if (live) {
+@@ -173,8 +174,15 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+     private var sparkleT = -1f
+     private var minute = -1
+     private var blackoutT = -1f
++    /** Something quick: a swing, a gleam, the flicker after a fall, the phone moved — every frame counts. */
++    private var quick = false
+     private var charging = false
+-    private var chargeCheckedAt = 0L
++    private var framePosted = false
++    private var screenReceiver: android.content.BroadcastReceiver? = null
++    private var unobserve: (() -> Unit)? = null
++    private val beatKick = Runnable { kick() }
++    private var cachedBlurRadius = -1f
++    private var cachedBlurFilter: android.graphics.BlurMaskFilter? = null
+     private var ctx: Context? = null
+     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+     private val sparkPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+@@ -200,13 +208,53 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+         }
+     }
+ 
++    private fun kick() {
++        if (!running || framePosted) return
++        framePosted = true
++        last = 0L
++        android.view.Choreographer.getInstance().postFrameCallback(this)
++    }
++
++    internal fun onDrawObserved() {
++        if (running && !framePosted) kick()
++    }
++
+     fun register(view: View) {
+-        ctx = view.context.applicationContext
++        val c = view.context.applicationContext
++        ctx = c
++        val wasEmpty = views.isEmpty()
+         views += view
+-        if (!running) {
++        if (wasEmpty) {
+             running = true
+-            last = 0L
+-            android.view.Choreographer.getInstance().postFrameCallback(this)
++            val bat = c.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
++            charging = (bat?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
++            val rcv = object : android.content.BroadcastReceiver() {
++                override fun onReceive(context: Context, intent: android.content.Intent) {
++                    when (intent.action) {
++                        android.content.Intent.ACTION_POWER_CONNECTED -> charging = true
++                        android.content.Intent.ACTION_POWER_DISCONNECTED -> charging = false
++                    }
++                    kick()
++                }
++            }
++            val filter = android.content.IntentFilter().apply {
++                addAction(android.content.Intent.ACTION_SCREEN_ON)
++                addAction(android.content.Intent.ACTION_SCREEN_OFF)
++                addAction(android.content.Intent.ACTION_POWER_CONNECTED)
++                addAction(android.content.Intent.ACTION_POWER_DISCONNECTED)
++            }
++            c.registerReceiver(rcv, filter, Context.RECEIVER_NOT_EXPORTED)
++            screenReceiver = rcv
++            org.blueos.arona.BlueOSBeat.addListener(beatKick)
++            val k = org.blueos.arona.BlueOSSettings
++            unobserve = k.observe(
++                c,
++                listOf(k.HALO_LIVE, k.HALO_BEAT, k.HALO_FLOAT, k.HALO_TILT, k.HALO_GLOW, k.HALO_CHARGE, k.HALO_SPARK, k.FALL_HALO, k.INERTIA),
++            ) {
++                synchronized(flags) { flags.clear(); flagsAt = 0L }
++                kick()
++            }
++            kick()
+         }
+     }
+ 
+@@ -215,47 +263,52 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+         if (views.isEmpty()) {
+             running = false
+             active = false
++            framePosted = false
+             android.view.Choreographer.getInstance().removeFrameCallback(this)
+-            idle.removeCallbacks(wake)
++            org.blueos.arona.BlueOSBeat.removeListener(beatKick)
++            unobserve?.invoke()
++            unobserve = null
++            screenReceiver?.let { r -> ctx?.let { c -> runCatching { c.unregisterReceiver(r) } } }
++            screenReceiver = null
+         }
+     }
+ 
+     /** Touch on the halo: a swing to that side (−1 / +1). */
+-    fun swing(dir: Int) { swingV += 220f * dir }
++    fun swing(dir: Int) { swingV += 220f * dir; kick() }
+ 
+     /** The phone fell: the halo goes out and flickers back in place. */
+-    fun fall() { if (on(org.blueos.arona.BlueOSSettings.FALL_HALO)) blackoutT = 0f }
++    fun fall() { if (on(org.blueos.arona.BlueOSSettings.FALL_HALO)) { blackoutT = 0f; kick() } }
+ 
+     /** A gleam runs around the halo (also when the screen turns on). */
+-    fun sparkle() { if (on(org.blueos.arona.BlueOSSettings.HALO_SPARK)) sparkleT = 0f }
+-
+-    private val idle = android.os.Handler(android.os.Looper.getMainLooper())
+-    private val wake = Runnable { if (running) { last = 0L; android.view.Choreographer.getInstance().postFrameCallback(this) } }
++    fun sparkle() { if (on(org.blueos.arona.BlueOSSettings.HALO_SPARK)) { sparkleT = 0f; kick() } }
+ 
+     override fun doFrame(frameTimeNanos: Long) {
++        framePosted = false
+         if (!running) return
+         val c = ctx
+-        // AOD / screen off: no per-frame redraws (battery); look again in a second
++        // AOD / screen off: no per-frame redraws and no polling; woken by ACTION_SCREEN_ON / onDrawObserved / settings
+         val interactive = c?.getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: false
+         // 0.8: the pulse works with the live halo off too (then it only pulses)
+         val pulse = on(org.blueos.arona.BlueOSSettings.HALO_BEAT) && org.blueos.arona.BlueOSBeat.playing
+         active = interactive && c != null && (on(org.blueos.arona.BlueOSSettings.HALO_LIVE) || pulse || beat > 0.005f)
+-        if (!active) {
+-            idle.removeCallbacks(wake)
+-            idle.postDelayed(wake, 1000)
+-            return
+-        }
+-        // 0.8: the lock screen hidden (the home screen, an app): its clock stays «shown» at alpha 0 and the halo kept
+-        // redrawing it 15 times a second behind everything — look again in a moment instead
+-        if (views.none { org.blueos.arona.BlueOSOnScreen.visible(it) }) {
+-            idle.removeCallbacks(wake)
+-            idle.postDelayed(wake, 200)
++        if (!active) return
++        // 0.8: lock screen hidden (home screen, app): stop polling; onDrawObserved() wakes us on the very first visible frame
++        if (views.none { org.blueos.arona.BlueOSOnScreen.visible(it) }) return
++        if (pulse) org.blueos.arona.BlueOSBeat.use()
++        // 1.1.1 battery: at rest it only floats and breathes (under a third of a pixel a frame): ~30 fps on the same
++        // vsyncs as the character, like the clock card's halo on the home screen. Everything quick, the music's
++        // pulse and the charging glow stay at the full rate.
++        val rest = !quick && !pulse && beat <= 0.005f && !charging && swingV == 0f && blackoutT < 0f && sparkleT < 0f
++        if (rest && last != 0L && !org.blueos.arona.BlueOSOnScreen.idleFrame(frameTimeNanos)) {
++            framePosted = true
++            android.view.Choreographer.getInstance().postFrameCallback(this)
+             return
+         }
+         val dt = if (last == 0L) 0f else ((frameTimeNanos - last) / 1e9f).coerceIn(0f, 0.05f)
+         last = frameTimeNanos
+         step(c!!, dt)
+         views.forEach { if (it.isShown) it.invalidate() }
++        framePosted = true
+         android.view.Choreographer.getInstance().postFrameCallback(this)
+     }
+ 
+@@ -273,11 +326,14 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+         // swing (spring) + tilt lean + inertia (capped ±5 dp)
+         swingV += (-swingA * 90f - swingV * 3.4f) * dt
+         swingA += swingV * dt
++        // the tail of a swing: under 0.02° nothing can be seen
++        if (kotlin.math.abs(swingA) < 0.02f && kotlin.math.abs(swingV) < 0.2f) { swingA = 0f; swingV = 0f }
+         val tilt = if (on(k.HALO_TILT)) org.blueos.arona.BlueOSMotion.tilt[0] * 7f else 0f
+         tiltA += (tilt - tiltA) * (1f - kotlin.math.exp(-dt * 4f))
+         val dp = c.resources.displayMetrics.density
+         val jx = if (on(k.INERTIA)) (org.blueos.arona.BlueOSMotion.jigX * 0.6f).coerceIn(-5f, 5f) else 0f
+         val jy = if (on(k.INERTIA)) (org.blueos.arona.BlueOSMotion.jigY * 0.6f).coerceIn(-4f, 4f) else 0f
++        quick = swingV != 0f || kotlin.math.abs(tilt - tiltA) > 0.3f || kotlin.math.abs(jx) > 0.05f || kotlin.math.abs(jy) > 0.05f
+         val bob = if (float) kotlin.math.sin(t * 2f * Math.PI.toFloat() / 5.5f) * 1.4f else 0f
+         val rot = if (float) kotlin.math.sin(t * 2f * Math.PI.toFloat() / 7f) * 2f else 0f
+         dx = jx * dp
+@@ -302,12 +358,6 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+                 else -> 1f
+             }
+         }
+-        val now = android.os.SystemClock.uptimeMillis()
+-        if (now - chargeCheckedAt > 5000) {
+-            chargeCheckedAt = now
+-            val bat = c.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+-            charging = (bat?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+-        }
+     }
+ 
+     /** Glow: a soft, breathing stroke in the accent colour under the halo (brighter while charging). */
+@@ -327,7 +377,12 @@ object BlueOSHaloLive : android.view.Choreographer.FrameCallback {
+         glowPaint.style = Paint.Style.STROKE
+         glowPaint.strokeWidth = base.strokeWidth * (1.6f + g)
+         glowPaint.color = withVisibility(accent, (if (charge) 0.55f else 0.35f) * g * blackout * Color.alpha(color) / 255f)
+-        glowPaint.maskFilter = android.graphics.BlurMaskFilter(base.strokeWidth * (0.8f + g * 1.4f), android.graphics.BlurMaskFilter.Blur.NORMAL)
++        val blurR = (kotlin.math.round((base.strokeWidth * (0.8f + g * 1.4f)) * 2f) / 2f).coerceAtLeast(1f)
++        if (blurR != cachedBlurRadius || cachedBlurFilter == null) {
++            cachedBlurRadius = blurR
++            cachedBlurFilter = android.graphics.BlurMaskFilter(blurR, android.graphics.BlurMaskFilter.Blur.NORMAL)
++        }
++        glowPaint.maskFilter = cachedBlurFilter
+         canvas.drawOval(oval, glowPaint)
+     }
+ 
+diff --git a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/FastfetchClockView.kt b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/FastfetchClockView.kt
+index f07a91402..bc1150a24 100644
+--- a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/FastfetchClockView.kt
++++ b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/view/FastfetchClockView.kt
+@@ -658,6 +658,15 @@ class FastfetchClockView(
+     private var logoStyle = LOGO_VECTOR
+     private var charFrameStyle = CHAR_FRAME_EDGE
+     private var digitStyle = DIGITS_OUTFIT
++    private var showHalo = true
++
++    /** 1.1.1: the logo's halo belongs to the Outfit digits only (the user), over the minutes. */
++    private val hasHeroHalo: Boolean
++        get() = showHalo && (digitStyle == DIGITS_OUTFIT || digitStyle == DIGITS_LIGHT || digitStyle == DIGITS_HEAVY)
++
++    /** Extra room above the digits so the tilted halo isn't clipped and doesn't touch a frame. */
++    private val haloPad: Float
++        get() = if (hasHeroHalo) 10f * dp else 0f
+     private var moePackIndex = 0
+     private var timeAccentMode = TIME_ACCENT_COLON
+     private var greetingMode = GREETING_TERMINAL
+@@ -825,6 +834,7 @@ class FastfetchClockView(
+         } else {
+             rawDigits
+         }
++        showHalo = BlueOSSettings.on(cr, BlueOSSettings.FASTFETCH_HALO)
+         moePackIndex = BlueOSSettings.int(cr, BlueOSSettings.FASTFETCH_MOE_THEME).coerceIn(0, BlueOSMoeTheme.THEMES.lastIndex)
+         timeAccentMode = BlueOSSettings.int(cr, BlueOSSettings.FASTFETCH_TIME_ACCENT).coerceIn(0, 2)
+         greetingMode = BlueOSSettings.int(cr, BlueOSSettings.FASTFETCH_GREETING).coerceIn(0, 2)
+@@ -1146,7 +1156,7 @@ class FastfetchClockView(
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 84f * dp else 72f * dp
+         val dateGap = 15f * dp
+-        val heroBlockH = heroH + dateGap + 14f * dp
++        val heroBlockH = haloPad + heroH + dateGap + 14f * dp
+         val sectionGap = 18f * dp
+         val totalH = heroBlockH + sectionGap + cardH
+         val startY = max(12f * dp, (h - totalH) * 0.40f)
+@@ -1154,7 +1164,7 @@ class FastfetchClockView(
+         val lockHeroTop = if (inverted) startY + cardH + sectionGap else startY
+         val cardTop = if (inverted) startY else startY + heroBlockH + sectionGap
+         val aodHeroTop = (h - heroBlockH) * 0.42f
+-        val heroTop = lerp(lockHeroTop, aodHeroTop, moveT)
++        val heroTop = lerp(lockHeroTop, aodHeroTop, moveT) + haloPad
+ 
+         drawHeroTime(canvas, w * 0.5f, heroTop + heroH * 0.5f, cardW, heroH, digitCol, accentCol, d)
+         datePaint.textSize = 13.5f * dp
+@@ -1285,7 +1295,7 @@ class FastfetchClockView(
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 70f * dp else 58f * dp
+         val subLineH = 20f * dp
+-        val headerH = heroH + subLineH
++        val headerH = haloPad + heroH + subLineH
+         val divGap = 14f * dp
+ 
+         val specsBlockH = 20f * dp + specs.size * lineSp + (if (hasFooter) 21f * dp else 0f)
+@@ -1359,7 +1369,7 @@ class FastfetchClockView(
+         }
+ 
+         val lockCx = cardLeft + cardW * 0.5f
+-        val lockCy = headTop + heroH * 0.5f
++        val lockCy = headTop + haloPad + heroH * 0.5f
+         val curCx = lerp(lockCx, w * 0.5f, moveT)
+         val curCy = lerp(lockCy, h * 0.41f, moveT)
+         val curMaxW = lerp(innerW, cardW, moveT)
+@@ -1400,7 +1410,7 @@ class FastfetchClockView(
+         val hasFooter = showPrompt || hasPalette
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 70f * dp else 56f * dp
+-        val topCardH = padY + heroH + 20f * dp + padY
++        val topCardH = padY + haloPad + heroH + 20f * dp + padY
+ 
+         val specsBlockH = 20f * dp + specs.size * lineSp + (if (hasFooter) 21f * dp else 0f)
+         val minBodyH = when {
+@@ -1473,7 +1483,7 @@ class FastfetchClockView(
+         }
+ 
+         val lockCx = cardLeft + cardW * 0.5f
+-        val lockCy = topY + padY + heroH * 0.5f
++        val lockCy = topY + padY + haloPad + heroH * 0.5f
+         val curCx = lerp(lockCx, w * 0.5f, moveT)
+         val curCy = lerp(lockCy, h * 0.41f, moveT)
+         val curMaxW = lerp(innerW, cardW, moveT)
+@@ -1510,7 +1520,7 @@ class FastfetchClockView(
+         val hasFooter = hasPalette || showPrompt
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 84f * dp else 72f * dp
+-        val heroBlockH = heroH + 30f * dp
++        val heroBlockH = haloPad + heroH + 30f * dp
+         val logoSlotH = when { !hasLogo -> 0f; isCharacterLogo() -> 88f * dp; else -> 42f * dp }
+         val fetchH = logoSlotH +
+             (if (hasGreeting) 19f * dp else 0f) +
+@@ -1518,7 +1528,7 @@ class FastfetchClockView(
+             (if (hasFooter) 21f * dp else 0f)
+         val totalH = heroBlockH + 22f * dp + fetchH
+         val startY = max(12f * dp, (h - totalH) * 0.40f)
+-        val heroTop = lerp(startY, (h - heroBlockH) * 0.42f, moveT)
++        val heroTop = lerp(startY, (h - heroBlockH) * 0.42f, moveT) + haloPad
+ 
+         drawHeroTime(canvas, w * 0.5f, heroTop + heroH * 0.5f, cardW, heroH, digitCol, accentCol, d)
+         datePaint.textSize = 13.5f * dp
+@@ -1701,7 +1711,7 @@ class FastfetchClockView(
+             p.color = if (timeAccentMode == TIME_ACCENT_UNIFORM) digitCol else accentCol
+             canvas.drawText(minutesText, curCx, curCy + 24f * dp + vc, p)
+             p.clearShadowLayer()
+-            BlueOSLogoRenderer.drawTiltedHalo(canvas, curCx, curCy - 78f * dp, 19f * dp, accentCol, 2.5f * dp * (1f - 0.25f * d), 1f - d)
++            if (showHalo && !useMono) BlueOSLogoRenderer.drawTiltedHalo(canvas, curCx, curCy - 78f * dp, 19f * dp, accentCol, 2.5f * dp * (1f - 0.25f * d), 1f - d)
+         }
+         datePaint.textSize = 12.2f * dp
+         datePaint.textAlign = Paint.Align.CENTER
+@@ -1735,7 +1745,7 @@ class FastfetchClockView(
+         val hasFooter = showPrompt || hasPalette
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 68f * dp else 54f * dp
+-        val topH = padY + heroH + 20f * dp + padY
++        val topH = padY + haloPad + heroH + 20f * dp + padY
+         val gaugesH = 92f * dp
+ 
+         val specs = buildList {
+@@ -1871,7 +1881,7 @@ class FastfetchClockView(
+         }
+ 
+         val lockCx = cardLeft + cardW * 0.5f
+-        val lockCy = topY + padY + heroH * 0.5f
++        val lockCy = topY + padY + haloPad + heroH * 0.5f
+         val curCx = lerp(lockCx, w * 0.5f, moveT)
+         val curCy = lerp(lockCy, h * 0.41f, moveT)
+         val curMaxW = lerp(innerW, cardW, moveT)
+@@ -1924,8 +1934,8 @@ class FastfetchClockView(
+         val palH = if (hasPalette) 24f * dp else 0f
+         val promptH = if (showPrompt) 22f * dp else 0f
+ 
+-        val totalH = heroH + 18f * dp + cmdGap + logoH + afterLogoGap + greetH + specs.size * lineSp + palH + promptH
+-        val topY = max(16f * dp, (h - totalH) * 0.32f)
++        val totalH = haloPad + heroH + 18f * dp + cmdGap + logoH + afterLogoGap + greetH + specs.size * lineSp + palH + promptH
++        val topY = max(16f * dp, (h - totalH) * 0.32f) + haloPad
+ 
+         val clockBoxW = when (digitStyle) {
+             DIGITS_MOE -> min(contentW * 0.64f, 178f * dp)
+@@ -1998,7 +2008,7 @@ class FastfetchClockView(
+         drawHeroTime(canvas, curClockCx, curClockCy, clockBoxW, heroH, digitCol, accentCol, d)
+ 
+         val lockCmdY = topY + heroH + 40f * dp
+-        val aodCmdY = aodClockCy - heroH * 0.5f - 10f * dp
++        val aodCmdY = aodClockCy - heroH * 0.5f - 10f * dp - haloPad
+         val cmdX = lerp(leftX, aodLeftEdge, glideT)
+         val cmdY = lerp(lockCmdY, aodCmdY, glideT)
+         val cmdDip = (1f - 0.55f * kotlin.math.sin(glideT * Math.PI).toFloat()).coerceIn(0.35f, 1f)
+@@ -2051,7 +2061,7 @@ class FastfetchClockView(
+         val hasPalette = paletteStyle != PALETTE_HIDE
+ 
+         val heroH = if (digitStyle == DIGITS_MOE) 84f * dp else 72f * dp
+-        val heroBlockH = heroH + 30f * dp
++        val heroBlockH = haloPad + heroH + 30f * dp
+         val neoLogoH = when { !hasLogo -> 0f; isCharacterLogo() -> 102f * dp; else -> 54f * dp }
+         val cardH = titleH + padY +
+             neoLogoH +
+@@ -2062,7 +2072,7 @@ class FastfetchClockView(
+             (if (hasPalette) 22f * dp else 0f) + padY
+         val totalH = heroBlockH + 18f * dp + cardH
+         val startY = max(12f * dp, (h - totalH) * 0.40f)
+-        val heroTop = lerp(startY, (h - heroBlockH) * 0.42f, moveT)
++        val heroTop = lerp(startY, (h - heroBlockH) * 0.42f, moveT) + haloPad
+ 
+         drawHeroTime(canvas, w * 0.5f, heroTop + heroH * 0.5f, cardW, heroH, digitCol, accentCol, d)
+         datePaint.textSize = 13.5f * dp
+@@ -2765,6 +2775,16 @@ class FastfetchClockView(
+         }
+         setHeroWeight(wght)
+         drawTimeTextWithPaint(canvas, heroPaint, cx, cy, maxW, maxH, digitCol, accentCol, d, -0.015f)
++        if (hasHeroHalo && minutesText.isNotEmpty()) {
++            // the same halo, proportions and gap as in the side-split layout (19 dp wide, 2.5 dp thick, 15 dp above)
++            val mw = heroPaint.measureText(minutesText)
++            val total = heroPaint.measureText(hoursText) + heroPaint.measureText(":") + mw
++            val fm = heroPaint.fontMetrics
++            val digitsTop = cy - (fm.ascent + fm.descent) * 0.5f - heroPaint.textSize * OUTFIT_CAP_HEIGHT
++            val rx = (mw * 0.25f).coerceIn(11f * dp, 19f * dp)
++            BlueOSLogoRenderer.drawTiltedHalo(canvas, cx + (total - mw) * 0.5f, digitsTop - rx * (15f / 19f), rx,
++                accentCol, rx * (2.5f / 19f) * (1f - 0.25f * d), 1f - d)
++        }
+     }
+ 
+     /** Silky two-pass Bold -> Regular crossfade for Terminal Mono so there is ZERO snap at d=0.5! */
+@@ -3552,6 +3572,7 @@ class FastfetchClockView(
+ 
+     companion object {
+         const val COMPACT_BASE_H_DP = 118f
++        private const val OUTFIT_CAP_HEIGHT = 0.7f
+         const val COMPACT_GREETING_EXTRA_DP = 26f
+ 
+         fun compactHeightDp(context: Context): Float {
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSCharacterSection.kt b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSCharacterSection.kt
+index 0136e8194..1c16efcd3 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSCharacterSection.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSCharacterSection.kt
+@@ -295,7 +295,7 @@ private class AronaHost(context: Context) : FrameLayout(context), BlueOSMotion.L
+         arona.tilt = { if (K.on(cr, K.ARONA_TILT)) BlueOSMotion.tilt else null }
+         arona.onReady = { update() }
+         unobserve = K.observe(context, listOf(K.ARONA_SHOW, K.ARONA_MODE, K.ARONA_CUSTOM, K.ARONA_SLEEP, K.ARONA_AOD,
+-            K.CHARACTER, K.COLOR_AOD_ARONA, K.COLOR_AOD_BRIGHT, K.ARONA_LOBBY_NOTIFS)) {
++            K.COLOR_AOD_ARONA, K.COLOR_AOD_BRIGHT, K.ARONA_LOBBY_NOTIFS) + K.CHARACTER_KEYS) {
+             val c = Character.current(cr)
+             if (c != arona.character) {
+                 cancelSpeech(stopAudio = characterActive)
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
+index b47807dcf..41cb9357c 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/lockscreen/BlueOSKeyguardPreviewOverlay.kt
+@@ -343,7 +343,9 @@ class BlueOSWallpaperEffectsPreviewView(
+ 
+     override fun doFrame(frameTimeNanos: Long) {
+         if (!running || disposed) return
+-        val fast = (eqHere() && BlueOSBeat.visible) || effectKind == RAIN || effectKind == SNOW
++        val eq = eqHere() && BlueOSBeat.visible
++        if (eq) BlueOSBeat.use()
++        val fast = eq || effectKind == RAIN || effectKind == SNOW
+         if (lastFrameNanos != 0L) {
+             if (fast) {
+                 val b30 = BlueOSOnScreen.phaseBucket30(frameTimeNanos)
+@@ -767,7 +769,7 @@ class BlueOSKeyguardPreviewOverlay(
+         unobserve = K.observe(
+             context,
+             listOf(
+-                K.ARONA_SHOW, K.ARONA_MODE, K.ARONA_CUSTOM, K.ARONA_SLEEP, K.CHARACTER,
++                K.ARONA_SHOW, K.ARONA_MODE, K.ARONA_CUSTOM, K.ARONA_SLEEP, K.CHARACTER, K.ROT_CHARACTER, K.ROT_CHARACTER + "_now",
+                 K.WEATHER, K.WEATHER_F, K.WEATHER_LOCK,
+                 K.LOCK_GREETING_STYLE, K.LOCK_DATE_STYLE, K.LOCK_TEXT_COLOR, K.USER_NAME,
+                 K.COLOR_LOCK_DIGITS, K.COLOR_LOCK_TEXT, K.COLOR_LOCK_HALO,
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+index 5946657a2..bd669fab1 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+@@ -355,6 +355,13 @@ object BlueOSDynamicIsland {
+     private var mediaPositionMs = 0L
+     private var mediaPosUpdateTime = 0L
+     private var mediaSpeed = 1f
++    /** The player lets others move its position (a live stream doesn't). */
++    private var mediaCanSeek = false
++    /** 1.1.1: a finger on the open card's progress bar. */
++    private var scrubbing = false
++    private var scrubDownX = 0f
++    private var scrubDownY = 0f
++    private var scrubMs = 0L
+     private var mediaArtBitmap: Bitmap? = null
+     private var mediaArtVersion = 0
+     private var lastInlineArtGen = 0L
+@@ -412,6 +419,24 @@ object BlueOSDynamicIsland {
+     private var cachedGeom: CutoutGeom? = null
+     private var lastReservedLeftPx = 0
+     private var lastReservedRightPx = 0
++    private var reservedCenterPx = 0
++    /** 1.1.1: how much the open card hides the status bar, 0…1 (the bar fades out under it instead of being cut). */
++    private var barCover = 0f
++    private var coversBar = false
++    private val coverListeners = CopyOnWriteArraySet<Runnable>()
++
++    /** 1.1.1 «Положение и размер» (Обои и стиль → Динамический остров); the defaults change nothing. */
++    private class Tune(cr: android.content.ContentResolver) {
++        val x = K.int(cr, K.ISLAND_X).coerceIn(-100, 100)
++        val y = K.int(cr, K.ISLAND_Y).coerceIn(-10, 120)
++        val w = K.int(cr, K.ISLAND_W).coerceIn(-10, 120)
++        val h = K.int(cr, K.ISLAND_H).coerceIn(-6, 20)
++        val round = K.int(cr, K.ISLAND_CORNER).coerceIn(0, 100) / 100f
++        val cardW = K.int(cr, K.ISLAND_CARD_W).coerceIn(90, 120) / 100f
++        val cardCorner = K.int(cr, K.ISLAND_CARD_CORNER).coerceIn(4, 44).toFloat()
++    }
++    private var tuneCache: Tune? = null
++    private val tune: Tune get() = tuneCache ?: Tune(appCtx.contentResolver).also { tuneCache = it }
+     private val _shadeHeaderShiftPxFlow = MutableStateFlow(0)
+     val shadeHeaderShiftPxFlow: StateFlow<Int> = _shadeHeaderShiftPxFlow.asStateFlow()
+     private val widthListeners = CopyOnWriteArraySet<Runnable>()
+@@ -444,7 +469,7 @@ object BlueOSDynamicIsland {
+             if (com.android.systemui.blueos.BlueOSScreenColorSampler.shouldSampleNow(appCtx)) {
+                 requestDynamicSample(force = false)
+             }
+-            mainHandler.postDelayed(this, 320L)
++            mainHandler.postDelayed(this, 1000L)
+         }
+     }
+     private val taskChangeListener = Runnable {
+@@ -561,7 +586,7 @@ object BlueOSDynamicIsland {
+     }
+ 
+     private val autoCollapse = Runnable {
+-        if (expanded) setExpanded(false)
++        if (expanded && !scrubbing) setExpanded(false)
+     }
+ 
+     private val sessionListener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
+@@ -639,12 +664,14 @@ object BlueOSDynamicIsland {
+                 K.ISLAND_STYLE, K.ISLAND_MATERIAL, K.ISLAND_TRANSPARENCY, K.ISLAND_BLUR,
+                 K.ISLAND_BG_COLOR, K.ISLAND_ACCENT_ROLE, K.ISLAND_BORDER, K.ISLAND_EQ_STYLE,
+                 K.ISLAND_MUSIC_ART_COLOR,
++                K.ISLAND_X, K.ISLAND_Y, K.ISLAND_W, K.ISLAND_H, K.ISLAND_CORNER, K.ISLAND_CARD_W, K.ISLAND_CARD_CORNER,
+                 K.WIDGET_MATERIAL, K.WIDGET_TRANSPARENCY, K.WIDGET_BLUR,
+                 K.ISLAND_BG_COLOR + K.COLOR_OWN, K.ISLAND_ACCENT_ROLE + K.COLOR_OWN,
+             ) + K.WIDGET_COLOR_ALL_KEYS
+         ) {
+             mainHandler.post {
+                 cachedGeom = null
++                tuneCache = null
+                 if (!isLandscapeAutoHideOn(currentRotation())) {
+                     landscapeAutoHidden = false
+                     mainHandler.removeCallbacks(landscapeAutoHide)
+@@ -861,8 +888,37 @@ object BlueOSDynamicIsland {
+     @JvmStatic
+     fun getReservedStatusBarRightPx(): Int = lastReservedRightPx
+ 
++    /** The screen x both reserved sides are counted from (the camera). */
++    @JvmStatic
++    fun getReservedStatusBarCenterPx(): Int = reservedCenterPx
++
++    @JvmStatic
++    fun getReservedStatusBarWidthPx(): Int =
++        // the lock screen centres this space on the camera: an island moved aside, or with the second bubble, needs
++        // its longer side on both
++        2 * max(lastReservedLeftPx, lastReservedRightPx)
++
++    /** 1.1.1: 1 = the status bar as usual, 0 = hidden under the open card. */
++    @JvmStatic
++    fun getStatusBarAlpha(): Float = 1f - barCover
++
+     @JvmStatic
+-    fun getReservedStatusBarWidthPx(): Int = lastReservedLeftPx + lastReservedRightPx
++    fun addStatusBarCoverListener(r: Runnable) {
++        coverListeners.add(r)
++    }
++
++    @JvmStatic
++    fun removeStatusBarCoverListener(r: Runnable) {
++        coverListeners.remove(r)
++    }
++
++    private fun notifyBarCover(cover: Float) {
++        if (cover == barCover || (cover > 0f && cover < 1f && abs(cover - barCover) < 0.01f)) return
++        barCover = cover
++        coverListeners.forEach { r ->
++            try { r.run() } catch (_: Throwable) {}
++        }
++    }
+ 
+     @JvmStatic
+     fun getShadeHeaderShiftPx(): Int = _shadeHeaderShiftPxFlow.value
+@@ -999,6 +1055,7 @@ object BlueOSDynamicIsland {
+         mediaPositionMs = state?.position ?: 0L
+         mediaPosUpdateTime = state?.lastPositionUpdateTime ?: SystemClock.elapsedRealtime()
+         mediaSpeed = (state?.playbackSpeed ?: 1f).let { if (it <= 0f) 1f else it }
++        mediaCanSeek = ((state?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) != 0L
+     }
+ 
+     private fun extractMetadata(meta: MediaMetadata?) {
+@@ -1386,8 +1443,8 @@ object BlueOSDynamicIsland {
+             PixelFormat.TRANSLUCENT,
+         ).apply {
+             gravity = Gravity.TOP or Gravity.START
+-            x = (geom.cx - w / 2).coerceAtLeast(0)
+-            y = (geom.cy - h / 2).coerceAtLeast(0)
++            x = (geom.cx + islandDx(geom) - w / 2).coerceAtLeast(0)
++            y = (geom.cy + islandDy(geom) - h / 2).coerceAtLeast(0)
+             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+             windowAnimations = 0
+             title = "BlueOSDynamicIslandRestore"
+@@ -1559,7 +1616,7 @@ object BlueOSDynamicIsland {
+         val desiredShift = if (activeSources.isNotEmpty() && shadeMode == 1 && !shadeLargeScreen) {
+             val geom = computeCutoutGeom()
+             val cDim = compactDimensions(geom)
+-            val compactY = (geom.cy - cDim[1] / 2).coerceAtLeast(dp(4f))
++            val compactY = islandTop(geom, cDim[1])
+             (compactY + cDim[1] - dp(4f)).coerceAtLeast(dp(36f))
+         } else {
+             0
+@@ -1594,6 +1651,9 @@ object BlueOSDynamicIsland {
+     private fun requestDynamicSample(force: Boolean) {
+         if (!started || !isDynamicStyle() || useHomeWidgetStyle() || !awake || dozing) return
+         if (morphAnim != null || presenceAnim != null) return
++        // 1.1.1 battery: with the album cover's colours the screen's are not used at all: no capture every second.
++        // Another app in front (force) still refreshes them, for when the island switches to a timer or a call.
++        if (!force && isMusicArtColorActive() && getOrExtractArtPalette() != null) return
+         val now = SystemClock.elapsedRealtime()
+         if (samplingInFlight) {
+             if (force) pendingForcedSample = true
+@@ -1626,9 +1686,9 @@ object BlueOSDynamicIsland {
+             )
+             else -> android.graphics.Rect(
+                 (geom.cx - dp(110f)).coerceIn(0, geom.screenW - 2),
+-                (geom.cy + dp(18f)).coerceIn(0, geom.screenH - 2),
++                (geom.cy + islandDy(geom) + dp(18f)).coerceIn(0, geom.screenH - 2),
+                 (geom.cx + dp(110f)).coerceIn(2, geom.screenW),
+-                (geom.cy + dp(68f)).coerceIn(2, geom.screenH),
++                (geom.cy + islandDy(geom) + dp(68f)).coerceIn(2, geom.screenH),
+             )
+         }
+         com.android.systemui.blueos.BlueOSScreenColorSampler.sampleAsync(
+@@ -1964,9 +2024,14 @@ object BlueOSDynamicIsland {
+         else -> false
+     }
+ 
+-    private fun compactDimensions(geom: CutoutGeom): IntArray {
++    private fun compactHeight(geom: CutoutGeom): Int {
+         val h = (geom.h + dp(8f)).coerceAtLeast(dp(34f))
+-        val wingW = when {
++        return if (tune.h == 0) h else (h + dp(tune.h.toFloat())).coerceAtLeast(dp(28f))
++    }
++
++    /** Each side of the camera, before the island is moved. */
++    private fun baseWing(): Int {
++        val wing = when {
+             activeSource == Source.MUSIC -> when (eqStyle()) {
+                 4 -> dp(62f)
+                 5 -> dp(34f)
+@@ -1976,15 +2041,70 @@ object BlueOSDynamicIsland {
+             compactNeedsWideText() -> dp(60f)
+             else -> dp(48f)
+         }
++        return if (tune.w == 0) wing else (wing + dp(tune.w / 2f)).coerceAtLeast(min(wing, dp(36f)))
++    }
++
++    /** The island moves with the slider only upright: on its side the camera is somewhere else. */
++    private fun canMove(geom: CutoutGeom): Boolean = geom.rotation == android.view.Surface.ROTATION_0
++
++    private fun islandDy(geom: CutoutGeom): Int =
++        if (tune.y == 0 || !canMove(geom)) 0
++        else dp(tune.y.toFloat()).coerceIn(min(0, compactHeight(geom) / 2 - geom.cy), geom.screenH / 3)
++
++    private fun islandTop(geom: CutoutGeom, h: Int): Int {
++        val dy = islandDy(geom)
++        return (geom.cy + dy - h / 2).coerceAtLeast(if (dy < 0) 0 else dp(4f))
++    }
++
++    private fun islandDx(geom: CutoutGeom): Int {
++        if (tune.x == 0 || !canMove(geom)) return 0
++        // the pill stays inside the open card's window
++        val half = expandedWidth(geom) / 2 - (if (activeSources.size > 1) dp(44f) else 0)
++        val room = (half - baseWing() - (geom.w + dp(10f)) / 2).coerceAtLeast(0)
++        val dx = dp(tune.x.toFloat()).coerceIn(-room, room)
++        if (!overCamera(geom, dx)) return dx
++        val grown = ((half - dp(35f) - (geom.w + dp(10f)) / 2) / 2).coerceAtLeast(0)
++        return dx.coerceIn(-grown, grown)
++    }
++
++    /** The camera is inside the pill: its content keeps to both sides of it. */
++    private fun overCamera(geom: CutoutGeom, dx: Int): Boolean =
++        abs(islandDy(geom)) < (compactHeight(geom) + geom.h) / 2 &&
++            abs(dx) < baseWing() + (geom.w + dp(10f)) / 2 + geom.w / 2 + dp(4f)
++
++    /** Where the empty middle is, from the pill's centre: on the camera while the pill covers it. */
++    private fun gapShift(geom: CutoutGeom): Int {
++        val dx = islandDx(geom)
++        return if (dx != 0 && overCamera(geom, dx)) -dx else 0
++    }
++
++    private fun pillCorner(h: Float): Float = h * 0.5f * tune.round
++    private fun cardCorner(): Float = dpf(tune.cardCorner)
++
++    private fun compactDimensions(geom: CutoutGeom): IntArray {
++        val h = compactHeight(geom)
++        val shift = gapShift(geom)
++        val wingW = if (shift == 0) baseWing() else max(baseWing(), dp(35f) + abs(shift))
+         val w = (wingW * 2 + geom.w + dp(10f)).coerceAtMost(cardLayoutW(geom) - dp(32f))
+         return intArrayOf(w, h, wingW)
+     }
+ 
++    private fun expandedWidth(geom: CutoutGeom): Int {
++        val several = activeSources.size > 1
++        val scale = if (several) tune.cardW.coerceAtLeast(1f) else tune.cardW
++        return (cardLayoutW(geom) - dp(if (scale > 1f) 16f else 24f)).coerceAtMost(dp((if (several) 366f else 332f) * scale))
++    }
++
++    /** The open card's room above its content: the camera, wherever the card is moved. */
++    private fun cardSafeTop(geom: CutoutGeom, compactH: Int): Int {
++        val dy = islandDy(geom)
++        return (geom.h / 2 + compactH / 2 - dy + dp(5f)).coerceAtLeast(dp(if (dy > 0) 14f else 34f))
++    }
++
+     private fun expandedDimensions(geom: CutoutGeom): IntArray {
+-        val preferredWidth = if (activeSources.size > 1) 366f else 332f
+-        val w = (cardLayoutW(geom) - dp(24f)).coerceAtMost(dp(preferredWidth))
++        val w = expandedWidth(geom)
+         val fontExtra = (appCtx.resources.configuration.fontScale - 1f).coerceAtLeast(0f)
+-        val safeTop = (geom.h / 2 + compactDimensions(geom)[1] / 2 + dp(5f)).coerceAtLeast(dp(34f))
++        val safeTop = cardSafeTop(geom, compactHeight(geom))
+         val bodyH = when (activeSource) {
+             Source.MUSIC, Source.TIMER -> 127f
+             else -> 116f
+@@ -2054,7 +2174,7 @@ object BlueOSDynamicIsland {
+             }
+             if (!useHomeWidgetStyle()) {
+                 requestDynamicSample(force = wasHidden)
+-                mainHandler.postDelayed(adaptiveTicker, 320L)
++                mainHandler.postDelayed(adaptiveTicker, 1000L)
+             }
+         }
+         mainHandler.removeCallbacks(landscapeAutoHide)
+@@ -2102,6 +2222,8 @@ object BlueOSDynamicIsland {
+             try { wm?.removeViewImmediate(r) } catch (_: Throwable) {}
+         }
+         root = null
++        scrubbing = false
++        notifyBarCover(0f)
+         morphCard = null
+         secondaryBubble = null
+         secondaryBubbleIcon = null
+@@ -2249,9 +2371,9 @@ object BlueOSDynamicIsland {
+         val full = expandedDimensions(geom)
+         val winW = full[0]
+         val winH = full[1]
+-        val compactY = (geom.cy - dim[1] / 2).coerceAtLeast(dp(4f))
++        val compactY = islandTop(geom, dim[1])
+         val winX = (geom.screenW - winW) / 2
+-        val compactLeft = (geom.cx - winX - dim[0] / 2).coerceIn(0, (winW - dim[0]).coerceAtLeast(0))
++        val compactLeft = (geom.cx + islandDx(geom) - winX - dim[0] / 2).coerceIn(0, (winW - dim[0]).coerceAtLeast(0))
+ 
+         presenceProgress = 0f
+         morphProgress = 0f
+@@ -2449,9 +2571,10 @@ object BlueOSDynamicIsland {
+         ))
+ 
+         val sideW = (wingW - dp(7f)).coerceAtLeast(dp(28f))
+-        row.addView(leftWrap, LinearLayout.LayoutParams(sideW, LinearLayout.LayoutParams.MATCH_PARENT))
++        val shift = gapShift(geom)
++        row.addView(leftWrap, LinearLayout.LayoutParams(sideW + shift, LinearLayout.LayoutParams.MATCH_PARENT))
+         row.addView(gap, LinearLayout.LayoutParams(geom.w + dp(10f), 1))
+-        row.addView(rightWrap, LinearLayout.LayoutParams(sideW, LinearLayout.LayoutParams.MATCH_PARENT))
++        row.addView(rightWrap, LinearLayout.LayoutParams(sideW - shift, LinearLayout.LayoutParams.MATCH_PARENT))
+ 
+         compactArtView = art
+         compactFallbackIcon = fallback
+@@ -2555,6 +2678,8 @@ object BlueOSDynamicIsland {
+             setMargins(dp(10f), 0, dp(10f), 0)
+         })
+         progRow.addView(totalTv)
++        progRow.contentDescription = "Перемотка трека"
++        progRow.setOnTouchListener { _, ev -> onProgressTouch(progRow, trackFrame, trackBg, trackFill, ev) }
+         mBox.addView(progRow, LinearLayout.LayoutParams(
+             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+         ))
+@@ -2870,11 +2995,66 @@ object BlueOSDynamicIsland {
+         return box
+     }
+ 
++    /**
++     * 1.1.1: tap or drag anywhere on the progress row to move in the track (it was only a picture before). The player
++     * gets the new place once, when the finger is lifted; a swipe up still closes the card.
++     */
++    private fun onProgressTouch(row: View, track: View, bar: View, fill: View, ev: MotionEvent): Boolean {
++        fun follow() {
++            val f = ((ev.x - track.left) / track.width.coerceAtLeast(1)).coerceIn(0f, 1f)
++            scrubMs = (mediaDurationMs * f).toLong()
++            fill.scaleX = f
++            expElapsedText?.text = formatTime(scrubMs)
++        }
++        fun thicken(on: Boolean) {
++            fill.pivotY = fill.height / 2f
++            for (v in arrayOf(bar, fill)) v.animate().scaleY(if (on) 1.8f else 1f).setDuration(120L).start()
++        }
++        when (ev.actionMasked) {
++            MotionEvent.ACTION_DOWN -> {
++                if (!expanded || hiding || morphAnim != null || activeSource != Source.MUSIC ||
++                    !mediaCanSeek || mediaDurationMs <= 0L) return false
++                scrubbing = true
++                scrubDownX = ev.x
++                scrubDownY = ev.y
++                mainHandler.removeCallbacks(autoCollapse)
++                row.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
++                thicken(true)
++                follow()
++            }
++            MotionEvent.ACTION_MOVE -> if (scrubbing) {
++                val dx = abs(ev.x - scrubDownX)
++                val dy = ev.y - scrubDownY
++                if (dy < -dp(28f) && -dy > dx * 1.5f) {
++                    scrubbing = false
++                    thicken(false)
++                    updateDynamicTicks()
++                    setExpanded(false)
++                } else {
++                    follow()
++                }
++            }
++            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (scrubbing) {
++                scrubbing = false
++                thicken(false)
++                if (ev.actionMasked == MotionEvent.ACTION_UP && activeSource == Source.MUSIC) {
++                    try { mediaController?.transportControls?.seekTo(scrubMs) } catch (_: Throwable) {}
++                    // until the player answers, the bar stays where it was let go
++                    mediaPositionMs = scrubMs
++                    mediaPosUpdateTime = SystemClock.elapsedRealtime()
++                }
++                updateDynamicTicks()
++                resetAutoCollapse()
++            }
++        }
++        return true
++    }
++
+     private fun attachCardGestures(card: View) {
+         fun handleTap(e: MotionEvent) {
+             if (!expanded) {
+                 setExpanded(true)
+-            } else if (e.y <= compactBounds.height() || morphAnim != null) {
++            } else if (e.y <= min(compactBounds.height(), (expandedBox?.paddingTop ?: Int.MAX_VALUE).toFloat()) || morphAnim != null) {
+                 setExpanded(false)
+             } else if (e.y < dp(120f)) {
+                 when (activeSource) {
+@@ -3018,8 +3198,8 @@ object BlueOSDynamicIsland {
+             if (canStickyFallback) {
+                 val pillW = cDim[0].toFloat()
+                 val pillH = cDim[1].toFloat()
+-                val left = (geom.cx - pillW * 0.5f).coerceAtLeast(0f)
+-                val top = (geom.cy - pillH * 0.5f).coerceAtLeast(dp(4f).toFloat())
++                val left = (geom.cx + islandDx(geom) - pillW * 0.5f).coerceAtLeast(0f)
++                val top = islandTop(geom, cDim[1]).toFloat()
+                 val fallbackRect = RectF(left, top, left + pillW, top + pillH)
+                 BlueOSIslandBridge.publish(appCtx, geom.rotation, true, fallbackRect, stickyPkgs, null, emptySet())
+             } else {
+@@ -3411,10 +3591,12 @@ object BlueOSDynamicIsland {
+         anim.start()
+     }
+ 
++    private fun statusBarHeight(): Int = com.android.internal.policy.SystemBarUtils.getStatusBarHeight(appCtx)
++
+     // Both poses use one window origin, including the final frame of collapse.
+     private fun layoutMorph(geom: CutoutGeom, compact: IntArray) {
+         val full = expandedDimensions(geom)
+-        val safeTop = (geom.h / 2 + compact[1] / 2 + dp(5f)).coerceAtLeast(dp(34f))
++        val safeTop = cardSafeTop(geom, compact[1])
+         expandedBox?.let { if (it.paddingTop != safeTop) it.setPadding(dp(16f), safeTop, dp(16f), dp(6f)) }
+ 
+         val pinRot = isPinnedRotated(geom)
+@@ -3441,12 +3623,16 @@ object BlueOSDynamicIsland {
+             left = (geom.cx - x - compact[0] / 2).coerceIn(0, (full[0] - compact[0]).coerceAtLeast(0))
+         } else {
+             x = (geom.screenW - full[0]) / 2
+-            y = (geom.cy - compact[1] / 2).coerceAtLeast(dp(4f))
+-            left = (geom.cx - x - compact[0] / 2).coerceIn(0, (full[0] - compact[0]).coerceAtLeast(0))
++            y = islandTop(geom, compact[1])
++            left = (geom.cx + islandDx(geom) - x - compact[0] / 2).coerceIn(0, (full[0] - compact[0]).coerceAtLeast(0))
+         }
++        // the open card lies over the clock and the battery (not in landscape, not when moved below the bar)
++        coversBar = !pinRot && x < dp(120f) && y < statusBarHeight()
+ 
+-        val cutCx = (left + compact[0] / 2).toFloat()
+-        val cutCy = (compact[1] / 2).toFloat()
++        // it grows out of the camera; moved away from it, out of its own middle
++        val shift = gapShift(geom)
++        val cutCx = (left + compact[0] / 2 + shift).toFloat()
++        val cutCy = (compact[1] / 2 - (if (shift != 0 || overCamera(geom, islandDx(geom))) islandDy(geom) else 0)).toFloat()
+         val cutW = (geom.w * 0.90f).coerceAtLeast(dpf(20f))
+         val cutH = (geom.h * 0.90f).coerceAtLeast(dpf(20f))
+         cutoutBounds.set(cutCx - cutW / 2f, cutCy - cutH / 2f, cutCx + cutW / 2f, cutCy + cutH / 2f)
+@@ -3498,7 +3684,9 @@ object BlueOSDynamicIsland {
+             lerp(compactBounds.right, expandedBounds.right, t),
+             lerp(compactBounds.bottom, expandedBounds.bottom, t),
+         )
+-        val poseCorner = lerp(compactBounds.height() / 2f, dpf(28f), t)
++        val poseCorner = lerp(pillCorner(compactBounds.height()), cardCorner(), t)
++        val cover = if (coversBar) ((t * p - 0.04f) / 0.46f).coerceIn(0f, 1f) else 0f
++        notifyBarCover(cover * cover * (3f - 2f * cover))
+ 
+         visibleBounds.set(
+             lerp(cutoutBounds.left, poseBounds.left, p),
+@@ -3540,7 +3728,7 @@ object BlueOSDynamicIsland {
+                         (switchStartBounds.right + dpf(13f) * ue).coerceAtMost(expandedBounds.right),
+                         (switchStartBounds.bottom + dpf(2.0f) * ue).coerceAtMost(expandedBounds.bottom),
+                     )
+-                    visCorner = visibleBounds.height() * 0.5f
++                    visCorner = pillCorner(visibleBounds.height())
+                     cSwitchTx = -switchDir * dpf(14f) * ue
+                     cSwitchScale = 1f - 0.14f * ue
+                     cSwitchAlpha = (1f - (u / 0.80f).coerceIn(0f, 1f))
+@@ -3559,7 +3747,7 @@ object BlueOSDynamicIsland {
+                         lerp(switchMergeBounds.right, compactBounds.right, vs),
+                         lerp(switchMergeBounds.bottom, compactBounds.bottom, vs),
+                     )
+-                    visCorner = visibleBounds.height() * 0.5f
++                    visCorner = pillCorner(visibleBounds.height())
+                     cSwitchTx = switchDir * dpf(18f) * (1f - vs)
+                     cSwitchScale = 0.84f + 0.16f * vs
+                     cSwitchAlpha = ((v - 0.06f) / 0.62f).coerceIn(0f, 1f)
+@@ -3584,7 +3772,7 @@ object BlueOSDynamicIsland {
+                         switchStartBounds.right - breath,
+                         switchStartBounds.bottom - breath * 1.15f,
+                     )
+-                    visCorner = dpf(28f)
++                    visCorner = cardCorner()
+                     eSwitchTx = -switchDir * dpf(26f) * ue
+                     eSwitchScale = 1f - 0.055f * ue
+                     eSwitchAlpha = (1f - (u / 0.84f).coerceIn(0f, 1f))
+@@ -3597,7 +3785,7 @@ object BlueOSDynamicIsland {
+                         lerp(switchMergeBounds.right, expandedBounds.right, vs),
+                         lerp(switchMergeBounds.bottom, expandedBounds.bottom, vs),
+                     )
+-                    visCorner = dpf(28f)
++                    visCorner = cardCorner()
+                     eSwitchTx = switchDir * dpf(28f) * (1f - vs)
+                     eSwitchScale = 0.945f + 0.055f * vs
+                     eSwitchAlpha = (v / 0.64f).coerceIn(0f, 1f)
+@@ -3622,7 +3810,7 @@ object BlueOSDynamicIsland {
+                         (visibleBounds.right + expandX).coerceAtMost(expandedBounds.right),
+                         (visibleBounds.bottom + expandY).coerceAtMost(expandedBounds.bottom),
+                     )
+-                    visCorner = visibleBounds.height() * 0.5f
++                    visCorner = pillCorner(visibleBounds.height())
+                     absorbRowScale = 1f + 0.075f * pulse
+                 } else {
+                     val inset = dpf(2.4f) * pulse.coerceAtLeast(0f)
+@@ -3733,7 +3921,7 @@ object BlueOSDynamicIsland {
+         blurPx: Float,
+         cDim: IntArray,
+     ): Boolean {
+-        val corner = if (card.morphCorner > 0f) card.morphCorner else if (expanded) dpf(28f) else cDim[1] / 2f
++        val corner = if (card.morphCorner > 0f) card.morphCorner else if (expanded) cardCorner() else pillCorner(cDim[1].toFloat())
+         val ok = if (blurPx > 0f) {
+             val blurred = BlueOSSurfaceMaterial.backgroundForSpec(card, spec, corner)
+             if (blurred != null) {
+@@ -3955,13 +4143,16 @@ object BlueOSDynamicIsland {
+ 
+         // Asymmetric status bar reservation around cutout center (secondary bubble is only on the right)
+         val hasSec = activeSources.size > 1
+-        if (isPinnedRotated(geom)) {
++        val dx = islandDx(geom)
++        reservedCenterPx = geom.cx
++        if (isPinnedRotated(geom) || (tune.y > 0 && islandTop(geom, cDim[1]) >= statusBarHeight() - dp(4f))) {
+             notifyStatusBarBounds(0, 0)
+         } else {
+             val halfPill = (cDim[0] + 1) / 2
+-            val pad = dp(4f)
+-            val leftRes = halfPill + pad
+-            val rightRes = halfPill + (if (hasSec && !expanded) dp(40f) else 0) + pad
++            // 1.1.1: 4 → 3 dp: together with the narrower dot one more icon fits on each side
++            val pad = dp(3f)
++            val leftRes = (halfPill - dx + pad).coerceAtLeast(0)
++            val rightRes = (halfPill + dx + (if (hasSec && !expanded) dp(40f) else 0) + pad).coerceAtLeast(0)
+             notifyStatusBarBounds(leftRes, rightRes)
+         }
+ 
+@@ -4035,18 +4226,19 @@ object BlueOSDynamicIsland {
+ 
+         val style = eqStyle()
+         val sideW = (cDim[2] - dp(7f)).coerceAtLeast(dp(28f))
++        val sideShift = gapShift(geom)
+         val recCol = recordColor(theme)
+         val callCol = callColor(theme)
+         val callSig = callActivity()?.let { "${it.key}:${it.incoming}:${it.baseElapsed != null}:${it.callerName}:${it.avatar != null}" }.orEmpty()
+         val clockSig = clockActivity()?.let { "${it.source}:${it.expired}:${it.frozenMs != null}:${it.title}" }.orEmpty()
+         lastCompactWide = compactNeedsWideText()
+-        val compactKey = "$activeSource|$style|$mediaPlaying|$mediaArtVersion|$mediaTitle|$recording|${isRecordCountdown()}|$callSig|$clockSig|${theme.fg}|${theme.accent}|${theme.artBorder}|${theme.isLight}|$sideW|${geom.w}|$lastCompactWide"
++        val compactKey = "$activeSource|$style|$mediaPlaying|$mediaArtVersion|$mediaTitle|$recording|${isRecordCountdown()}|$callSig|$clockSig|${theme.fg}|${theme.accent}|${theme.artBorder}|${theme.isLight}|$sideW|$sideShift|${geom.w}|$lastCompactWide"
+         if (compactKey != lastCompactKey) {
+             lastCompactKey = compactKey
+             compactRow?.let { row ->
+-                (row.getChildAt(0).layoutParams as LinearLayout.LayoutParams).width = sideW
++                (row.getChildAt(0).layoutParams as LinearLayout.LayoutParams).width = sideW + sideShift
+                 (row.getChildAt(1).layoutParams as LinearLayout.LayoutParams).width = geom.w + dp(10f)
+-                (row.getChildAt(2).layoutParams as LinearLayout.LayoutParams).width = sideW
++                (row.getChildAt(2).layoutParams as LinearLayout.LayoutParams).width = sideW - sideShift
+                 row.requestLayout()
+             }
+ 
+@@ -4511,7 +4703,7 @@ object BlueOSDynamicIsland {
+     private fun updateDynamicTicks() {
+         when (activeSource) {
+             Source.MUSIC -> {
+-                if (!expanded) return
++                if (!expanded || scrubbing) return
+                 val pos = if (mediaPlaying) {
+                     mediaPositionMs + ((SystemClock.elapsedRealtime() - mediaPosUpdateTime) * mediaSpeed).toLong()
+                 } else {
+@@ -4817,12 +5009,19 @@ object BlueOSDynamicIsland {
+                 framePosted = false
+                 if (!isAttachedToWindow || visibility != VISIBLE || !isShown) return
+                 val bucket = ((frameTimeNanos + 8_333_333L) / 16_666_667L) ushr 1
+-                if (bucket != lastBucket) {
++                val drawn = bucket != lastBucket
++                if (drawn) {
+                     lastBucket = bucket
+                     phase += 0.20f
+                     invalidate()
+                 }
+-                if (needsAnimation()) scheduleFrame()
++                if (!needsAnimation()) return
++                if (drawn) {
++                    framePosted = true
++                    org.blueos.arona.BlueOSOnScreen.postNext30(this, frameTimeNanos)
++                } else {
++                    scheduleFrame()
++                }
+             }
+         }
+ 
+@@ -4939,6 +5138,7 @@ object BlueOSDynamicIsland {
+             val dt = if (lastFrameMs == 0L) 1f else ((now - lastFrameMs) / 16.67f).coerceIn(0.25f, 4f)
+             lastFrameMs = now
+             val fromBeat = playing && BlueOSBeat.playing
++            if (fromBeat) BlueOSBeat.use()
+             if (!playing) {
+                 target.fill(0f)
+             } else if (fromBeat) {
+@@ -5776,8 +5976,8 @@ object BlueOSDynamicIsland {
+             val style = eqStyle()
+             val pillW = cDim[0]
+             val pillH = cDim[1]
+-            val pillLeft = (geom.cx - pillW / 2).coerceAtLeast(0)
+-            val pillTop = (geom.cy - pillH / 2).coerceAtLeast(dp(4f))
++            val pillLeft = (geom.cx + islandDx(geom) - pillW / 2).coerceAtLeast(0)
++            val pillTop = islandTop(geom, pillH)
+ 
+             val cardLp = pillCard.layoutParams as FrameLayout.LayoutParams
+             if (cardLp.width != pillW || cardLp.height != pillH ||
+@@ -5789,10 +5989,10 @@ object BlueOSDynamicIsland {
+                 pillCard.layoutParams = cardLp
+             }
+ 
+-            val bgKey = "${theme.pillBg}|${theme.pillBorder}|${theme.spec.material}|$pillH"
++            val bgKey = "${theme.pillBg}|${theme.pillBorder}|${theme.spec.material}|$pillH|${tune.round}"
+             if (bgKey != lastBgKey) {
+                 lastBgKey = bgKey
+-                val corner = pillH / 2f
++                val corner = pillCorner(pillH.toFloat())
+                 pillCard.background = BlueOSSurfaceMaterial.shapeDrawable(theme.spec, corner)
+                 pillCard.outlineProvider = object : ViewOutlineProvider() {
+                     override fun getOutline(view: View, outline: Outline) {
+@@ -5803,9 +6003,10 @@ object BlueOSDynamicIsland {
+ 
+             val sideW = (cDim[2] - dp(7f)).coerceAtLeast(dp(28f))
+             val gapW = geom.w + dp(10f)
+-            (leftWrap.layoutParams as LinearLayout.LayoutParams).width = sideW
++            val shift = gapShift(geom)
++            (leftWrap.layoutParams as LinearLayout.LayoutParams).width = sideW + shift
+             (gapView.layoutParams as LinearLayout.LayoutParams).width = gapW
+-            (rightWrap.layoutParams as LinearLayout.LayoutParams).width = sideW
++            (rightWrap.layoutParams as LinearLayout.LayoutParams).width = sideW - shift
+             row.requestLayout()
+ 
+             val recCol = recordColor(theme)
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt b/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
+index 8af76e0ce..6ec3b85e2 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/wallpaper/BlueOSWallpaperWeather.kt
+@@ -814,6 +814,7 @@ class BlueOSWallpaperWeather(
+         val jelly = synchronized(lock) { jellySim?.takeIf { jellyActive() } }
+         val jellyNow = jelly != null && (jelly.moving || jellyAx != 0f || jellyAy != 0f)
+         val eq = synchronized(lock) { eqHere() && beat.visible }
++        if (eq) beat.use()
+         val weatherMs = synchronized(lock) { weatherMs() }
+         // the frames: a lock ↔ home fade and the jelly at the full frame rate, the equalizer ~30 fps, else the
+         // weather's own pace
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
+index 1f040ce2b..df09ac0b2 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSVisualizerService.kt
+@@ -278,11 +278,14 @@ class BlueOSVisualizerService : Service() {
+ /**
+  * 0.8: the spectrum for the equalizer on the wallpaper and the halo's pulse ([org.blueos.arona.BlueOSBeat]) — the same
+  * service the widgets use, attached from SystemUI itself. Listens only while one of them is on, the screen is on and
+- * music plays (checked once a second); smoothed like the widgets' bars; when the player can't be heard, the widgets'
+- * made-up beat.
++ * music plays; smoothed like the widgets' bars; when the player can't be heard, the widgets' made-up beat.
++ * 1.1.1: and only while something really draws it ([org.blueos.arona.BlueOSBeat.use]): in a game or a full-screen video
++ * it captured the sound 40 times a second for nobody.
+  */
+ object BlueOSMusicPulse {
+     private const val TICK_MS = 25L
++    /** Back from a rest: this long the last levels are held while the service connects (no made-up beat). */
++    private const val RESUME_MS = 500L
+     private lateinit var ctx: android.content.Context
+     private lateinit var handler: Handler
+     private val beat = org.blueos.arona.BlueOSBeat
+@@ -294,11 +297,20 @@ object BlueOSMusicPulse {
+     private val target = FloatArray(org.blueos.arona.BlueOSBeat.BANDS)
+     private var lastTick = 0L
+     private var silentSince = 0L
++    private var resumedAt = 0L
+     private var ticking = false
++    @Volatile private var isWanted = false
++    private var powerManager: android.os.PowerManager? = null
++    private var audioManager: android.media.AudioManager? = null
++    private val playbackCallback = object : android.media.AudioManager.AudioPlaybackCallback() {
++        override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>?) {
++            if (::handler.isInitialized) handler.post(check)
++        }
++    }
+ 
+     private val connection = object : android.content.ServiceConnection {
+         override fun onServiceConnected(name: android.content.ComponentName?, binder: IBinder?) {
+-            handler.post { service = binder; attach() }
++            handler.post { if (binding) { service = binder; attach() } }
+         }
+         override fun onServiceDisconnected(name: android.content.ComponentName?) {
+             handler.post { service = null; release() }
+@@ -311,8 +323,18 @@ object BlueOSMusicPulse {
+         val thread = HandlerThread("BlueOSMusicPulse", Process.THREAD_PRIORITY_DISPLAY)
+         thread.start()
+         handler = Handler(thread.looper)
++        powerManager = ctx.getSystemService(android.os.PowerManager::class.java)
++        audioManager = ctx.getSystemService(android.media.AudioManager::class.java)
++        isWanted = wanted()
++        beat.onWanted = Runnable { handler.post(resume) }
+         val k = org.blueos.arona.BlueOSSettings
+-        k.observe(ctx, listOf(k.WALL_EQ, k.HALO_BEAT, k.ISLAND_ON, k.ISLAND_MUSIC, k.ISLAND_EQ_STYLE)) { handler.post(check) }
++        k.observe(ctx, listOf(k.WALL_EQ, k.HALO_BEAT, k.ISLAND_ON, k.ISLAND_MUSIC, k.ISLAND_EQ_STYLE)) {
++            handler.post {
++                isWanted = wanted()
++                check.run()
++            }
++        }
++        audioManager?.registerAudioPlaybackCallback(playbackCallback, handler)
+         ctx.registerReceiver(object : android.content.BroadcastReceiver() {
+             override fun onReceive(c: android.content.Context?, i: Intent?) { handler.post(check) }
+         }, android.content.IntentFilter().apply {
+@@ -321,7 +343,7 @@ object BlueOSMusicPulse {
+         handler.post(check)
+     }
+ 
+-    /** Wake the audio-active poll right away when Dynamic Island playback starts or pauses. */
++    /** Wake the audio-active check right away when Dynamic Island playback starts or pauses. */
+     fun kick() {
+         if (::handler.isInitialized) handler.post(check)
+     }
+@@ -336,16 +358,31 @@ object BlueOSMusicPulse {
+     private val check: Runnable = object : Runnable {
+         override fun run() {
+             handler.removeCallbacks(this)
+-            val on = wanted() && (ctx.getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: false)
+-            val playing = on && (ctx.getSystemService(android.media.AudioManager::class.java)?.isMusicActive ?: false)
+-            if (playing) connect() else disconnect()
++            val on = isWanted && (powerManager?.isInteractive ?: false)
++            val playing = on && (audioManager?.isMusicActive ?: false)
++            val now = android.os.SystemClock.uptimeMillis()
++            if (playing && !beat.playing) {
++                beat.lastUse = now
++                beat.resting = false
++            }
++            if (playing && now - beat.lastUse <= org.blueos.arona.BlueOSBeat.IDLE_MS) connect() else disconnect()
+             if (beat.playing != playing) {
+                 beat.playing = playing
+                 silentSince = 0L
+                 startTicking()
+                 beat.changed()
+             }
+-            if (on) handler.postDelayed(this, if (playing) 400 else 1000)
++            if (playing) handler.postDelayed(this, 2000L)
++        }
++    }
++
++    /** Something on the screen draws the spectrum again. */
++    private val resume: Runnable = Runnable {
++        if (beat.playing) {
++            resumedAt = android.os.SystemClock.uptimeMillis()
++            silentSince = 0L
++            check.run()
++            startTicking()
+         }
+     }
+ 
+@@ -419,9 +456,16 @@ object BlueOSMusicPulse {
+     private val tick: Runnable = object : Runnable {
+         override fun run() {
+             val now = android.os.SystemClock.uptimeMillis()
++            if (beat.playing && now - beat.lastUse > org.blueos.arona.BlueOSBeat.IDLE_MS) {
++                ticking = false
++                disconnect()
++                beat.resting = true
++                return
++            }
+             val dt = if (lastTick == 0L) 1f else ((now - lastTick) / 16.67f).coerceAtMost(4f)
+             lastTick = now
+-            if (!beat.playing) target.fill(0f) else if (!read(now)) fake(now)
++            if (!beat.playing) target.fill(0f)
++            else if (!read(now) && now - resumedAt > RESUME_MS) fake(now)
+             var moving = false
+             for (i in target.indices) {
+                 val t = target[i]
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSWidgetStyle.kt b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSWidgetStyle.kt
+index 2602b8822..9bb87a0d9 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSWidgetStyle.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/widgets/BlueOSWidgetStyle.kt
+@@ -46,6 +46,11 @@ object BlueOSWidgetStyle {
+         if (started) return
+         started = true
+         val app = context.applicationContext
++        // 1.1.1 «Автосмена»: the lobby, the chibis and the character take turns; an open lobby stays till it is closed
++        val turns = org.blueos.arona.BlueOSRotation.start(app) { kind ->
++            kind == org.blueos.arona.BlueOSRotation.Kind.LOBBY && com.android.systemui.blueos.lobby.BlueOSLobby.isOpen
++        }
++        com.android.systemui.blueos.lobby.BlueOSLobby.addStateListener(turns)
+         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+             override fun onChange(selfChange: Boolean) {
+                 notifyChanged(app)
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+index 4453d6732..9fc3b6a2e 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java
+@@ -100,6 +100,8 @@ public class KeyguardStatusBarView extends RelativeLayout {
+     private int mCutoutSideNudge = 0;
+     private int mBaseCutoutWidth = 0;
+     private final Runnable mBlueOSIslandListener = this::updateBlueOSIslandCutoutWidth;
++    private final Runnable mBlueOSCoverListener = () -> setTransitionAlpha(
++            com.android.systemui.blueos.media.BlueOSDynamicIsland.getStatusBarAlpha());
+ 
+     @Nullable
+     private WindowInsets mPreviousInsets = null;
+@@ -140,6 +142,9 @@ public class KeyguardStatusBarView extends RelativeLayout {
+         super.onAttachedToWindow();
+         com.android.systemui.blueos.media.BlueOSDynamicIsland.addStatusBarWidthListener(
+                 mBlueOSIslandListener);
++        com.android.systemui.blueos.media.BlueOSDynamicIsland.addStatusBarCoverListener(
++                mBlueOSCoverListener);
++        mBlueOSCoverListener.run();
+         updateBlueOSIslandCutoutWidth();
+     }
+ 
+@@ -147,6 +152,8 @@ public class KeyguardStatusBarView extends RelativeLayout {
+     protected void onDetachedFromWindow() {
+         com.android.systemui.blueos.media.BlueOSDynamicIsland.removeStatusBarWidthListener(
+                 mBlueOSIslandListener);
++        com.android.systemui.blueos.media.BlueOSDynamicIsland.removeStatusBarCoverListener(
++                mBlueOSCoverListener);
+         super.onDetachedFromWindow();
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationIconContainer.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationIconContainer.java
+index e41c81e0b..e08f92264 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationIconContainer.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationIconContainer.java
+@@ -37,6 +37,7 @@ import androidx.collection.ArrayMap;
+ import com.android.app.animation.Interpolators;
+ import com.android.internal.statusbar.StatusBarIcon;
+ import com.android.settingslib.Utils;
++import com.android.systemui.blueos.media.BlueOSDynamicIsland;
+ import com.android.systemui.res.R;
+ import com.android.systemui.statusbar.StatusBarIconView;
+ import com.android.systemui.statusbar.notification.stack.AnimationFilter;
+@@ -435,11 +436,48 @@ public class NotificationIconContainer extends ViewGroup {
+         } else {
+             // Reserve realistic space for the overflow dot instead of a full 2nd icon so icons fit
+             // cleanly beside the Dynamic Island.
+-            float dotReserve = Math.max(mStaticDotDiameter + mDotPadding, iconSize * 0.65f);
++            // 1.1.1: exactly up to the dot's edge (it is drawn in the middle of an icon's place)
++            float dotReserve = Math.max(mStaticDotDiameter + mDotPadding, (iconSize + mStaticDotDiameter) * 0.5f);
+             return translationX + iconSize + dotReserve > layoutEnd;
+         }
+     }
+ 
++    /** Beside the Dynamic Island: how many icons are shown, and the step between them; 0 = as usual. */
++    private int mIslandIcons;
++    private float mIslandStep;
++
++    /**
++     * Beside the Dynamic Island the icons first stand a little closer (down to half a dot between them) and only
++     * then go into the overflow dot. Without the island, or while everything fits, nothing changes.
++     */
++    private void fitBesideIsland(int maxVisibleIcons) {
++        mIslandIcons = 0;
++        int count = getChildCount();
++        if (count < 2 || mIconSize <= 0 || !mIsStaticLayout || !mLogTag.startsWith("statusbar")
++                || BlueOSDynamicIsland.getReservedStatusBarLeftPx() <= 0
++                || getDrawingScale(getChildAt(0)) != 1f) {
++            return;
++        }
++        float room = getRightBound() - getLeftBound();
++        int wanted = Math.min(count, maxVisibleIcons);
++        if (wanted <= 0 || !isOverflowing(wanted == count, (wanted - 1) * mIconSize, room, mIconSize)) {
++            return;
++        }
++        float picture = Math.min(mIconSize, getResources().getDimensionPixelSize(
++                com.android.internal.R.dimen.status_bar_icon_size_sp) * 0.7f);
++        float blank = (mIconSize - picture) / 2f;
++        for (int n = wanted; n > 0; n--) {
++            float step = n < count
++                    ? (room - blank - mStaticDotDiameter) / n      // n pictures, then the dot
++                    : (room - mIconSize + blank) / (n - 1);        // all of them, no dot
++            if (step >= picture + mStaticDotDiameter / 2f) {
++                mIslandIcons = n;
++                mIslandStep = Math.min(step, mIconSize);
++                return;
++            }
++        }
++    }
++
+     /**
+      * Calculate the horizontal translations for each notification based on how much the icons
+      * are inserted into the notification container.
+@@ -453,6 +491,7 @@ public class NotificationIconContainer extends ViewGroup {
+         int childCount = getChildCount();
+         int maxVisibleIcons = mMaxIcons;
+         float layoutRight = getRightBound();
++        fitBesideIsland(maxVisibleIcons);
+         mVisualOverflowStart = 0;
+         mFirstVisibleIconState = null;
+         for (int i = 0; i < childCount; i++) {
+@@ -473,18 +512,28 @@ public class NotificationIconContainer extends ViewGroup {
+ 
+             final boolean forceOverflow =
+                     shouldForceOverflow(i, iconState.iconAppearAmount, maxVisibleIcons);
+-            final boolean isOverflowing = forceOverflow || isOverflowing(
+-                    /* isLastChild= */ i == childCount - 1, translationX, layoutRight, mIconSize);
++            final boolean isOverflowing = forceOverflow || (mIslandIcons > 0
++                    ? i >= mIslandIcons
++                    : isOverflowing(/* isLastChild= */ i == childCount - 1, translationX,
++                            layoutRight, mIconSize));
+ 
+             // First icon to overflow.
+             if (mFirstOverflowIndex == -1 && isOverflowing) {
+                 mFirstOverflowIndex = i;
+                 mWasOverflowForced = forceOverflow;
+                 mVisualOverflowStart = translationX;
++                if (mIslandIcons > 0) {
++                    // The dot is drawn in the middle of an icon's place: bring it to the same gap.
++                    mVisualOverflowStart = getRightBound() - (mIconSize + mStaticDotDiameter) / 2f;
++                    if (mIslandStep >= mIconSize) {
++                        mVisualOverflowStart = Math.min(mVisualOverflowStart, translationX);
++                    }
++                }
+             }
+ 
+             final float drawingScale = getDrawingScale(view);
+-            translationX += iconState.iconAppearAmount * view.getWidth() * drawingScale;
++            translationX += iconState.iconAppearAmount
++                    * (mIslandIcons > 0 ? mIslandStep : view.getWidth() * drawingScale);
+         }
+         if (mFirstOverflowIndex != -1) {
+             translationX = mVisualOverflowStart;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index be80fa723..cba0dabac 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -83,11 +83,24 @@ public class PhoneStatusBarView extends FrameLayout {
+      * Draw this many pixels into the left/right side of the cutout to optimally use the space
+      */
+     private int mCutoutSideNudge = 0;
++    // The space kept for the Dynamic Island, from its centre on the screen; 0 and 0 = no island.
++    private int mIslandCenterX;
++    private int mIslandLeft;
++    private int mIslandRight;
+     private final Runnable mBlueOSIslandListener = () -> {
+         updateCutoutLocation();
+         requestLayout();
+     };
+ 
++    // The open island lies over the bar: the bar fades out under it, not cut in half by its edges.
++    // transitionAlpha: everything else here animates the plain alpha.
++    private final Runnable mBlueOSCoverListener = () -> {
++        float alpha = com.android.systemui.blueos.media.BlueOSDynamicIsland.getStatusBarAlpha();
++        if (mStatusBarContents != null) mStatusBarContents.setTransitionAlpha(alpha);
++        View centered = findViewById(R.id.centered_area);
++        if (centered != null) centered.setTransitionAlpha(alpha);
++    };
++
+     public PhoneStatusBarView(Context context, AttributeSet attrs) {
+         super(context, attrs);
+     }
+@@ -142,6 +155,9 @@ public class PhoneStatusBarView extends FrameLayout {
+         super.onAttachedToWindow();
+         com.android.systemui.blueos.media.BlueOSDynamicIsland.addStatusBarWidthListener(
+                 mBlueOSIslandListener);
++        com.android.systemui.blueos.media.BlueOSDynamicIsland.addStatusBarCoverListener(
++                mBlueOSCoverListener);
++        mBlueOSCoverListener.run();
+         if (updateDisplayParameters()) {
+             updateLayoutForCutout();
+         } else {
+@@ -160,6 +176,8 @@ public class PhoneStatusBarView extends FrameLayout {
+     protected void onDetachedFromWindow() {
+         com.android.systemui.blueos.media.BlueOSDynamicIsland.removeStatusBarWidthListener(
+                 mBlueOSIslandListener);
++        com.android.systemui.blueos.media.BlueOSDynamicIsland.removeStatusBarCoverListener(
++                mBlueOSCoverListener);
+         super.onDetachedFromWindow();
+         mDisplayCutout = null;
+     }
+@@ -167,6 +185,15 @@ public class PhoneStatusBarView extends FrameLayout {
+     // Per b/300629388, we let the PhoneStatusBarView detect onConfigurationChanged to
+     // updateResources, instead of letting the PhoneStatusBarViewController detect onConfigChanged
+     // then notify PhoneStatusBarView.
++    @Override
++    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++        // Here the width and all the paddings are final, so the sides cannot be split by old values.
++        if (mIslandLeft + mIslandRight > 0) {
++            splitSidesAroundIsland(MeasureSpec.getSize(widthMeasureSpec));
++        }
++        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
++    }
++
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         super.onSizeChanged(w, h, oldw, oldh);
+@@ -384,6 +411,10 @@ public class PhoneStatusBarView extends FrameLayout {
+                 .getReservedStatusBarLeftPx();
+         int islandRight = com.android.systemui.blueos.media.BlueOSDynamicIsland
+                 .getReservedStatusBarRightPx();
++        int islandCenter = com.android.systemui.blueos.media.BlueOSDynamicIsland
++                .getReservedStatusBarCenterPx();
++        mIslandLeft = 0;
++        mIslandRight = 0;
+ 
+         if (mDisplayCutout == null || mDisplayCutout.isEmpty() || hasCornerCutout) {
+             if (islandLeft + islandRight > 0) {
+@@ -394,12 +425,10 @@ public class PhoneStatusBarView extends FrameLayout {
+                 lp.height = mStatusBarHeight > 0
+                         ? mStatusBarHeight
+                         : ViewGroup.LayoutParams.MATCH_PARENT;
++                mIslandCenterX = islandCenter;
++                mIslandLeft = islandLeft;
++                mIslandRight = islandRight;
+                 mCutoutSpace.setLayoutParams(lp);
+-                if (islandLeft != islandRight) {
+-                    applyAsymmetricWeights(getWidth() / 2, islandLeft, islandRight);
+-                } else {
+-                    applySideWeights(1f, 1f);
+-                }
+             } else {
+                 mCutoutSpace.setVisibility(View.GONE);
+                 applySideWeights(1f, 1f);
+@@ -414,39 +443,48 @@ public class PhoneStatusBarView extends FrameLayout {
+ 
+         bounds.left = bounds.left + mCutoutSideNudge;
+         bounds.right = bounds.right - mCutoutSideNudge;
+-        int baseHalf = (bounds.width() + 1) / 2;
+-        int effLeft = Math.max(baseHalf, islandLeft);
+-        int effRight = Math.max(baseHalf, islandRight);
+-        lp.width = effLeft + effRight;
+         lp.height = bounds.height();
+-        mCutoutSpace.setLayoutParams(lp);
+-        if (effLeft != effRight) {
+-            applyAsymmetricWeights(bounds.centerX(), effLeft, effRight);
++        if (islandLeft + islandRight > 0) {
++            // The camera's own cutout stays inside the space too.
++            mIslandCenterX = islandCenter;
++            mIslandLeft = Math.max(islandCenter - bounds.left, islandLeft);
++            mIslandRight = Math.max(bounds.right - islandCenter, islandRight);
++            lp.width = mIslandLeft + mIslandRight;
++            mCutoutSpace.setLayoutParams(lp);
+         } else {
++            lp.width = 2 * ((bounds.width() + 1) / 2);
++            mCutoutSpace.setLayoutParams(lp);
+             applySideWeights(1f, 1f);
+         }
+     }
+ 
+-    private void applyAsymmetricWeights(int cutoutCenterX, int effLeft, int effRight) {
+-        int viewW = getWidth();
+-        if (viewW <= 0 && mDisplaySize != null) {
+-            viewW = mDisplaySize.width();
+-        }
+-        if (viewW <= 0) {
+-            applySideWeights(1f, 1f);
++    /**
++     * The bar's paddings are not equal, so equal sides put the space beside the island, not under it: the side next
++     * to the wider gap lost its icons. Give each side exactly what is left up to the island.
++     */
++    private void splitSidesAroundIsland(int viewW) {
++        if (viewW <= 0 || mStatusBarContents == null || mStartSideContainer == null
++                || mEndSideContainer == null) {
+             return;
+         }
+-        int padStart = mStatusBarContents != null ? mStatusBarContents.getPaddingLeft() : 0;
+-        int padEnd = mStatusBarContents != null ? mStatusBarContents.getPaddingRight() : 0;
+-        int totalW = viewW - padStart - padEnd;
+-        int cx = cutoutCenterX - padStart;
+-        float leftSpace = Math.max(1f, cx - effLeft);
+-        float rightSpace = Math.max(1f, totalW - (cx + effRight));
+-        if (isLayoutRtl()) {
+-            applySideWeights(rightSpace, leftSpace);
+-        } else {
+-            applySideWeights(leftSpace, rightSpace);
+-        }
++        int left = getPaddingLeft() + mStatusBarContents.getPaddingLeft();
++        int right = viewW - getPaddingRight() - mStatusBarContents.getPaddingRight();
++        float leftSpace = Math.max(1f, mIslandCenterX - mIslandLeft - left);
++        float rightSpace = Math.max(1f, right - (mIslandCenterX + mIslandRight));
++        boolean rtl = isLayoutRtl();
++        LinearLayout.LayoutParams slp =
++                (LinearLayout.LayoutParams) mStartSideContainer.getLayoutParams();
++        LinearLayout.LayoutParams elp =
++                (LinearLayout.LayoutParams) mEndSideContainer.getLayoutParams();
++        float start = rtl ? rightSpace : leftSpace;
++        float end = rtl ? leftSpace : rightSpace;
++        if (slp.weight == start && elp.weight == end) return;
++        slp.weight = start;
++        elp.weight = end;
++        // Already measuring: only make sure that the children are measured again.
++        mStatusBarContents.forceLayout();
++        mStartSideContainer.forceLayout();
++        mEndSideContainer.forceLayout();
+     }
+ 
+     private void applySideWeights(float startWeight, float endWeight) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
+index e02051df3..be4dc90e4 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusIconContainer.java
+@@ -33,6 +33,7 @@ import android.util.Log;
+ import android.view.View;
+ 
+ import com.android.keyguard.AlphaOptimizedLinearLayout;
++import com.android.systemui.blueos.media.BlueOSDynamicIsland;
+ import com.android.systemui.res.R;
+ import com.android.systemui.statusbar.StatusIconDisplayable;
+ import com.android.systemui.statusbar.notification.stack.AnimationFilter;
+@@ -62,6 +63,8 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+ 
+     private int mDotPadding;
+     private int mIconSpacing;
++    // Beside the Dynamic Island: how much of the icons' own empty edges is given up before one becomes a dot
++    private float mIslandTighten;
+     private int mStaticDotDiameter;
+     private int mUnderflowWidth;
+     private int mUnderflowStart = 0;
+@@ -116,7 +119,9 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+         mIconSpacing = getResources().getDimensionPixelSize(R.dimen.status_bar_system_icon_spacing);
+         int radius = getResources().getDimensionPixelSize(R.dimen.overflow_dot_radius);
+         mStaticDotDiameter = 2 * radius;
+-        mUnderflowWidth = mIconDotFrameWidth + (MAX_DOTS - 1) * (mStaticDotDiameter + mDotPadding);
++        // BlueOS 1.1.1: the dot takes its own width, not a whole icon's: beside the Dynamic Island that is one
++        // more icon instead of an empty place
++        mUnderflowWidth = MAX_DOTS * mStaticDotDiameter + (MAX_DOTS + 1) * mDotPadding;
+     }
+ 
+     @Override
+@@ -195,6 +200,18 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+                 totalWidth += getViewTotalMeasuredWidth(child) + spacing;
+             }
+         }
++        mIslandTighten = 0f;
++        int over = totalWidth - specWidth;
++        if (mShouldRestrictIcons && over > 0 && widthMode != MeasureSpec.UNSPECIFIED
++                && visibleCount > 0
++                && BlueOSDynamicIsland.getReservedStatusBarRightPx() > 0) {
++            // Every icon has an empty edge on both sides: the gaps between them, the one before the first and the one
++            // after the last can each be a little smaller.
++            float most = 2.5f * getResources().getDisplayMetrics().density;
++            float needed = over / (Math.min(visibleCount, maxVisible) + 1f);
++            mIslandTighten = Math.min(needed, most);
++            if (needed <= most) totalWidth = specWidth;
++        }
+         setMeasuredDimension(
+                 getMeasuredWidth(widthMode, specWidth, totalWidth),
+                 getMeasuredHeight(heightMeasureSpec, mMeasureViews));
+@@ -319,7 +336,7 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+     private void calculateIconTranslations() {
+         mLayoutStates.clear();
+         float width = getWidth();
+-        float translationX = width - getPaddingEnd();
++        float translationX = width - getPaddingEnd() + mIslandTighten;
+         float contentStart = getPaddingStart();
+         int childCount = getChildCount();
+         // Underflow === don't show content until that index
+@@ -347,7 +364,7 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+             mLayoutStates.add(0, childState);
+ 
+             // Shift translationX over by mIconSpacing for the next view.
+-            translationX -= mIconSpacing;
++            translationX -= mIconSpacing - mIslandTighten;
+         }
+ 
+         // Show either 1-MAX_ICONS icons, or (MAX_ICONS - 1) icons + overflow
+@@ -377,7 +394,8 @@ public class StatusIconContainer extends AlphaOptimizedLinearLayout {
+         if (firstUnderflowIndex != -1) {
+             int totalDots = 0;
+             int dotWidth = mStaticDotDiameter + mDotPadding;
+-            int dotOffset = mUnderflowStart + mUnderflowWidth - mIconDotFrameWidth;
++            // the icon view draws its dot in the middle of mIconDotFrameWidth: put that middle into the dot's place
++            int dotOffset = mUnderflowStart + (mUnderflowWidth - mIconDotFrameWidth) / 2;
+             for (int i = firstUnderflowIndex; i >= 0; i--) {
+                 StatusIconState state = mLayoutStates.get(i);
+                 if (totalDots < MAX_DOTS) {

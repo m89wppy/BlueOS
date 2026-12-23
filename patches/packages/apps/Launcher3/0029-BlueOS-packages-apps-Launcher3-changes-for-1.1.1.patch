@@ -1,0 +1,1345 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 23:12:11 +0100
+Subject: [PATCH 29/29] BlueOS: packages/apps/Launcher3 changes for 1.1.1
+
+Change-Id: I7eb8e409aa50a54a7fd5b5ecdf3f6c30502f9a7d
+---
+ .../ui/components/WidgetAppsListHeader.kt     |  28 ++-
+ .../ui/components/WidgetPreviewHostView.kt    |  13 ++
+ res/values-es/blueos_strings.xml              |   2 +
+ res/values-hi/blueos_strings.xml              |   2 +
+ res/values-ja/blueos_strings.xml              |   2 +
+ res/values-ko/blueos_strings.xml              |   2 +
+ res/values-ru/blueos_strings.xml              |   2 +
+ res/values-zh-rCN/blueos_strings.xml          |   2 +
+ res/values/blueos_strings.xml                 |   2 +
+ res/xml/widget_sections.xml                   |   1 +
+ .../android/launcher3/AppWidgetResizeFrame.kt |   7 +-
+ .../launcher3/blueos/BlueOSAronaWidget.kt     |   5 +-
+ .../launcher3/blueos/BlueOSChibiLayer.kt      | 137 +++++++++--
+ .../blueos/BlueOSChibiPreviewOverlay.kt       |   2 +-
+ .../launcher3/blueos/BlueOSWeatherWidget.kt   |  93 +++++++-
+ .../launcher3/blueos/BlueOSWidgetDecorator.kt | 214 ++++++++++++++++--
+ .../launcher3/qsb/OseWidgetOptionsProvider.kt | 102 ++++++++-
+ .../android/launcher3/qsb/OseWidgetView.kt    |   8 +
+ .../widget/BaseLauncherAppWidgetHostView.java |   9 +-
+ .../widget/DatabaseWidgetPreviewLoader.java   |   9 +
+ .../widget/LauncherAppWidgetHostView.java     |  13 ++
+ .../widget/RoundedCornerEnforcement.java      |   5 +-
+ .../widget/custom/CustomWidgetManager.java    |   4 +
+ .../repository/WidgetsRepositoryImpl.kt       |   4 +
+ .../qsb/OseWidgetOptionsProviderTest.kt       |   4 +-
+ 25 files changed, 603 insertions(+), 69 deletions(-)
+
+diff --git a/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsListHeader.kt b/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsListHeader.kt
+index db4c46c..fd67ef4 100644
+--- a/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsListHeader.kt
++++ b/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetAppsListHeader.kt
+@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.shape.ZeroCornerSize
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.filled.Star
+ import androidx.compose.material3.Icon
+@@ -100,10 +101,16 @@ fun ExpandableListHeader(
+     val localView = LocalView.current
+     var isFocused by remember { mutableStateOf(false) }
+ 
++    // BlueOS: draw the rounded card background without clipping the whole expanded Column.
++    // A non-uniform RoundedCornerShape (topLargeShape / bottomLargeShape) turns into an
++    // Outline.Generic(Path), whose hit-test in Compose intersects a 0.01x0.01 px rect via
++    // SkPathOps. At local y >= 8192 px (16 float32 ULPs > 0.01), Skia collapses that rect to
++    // empty and drops every tap/long-press in tall expanded sections (e.g. BlueOS's 24 widgets).
+     val finalModifier =
+-        modifier
+-            .clip(shape = shape)
+-            .background(color = WidgetPickerTheme.colors.expandableListItemsBackground)
++        modifier.background(
++            color = WidgetPickerTheme.colors.expandableListItemsBackground,
++            shape = shape,
++        )
+ 
+     val expandedState = remember { MutableTransitionState(expanded) }
+     LaunchedEffect(expanded) { expandedState.targetState = expanded }
+@@ -122,10 +129,23 @@ fun ExpandableListHeader(
+             }
+     }
+ 
++    val headerShape =
++        if (expanded || expandedState.currentState) {
++            RoundedCornerShape(
++                topStart = shape.topStart,
++                topEnd = shape.topEnd,
++                bottomStart = ZeroCornerSize,
++                bottomEnd = ZeroCornerSize,
++            )
++        } else {
++            shape
++        }
++
+     Column(modifier = finalModifier) {
+         WidgetAppHeader(
+             modifier =
+-                Modifier.onFocusChanged { isFocused = it.isFocused }
++                Modifier.clip(headerShape)
++                    .onFocusChanged { isFocused = it.isFocused }
+                     .clickable(
+                         interactionSource = null,
+                         indication = if (isFocused) null else LocalIndication.current,
+diff --git a/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetPreviewHostView.kt b/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetPreviewHostView.kt
+index 0067f1f..fab2d0f 100644
+--- a/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetPreviewHostView.kt
++++ b/modules/widgetpicker/src/com/android/launcher3/widgetpicker/ui/components/WidgetPreviewHostView.kt
+@@ -34,6 +34,9 @@ class WidgetPreviewHostView(context: Context) : AppWidgetHostView(context) {
+     private var previewContainerSizePx: IntSize? = null
+     private var contentScale = 1f
+ 
++    /** BlueOS 1.1.1: gives the content the look it has on the home screen (card material, colors, corners). */
++    private val dress: (() -> Unit)? = dresser?.invoke(this)
++
+     init {
+         clipToPadding = false
+         clipChildren = false
+@@ -79,6 +82,16 @@ class WidgetPreviewHostView(context: Context) : AppWidgetHostView(context) {
+         } ?: super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+     }
+ 
++    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
++        super.onLayout(changed, left, top, right, bottom) // may put in the views for this size
++        dress?.invoke()
++    }
++
++    companion object {
++        /** Set by the launcher: this module doesn't know its widgets. */
++        @JvmField var dresser: ((AppWidgetHostView) -> (() -> Unit))? = null
++    }
++
+     private fun measureChild(child: View, containerSizePx: IntSize): Pair<Float, Float> {
+         val lp = child.layoutParams as MarginLayoutParams
+ 
+diff --git a/res/values-es/blueos_strings.xml b/res/values-es/blueos_strings.xml
+index 76d7026..f0d5f17 100644
+--- a/res/values-es/blueos_strings.xml
++++ b/res/values-es/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">Redimensionar</string>
+     <string name="blueos_multiselect">Seleccionar</string>
++    <string name="blueos_qsb_round">Esquinas de la barra</string>
++    <string name="blueos_qsb_google">Ajustes de Google</string>
+     <string name="blueos_multiselect_all">Seleccionar todo</string>
+     <string name="blueos_multiselect_cancel">Cancelar</string>
+     <string name="blueos_multiselect_distribute">Distribuir</string>
+diff --git a/res/values-hi/blueos_strings.xml b/res/values-hi/blueos_strings.xml
+index bd67e71..4be2e93 100644
+--- a/res/values-hi/blueos_strings.xml
++++ b/res/values-hi/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">आकार बदलें</string>
+     <string name="blueos_multiselect">चुनें</string>
++    <string name="blueos_qsb_round">बार के कोने</string>
++    <string name="blueos_qsb_google">Google सेटिंग</string>
+     <string name="blueos_multiselect_all">सभी चुनें</string>
+     <string name="blueos_multiselect_cancel">रद्द करें</string>
+     <string name="blueos_multiselect_distribute">व्यवस्थित करें</string>
+diff --git a/res/values-ja/blueos_strings.xml b/res/values-ja/blueos_strings.xml
+index 0d578a0..362e873 100644
+--- a/res/values-ja/blueos_strings.xml
++++ b/res/values-ja/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">サイズ変更</string>
+     <string name="blueos_multiselect">選択</string>
++    <string name="blueos_qsb_round">バーの角の丸み</string>
++    <string name="blueos_qsb_google">Google の設定</string>
+     <string name="blueos_multiselect_all">すべて選択</string>
+     <string name="blueos_multiselect_cancel">キャンセル</string>
+     <string name="blueos_multiselect_distribute">整列</string>
+diff --git a/res/values-ko/blueos_strings.xml b/res/values-ko/blueos_strings.xml
+index c6cb176..b514984 100644
+--- a/res/values-ko/blueos_strings.xml
++++ b/res/values-ko/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">크기 조절</string>
+     <string name="blueos_multiselect">선택</string>
++    <string name="blueos_qsb_round">검색창 모서리</string>
++    <string name="blueos_qsb_google">Google 설정</string>
+     <string name="blueos_multiselect_all">모두 선택</string>
+     <string name="blueos_multiselect_cancel">취소</string>
+     <string name="blueos_multiselect_distribute">자동 배치</string>
+diff --git a/res/values-ru/blueos_strings.xml b/res/values-ru/blueos_strings.xml
+index 8dd5624..a8317d2 100644
+--- a/res/values-ru/blueos_strings.xml
++++ b/res/values-ru/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Папки и выделение -->
+     <string name="blueos_folder_resize">Изменить размер</string>
+     <string name="blueos_multiselect">Выделить</string>
++    <string name="blueos_qsb_round">Скругление строки</string>
++    <string name="blueos_qsb_google">Настройки Google</string>
+     <string name="blueos_multiselect_all">Выделить все</string>
+     <string name="blueos_multiselect_cancel">Отмена</string>
+     <string name="blueos_multiselect_distribute">Распределить</string>
+diff --git a/res/values-zh-rCN/blueos_strings.xml b/res/values-zh-rCN/blueos_strings.xml
+index 07dea8d..77de74b 100644
+--- a/res/values-zh-rCN/blueos_strings.xml
++++ b/res/values-zh-rCN/blueos_strings.xml
+@@ -89,6 +89,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">调整大小</string>
+     <string name="blueos_multiselect">选择</string>
++    <string name="blueos_qsb_round">搜索栏圆角</string>
++    <string name="blueos_qsb_google">Google 设置</string>
+     <string name="blueos_multiselect_all">全选</string>
+     <string name="blueos_multiselect_cancel">取消</string>
+     <string name="blueos_multiselect_distribute">整理排布</string>
+diff --git a/res/values/blueos_strings.xml b/res/values/blueos_strings.xml
+index 83e042e..de978cc 100644
+--- a/res/values/blueos_strings.xml
++++ b/res/values/blueos_strings.xml
+@@ -93,6 +93,8 @@
+     <!-- BlueOS 1.1: Folders & Multi-Select -->
+     <string name="blueos_folder_resize">Resize</string>
+     <string name="blueos_multiselect">Select</string>
++    <string name="blueos_qsb_round">Bar corners</string>
++    <string name="blueos_qsb_google">Google settings</string>
+     <string name="blueos_multiselect_all">Select all</string>
+     <string name="blueos_multiselect_cancel">Cancel</string>
+     <string name="blueos_multiselect_distribute">Distribute</string>
+diff --git a/res/xml/widget_sections.xml b/res/xml/widget_sections.xml
+index 1ea7740..127ca6b 100644
+--- a/res/xml/widget_sections.xml
++++ b/res/xml/widget_sections.xml
+@@ -36,6 +36,7 @@
+         <widget launcher:provider="custom-widget/blueos-arona" />
+         <widget launcher:provider="custom-widget/blueos-arona-char" />
+         <widget launcher:provider="custom-widget/blueos-plana-char" />
++        <widget launcher:provider="custom-widget/blueos-bluechan-char" />
+         <widget launcher:provider="custom-widget/blueos-weather" />
+         <!-- SystemUI BlueOS widgets -->
+         <widget launcher:provider="com.android.systemui/.blueos.widgets.BlueOSBatteryWidgetProvider" />
+diff --git a/src/com/android/launcher3/AppWidgetResizeFrame.kt b/src/com/android/launcher3/AppWidgetResizeFrame.kt
+index 27d607b..3fc470d 100644
+--- a/src/com/android/launcher3/AppWidgetResizeFrame.kt
++++ b/src/com/android/launcher3/AppWidgetResizeFrame.kt
+@@ -217,12 +217,15 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+     }
+ 
+     private fun setCornerRadiusFromWidget() {
+-        if (widgetView.hasEnforcedCornerRadius()) {
++        // BlueOS 1.1.1: our own widgets round themselves (no enforced radius), the frame still follows them
++        val radius = if (widgetView.hasEnforcedCornerRadius()) widgetView.enforcedCornerRadius
++            else com.android.launcher3.blueos.BlueOSColors.radius(context)
++        run {
+             val resizeFrame = findViewById<ImageView>(R.id.widget_resize_frame)
+             resizeFrame.drawable.let { drawable ->
+                 if (drawable is GradientDrawable) {
+                     val gradientDrawable = drawable.mutate() as GradientDrawable
+-                    gradientDrawable.cornerRadius = widgetView.enforcedCornerRadius
++                    gradientDrawable.cornerRadius = radius
+                 }
+             }
+         }
+diff --git a/src/com/android/launcher3/blueos/BlueOSAronaWidget.kt b/src/com/android/launcher3/blueos/BlueOSAronaWidget.kt
+index 11de8d6..4aa45fa 100644
+--- a/src/com/android/launcher3/blueos/BlueOSAronaWidget.kt
++++ b/src/com/android/launcher3/blueos/BlueOSAronaWidget.kt
+@@ -1114,6 +1114,7 @@ class BlueOSAronaWidgetView(
+     private fun applyColors() {
+         card.background = BlueOSMaterial.background(this, K.int(cr, K.WIDGET_MATERIAL))
+             ?: BlueOSMaterial.background(card, 2)
++        card.invalidateOutline()                                // «Скругление виджетов»
+         title.setTextColor(BlueOSColors.primary(context))
+         status.setTextColor(BlueOSColors.onSurface(context))
+         sub.setTextColor(BlueOSColors.onSurfaceVariant(context))
+@@ -1140,9 +1141,9 @@ class BlueOSAronaWidgetView(
+         unobserveVoice = BlueOSWakeService.observeHome(::applyVoice)
+         applyColors()
+         dragLayer?.let { if (chip.parent == null) it.addView(chip) }
+-        unobserve = K.observe(context, listOf(K.WIDGET_MATERIAL, K.WIDGET_BLUR, K.ARONA_SLEEP, K.ARONA_WIDGET_TEXT,
++        unobserve = K.observe(context, listOf(K.WIDGET_MATERIAL, K.WIDGET_BLUR, K.WIDGET_RADIUS, K.ARONA_SLEEP, K.ARONA_WIDGET_TEXT,
+             K.ARONA_WIDGET_PHRASES, K.ARONA_VOICE, "blueos_widget_transparency",
+-            K.CHARACTER, K.ARONA_DESK, K.LIVE_WIDGETS, K.HOME_INERTIA) +
++            K.ARONA_DESK, K.LIVE_WIDGETS, K.HOME_INERTIA) + K.CHARACTER_KEYS +
+             K.WIDGET_COLOR_ALL_KEYS) {
+             if (K.int(cr, K.ARONA_VOICE) == 2) touch.cancelSpeech()
+             applyCharacter(); applyColors(); applyLayout()
+diff --git a/src/com/android/launcher3/blueos/BlueOSChibiLayer.kt b/src/com/android/launcher3/blueos/BlueOSChibiLayer.kt
+index b467d22..b2d4c2c 100644
+--- a/src/com/android/launcher3/blueos/BlueOSChibiLayer.kt
++++ b/src/com/android/launcher3/blueos/BlueOSChibiLayer.kt
+@@ -132,6 +132,8 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+     private var sitDepth = .3f
+     private var soundMode = 2
+     private var stay = true
++    private var travel = true
++    private var home = 0
+     // 0…1: how visible the layer is (fades out when something opens over the home screen, in when it closes)
+     private var shown = 0f
+     private var fadeAt = 0L
+@@ -143,8 +145,34 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+     private var lang = "ru"
+     private var toss = true
+     private var follow = true
++    private val power = context.getSystemService(android.os.PowerManager::class.java)
+     private var motionOff: (() -> Unit)? = null
+-    private val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { if (it && !destroyed) reload() }
++    private var screenReceiverRegistered = false
++    private val screenReceiver = object : android.content.BroadcastReceiver() {
++        override fun onReceive(context: Context, intent: android.content.Intent) {
++            if (destroyed) return
++            if (intent.action == android.content.Intent.ACTION_SCREEN_ON) wake()
++            else main.removeCallbacks(wakeCheck)
++        }
++    }
++    private val stateListener = object : com.android.launcher3.statemanager.StateManager.StateListener<LauncherState> {
++        override fun onStateTransitionComplete(finalState: LauncherState) {
++            if (!destroyed && finalState == LauncherState.NORMAL) wake()
++        }
++    }
++    private val wakeCheck: Runnable = Runnable {
++        if (!destroyed && chibis.isNotEmpty() && !running) {
++            if (showing()) wake()
++            else if (launcher.isStarted && dragLayer.windowVisibility == View.VISIBLE &&
++                dragLayer.hasWindowFocus() && power?.isInteractive != false) {
++                main.postDelayed(wakeCheck, 200)
++            }
++        }
++    }
++    private val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener {
++        if (destroyed) return@OnWindowFocusChangeListener
++        if (it) { reload(); wake() } else main.removeCallbacks(wakeCheck)
++    }
+ 
+     init {
+         // under everything that floats (folders, popups, drags): right after the hotseat, like the workspace's things
+@@ -170,6 +198,13 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+         unobserve = K.observe(context, K.CHIBI_KEYS) { if (!destroyed) { readSettings(); reload() } }
+         // a new import (Settings) changes the folder: looked at again whenever the launcher comes back
+         dragLayer.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
++        launcher.stateManager.addStateListener(stateListener)
++        val filter = android.content.IntentFilter().apply {
++            addAction(android.content.Intent.ACTION_SCREEN_ON)
++            addAction(android.content.Intent.ACTION_SCREEN_OFF)
++        }
++        context.registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
++        screenReceiverRegistered = true
+         // Run after constructor completes so all member properties (including `frame`) are initialized.
+         main.post { if (!destroyed) reload() }
+     }
+@@ -209,6 +244,8 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+         soundMode = K.int(cr, K.CHIBI_SOUND).coerceIn(0, 2)
+         talk = K.on(cr, K.CHIBI_TALK)
+         stay = K.on(cr, K.CHIBI_STAY)
++        travel = K.on(cr, K.CHIBI_TRAVEL)
++        K.int(cr, K.CHIBI_HOME).let { if (it != home) { home = it; chibis.forEach { c -> c.placed = false } } }
+         lang = K.string(cr, K.CHIBI_LANG, "ru")
+         toss = K.on(cr, K.CHIBI_TOSS)
+         follow = K.on(cr, K.BUBBLE_FOLLOW)
+@@ -220,7 +257,7 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+     /** Loads what the folder has now (only if it or the light changed); nothing at all when off or no files. */
+     private fun reload() {
+         if (destroyed) return
+-        val files = if (on) BlueOSMedia.chibisShown(android.provider.Settings.Secure.getString(cr, K.CHIBI_SHOWN)) else emptyList()
++        val files = if (on) BlueOSMedia.chibisNow(cr) else emptyList()
+         val sig = files.joinToString("|") { "${it.name}:${it.length()}:${it.lastModified()}" } + "|lit=$lit"
+         if (sig == loadedSig) return
+         loadedSig = sig
+@@ -237,7 +274,7 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+                 val g = gl ?: Gl().also { gl = it }
+                 g.exposure()                                            // the light setting may have changed
+                 for ((name, prep) in bytes) {
+-                    g.load(prep, name)?.let { chibis += Chibi(it, chibis.size).apply { fit(sizeDp); place() } }
++                    g.load(prep, name)?.let { chibis += Chibi(it, chibis.size).apply { fit(sizeDp) } }
+                 }
+                 Log.i(TAG, "chibis: ${chibis.map { it.m.name }}")
+                 wake()
+@@ -258,6 +295,7 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+ 
+     private fun release() {
+         running = false
++        main.removeCallbacks(wakeCheck)
+         removeFrameCallbackSafe()
+         motionOff?.invoke(); motionOff = null
+         soundInst?.release()
+@@ -277,6 +315,12 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+         removeFrameCallbackSafe()
+         unobserve?.invoke(); unobserve = null
+         runCatching { dragLayer.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener) }
++        runCatching { launcher.stateManager.removeStateListener(stateListener) }
++        if (screenReceiverRegistered) {
++            runCatching { context.unregisterReceiver(screenReceiver) }
++            screenReceiverRegistered = false
++        }
++        main.removeCallbacks(wakeCheck)
+         main.removeCallbacksAndMessages(null)
+         io.shutdownNow()
+         clear()
+@@ -299,7 +343,11 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+                 fx.visibility = View.GONE
+                 running = false
+                 motionOff?.invoke(); motionOff = null
+-                main.postDelayed({ wake() }, 300)
++                main.removeCallbacks(wakeCheck)
++                if (launcher.isStarted && dragLayer.windowVisibility == View.VISIBLE &&
++                    dragLayer.hasWindowFocus() && power?.isInteractive != false) {
++                    main.postDelayed(wakeCheck, 200)
++                }
+                 return
+             }
+             Choreographer.getInstance().postFrameCallback(this)
+@@ -344,7 +392,7 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+                 chibiNoParts = android.os.SystemProperties.get("debug.blueos.chibi.noparts", "") == "1"
+                 chibiDebugParts = true
+             } else { chibiNoParts = false; chibiDebugParts = false }
+-            chibis.forEach { it.update(dt, now) }
++            chibis.forEach { if (it.placed) it.update(dt, now) else it.hide() }
+             // now and then one of them says something by herself (the café's monologues), never two at once
+             if (nextTalk == 0L) nextTalk = now + 60_000 + (Math.random() * 120_000).toLong()
+             if (now > nextTalk) {
+@@ -386,7 +434,8 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+     }
+ 
+     private fun wake() {
+-        if (running || chibis.isEmpty()) return
++        if (running || chibis.isEmpty() || !showing()) return
++        main.removeCallbacks(wakeCheck)
+         running = true
+         // the phone's motion: shaking throws them, a drop makes them fall (sensors only while they are drawn)
+         if (motionOff == null) motionOff = org.blueos.arona.BlueOSMotion.acquire(context, motion)
+@@ -399,7 +448,9 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+ 
+     /** The home screen itself, nothing over it: no all apps, overview, folder, popup or drag. */
+     private fun showing(): Boolean =
+-        on && launcher.isStarted && launcher.isInState(LauncherState.NORMAL) &&
++        on && launcher.isStarted && dragLayer.windowVisibility == View.VISIBLE &&
++            dragLayer.hasWindowFocus() && power?.isInteractive != false &&
++            launcher.isInState(LauncherState.NORMAL) &&
+             AbstractFloatingView.getTopOpenView(launcher) == null &&
+             !launcher.dragController.isDragging && launcher.workspace.alpha > .5f
+ 
+@@ -417,8 +468,11 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+      */
+     private fun updateEdges() {
+         screenW = dragLayer.width / density; screenH = dragLayer.height / density
+-        plats.clear()
+         val ws = launcher.workspace
++        // 1.1.1: while the home screen is loading or its pages aren't laid out yet, they all lie at the same place:
++        // everybody was given to a wrong page then (the user: they always appear on the last one)
++        if (!pagesReady(ws)) return
++        plats.clear()
+         val cur = ws.currentPage
+         // an edge with less room above it than her height is no place to stand: on the top row's edge her head was
+         // under the status bar, off the screen (0.9 test, Airi at the keyboard)
+@@ -476,19 +530,26 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+         // she rides her edge; an edge that went away (a removed widget; off: another page): she falls to the first
+         // one under her
+         for (c in chibis) {
++            if (!c.placed) { c.place(); continue }
+             val np = plats.firstOrNull { it == c.plat }
+-            if (np == null) { if (c.state !in FLYING) c.fallFrom(c.x, c.y) } else c.ride(np)
++            if (np == null) { if (c.state !in FLYING) c.fallFrom(c.x, c.y, c.plat.page) } else c.ride(np)
+         }
+     }
+ 
++    private fun pagesReady(ws: com.android.launcher3.Workspace<*>): Boolean =
++        ws.childCount > 0 && ws.width > 0 && !launcher.isWorkspaceLoading &&
++            (ws.childCount == 1 || ws.getScrollForPage(0) != ws.getScrollForPage(ws.childCount - 1))
++
+     private val motion = object : org.blueos.arona.BlueOSMotion.Listener {
+         override fun onShake() { chibis.filter { it.isVisiblyOnScreen() }.forEach { it.shaken() }; wake() }
+         override fun onFall() { chibis.filter { it.isVisiblyOnScreen() }.forEach { it.dropped() }; wake() }
+     }
+ 
+-    private fun landing(x: Float, y: Float): Plat =
+-        plats.filter { x >= it.l + 4 && x <= it.r - 4 && it.top >= y - 6 && (it.ground || it.r > 0 && it.l < screenW) }
+-            .minByOrNull { it.top } ?: ground
++    /** The first edge under the point; [page]: only on that page (her own, when her edge went away). */
++    private fun landing(x: Float, y: Float, page: Int? = null): Plat =
++        plats.filter { x >= it.l + 4 && x <= it.r - 4 && it.top >= y - 6 &&
++                (if (page != null) it.page == page else it.ground || it.r > 0 && it.l < screenW) }
++            .minByOrNull { it.top } ?: plats.firstOrNull { it.ground && it.page == page } ?: ground
+ 
+     // ------------------------------------------------------------------ touch
+ 
+@@ -633,12 +694,39 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+                 tx += dx; hx0 += dx; hx1 += dx; hy0 += dy
+             }
+             plat = np
+-            if (state != HELD && state !in FLYING && (x < np.l - 2 || x > np.r + 2)) fallFrom(x, y)   // a narrower widget
++            if (crossing == null && state != HELD && state !in FLYING && (x < np.l - 2 || x > np.r + 2)) fallFrom(x, y)   // a narrower widget
++        }
++
++        /** False = she hasn't got her place yet (the pages weren't there, or «Где появляются» was changed). */
++        var placed = false
++        /** 1.1.1 «Ходят между страницами»: she is walking to this ground, on the page beside hers. */
++        private var crossing: Plat? = null
++
++        fun hide() { if (onScreen) { onScreen = false; m.visible(false) } }
++
++        /** «Где появляются» (only with «Остаются на своём экране»: otherwise they are always on the open page). */
++        private fun homePage(): Int {
++            val ws = launcher.workspace
++            return if (!stay || home == -1) ws.currentPage
++                else if (home < 0) index % ws.childCount
++                else home.coerceAtMost(ws.childCount - 1)
++        }
++
++        /** Starts walking over the edge of the screen to the page beside hers; false = there is none, or no room. */
++        private fun crossPage(): Boolean {
++            val to = plats.filter { it.ground && abs(it.page - plat.page) == 1 }.randomOrNull() ?: return false
++            val mg = margin(); val half = max(0f, (to.r - to.l) / 2 - mg)
++            val t = freeSpot(to, if (to.l > plat.l) to.l + mg + Math.random().toFloat() * half
++                                 else to.r - mg - Math.random().toFloat() * half) ?: return false
++            crossing = to; state = WALK; tx = t; play(m.walk, true)
++            return true
+         }
+ 
+         fun place() {
+-            val page = launcher.workspace.currentPage
+-            plat = (plats.filter { !it.ground && it.page == page }.ifEmpty { listOf(ground) }).random()
++            placed = true; crossing = null
++            val page = homePage()
++            plat = (plats.filter { !it.ground && it.page == page }
++                .ifEmpty { plats.filter { it.page == page } }.ifEmpty { listOf(ground) }).random()
+             x = plat.l + 30 + Math.random().toFloat() * max(1f, plat.r - plat.l - 60); y = plat.top
+             state = IDLE
+             freeSpot(plat, x)?.let { x = it }
+@@ -723,8 +811,11 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+                 state = SIT; start = now; sitFor = 6000 + (Math.random() * 8000).toLong(); face = 0f
+                 x = x.coerceIn(plat.l + mg, max(plat.l + mg, plat.r - mg)); play(m.idle, true); return
+             }
++            if (walk && travel && stay && plat.ground && Math.random() < .15 && crossPage()) return
+             if (walk && r < .55) {
+-                val near = plats.filter { it != plat && it.page == plat.page }.mapNotNull { p ->
++                // 1.1.1: an edge on the page beside hers too, if it is close enough to jump over
++                val far = if (travel && stay) 1 else 0
++                val near = plats.filter { it != plat && abs(it.page - plat.page) <= far }.mapNotNull { p ->
+                     val t = freeSpot(p, x + ((Math.random() - .5) * 120).toFloat()) ?: return@mapNotNull null
+                     Triple(p, t, hypot(t - x, (p.top - y) * 1.3f))
+                 // only an edge she can reach: up to 1.5 of her heights up or down, 180 dp sideways (0.9 test: she
+@@ -750,7 +841,7 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+             until = now + 4000
+         }
+ 
+-        fun fallFrom(px: Float, py: Float) { plat = landing(px, py); x = px.coerceIn(plat.l + margin(), max(plat.l + margin(), plat.r - margin())); y = py; state = DROP; vy = 0f; play(m.idle, true) }
++        fun fallFrom(px: Float, py: Float, page: Int? = null) { crossing = null; plat = landing(px, py, page); x = px.coerceIn(plat.l + margin(), max(plat.l + margin(), plat.r - margin())); y = py; state = DROP; vy = 0f; play(m.idle, true) }
+ 
+         fun pickUp() {
+             state = HELD; face = 0f; play(if (m.pick >= 0) m.pick else m.idle, true); fx.emote(index, Fx.WOW); wake()
+@@ -827,6 +918,18 @@ class BlueOSChibiLayer(private val launcher: Launcher, private val dragLayer: Dr
+         }
+ 
+         fun update(dt: Float, now: Long) {
++            crossing?.let { c ->
++                // she lives where she is now: past the middle between the pages it's the next one
++                val to = plats.firstOrNull { it == c }
++                if (to != null && plat != to && (if (to.l > plat.l) x > (plat.r + to.l) / 2 else x < (plat.l + to.r) / 2)) plat = to
++                if (state != WALK || to == null) {                      // stopped on the way (a tap, picked up, thrown)
++                    crossing = null
++                    if (state != HELD && state !in FLYING) {
++                        x = x.coerceIn(plat.l + margin(), max(plat.l + margin(), plat.r - margin()))
++                        if (state == WALK) idle(now)
++                    }
++                }
++            }
+             if (toss && onScreen && state != HELD && state != THROWN && !patOn && !pinned) {
+                 val ax = org.blueos.arona.BlueOSMotion.linX; val ay = org.blueos.arona.BlueOSMotion.linY
+                 if (hypot(ax, ay) > TOSS_G) throwBy(ax, ay)
+diff --git a/src/com/android/launcher3/blueos/BlueOSChibiPreviewOverlay.kt b/src/com/android/launcher3/blueos/BlueOSChibiPreviewOverlay.kt
+index 1061703..2a84585 100644
+--- a/src/com/android/launcher3/blueos/BlueOSChibiPreviewOverlay.kt
++++ b/src/com/android/launcher3/blueos/BlueOSChibiPreviewOverlay.kt
+@@ -295,7 +295,7 @@ class BlueOSChibiPreviewOverlay(private val context: Context) {
+         val cr = context.contentResolver
+         if (!BlueOSSettings.on(cr, BlueOSSettings.CHIBI_ON)) return
+ 
+-        val shownFiles = BlueOSMedia.chibisShown(Settings.Secure.getString(cr, BlueOSSettings.CHIBI_SHOWN))
++        val shownFiles = BlueOSMedia.chibisNow(cr)
+         if (shownFiles.isEmpty()) return
+ 
+         sizeDp = BlueOSSettings.int(cr, BlueOSSettings.CHIBI_SIZE).coerceIn(80, 170).toFloat()
+diff --git a/src/com/android/launcher3/blueos/BlueOSWeatherWidget.kt b/src/com/android/launcher3/blueos/BlueOSWeatherWidget.kt
+index fa4fc7b..aad32e7 100644
+--- a/src/com/android/launcher3/blueos/BlueOSWeatherWidget.kt
++++ b/src/com/android/launcher3/blueos/BlueOSWeatherWidget.kt
+@@ -226,8 +226,48 @@ class BlueOSWeatherWidgetView(context: Context) : LauncherAppWidgetHostView(cont
+     private val emptyHint = wrapped()
+     /** «Живые виджеты» and «Инерция» together; read in [bind] (0.8: not twice a frame from Settings). */
+     private var inertia = false
++    private val power = context.getSystemService(android.os.PowerManager::class.java)
+     private var unobserve: (() -> Unit)? = null
+     private var motion: (() -> Unit)? = null
++    private var running = false
++    private var aggregatedVisible = true
++    private var powerReceiverRegistered = false
++    private val powerReceiver = object : android.content.BroadcastReceiver() {
++        override fun onReceive(context: Context, intent: android.content.Intent) {
++            updateRunning()
++        }
++    }
++    private val offscreenRetry = Runnable {
++        if (running) Choreographer.getInstance().postFrameCallback(this)
++    }
++
++    private fun isPresented(): Boolean =
++        isAttachedToWindow && isShown && aggregatedVisible && windowVisibility == View.VISIBLE &&
++            hasWindowFocus() && power?.isInteractive != false
++
++    private fun updateRunning(detaching: Boolean = false) {
++        val want = !detaching && isPresented() && inertia
++        if (want == running) {
++            if (!inertia || detaching) {
++                icon.translationX = 0f
++                icon.translationY = 0f
++            }
++            return
++        }
++        running = want
++        removeCallbacks(offscreenRetry)
++        if (want) {
++            if (motion == null) motion = BlueOSMotion.acquire(context)
++            Choreographer.getInstance().postFrameCallback(this)
++        } else {
++            Choreographer.getInstance().removeFrameCallback(this)
++            motion?.invoke(); motion = null
++            if (!inertia || detaching) {
++                icon.translationX = 0f
++                icon.translationY = 0f
++            }
++        }
++    }
+ 
+     private fun small() = TextView(context).apply {
+         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+@@ -296,6 +336,7 @@ class BlueOSWeatherWidgetView(context: Context) : LauncherAppWidgetHostView(cont
+     private fun bind() {
+         // the blur needs the window: until attached, a plain card
+         card.background = BlueOSMaterial.background(this, K.int(cr, K.WIDGET_MATERIAL)) ?: BlueOSMaterial.background(card, 2)
++        card.invalidateOutline()                                // «Скругление виджетов»
+         val onS = BlueOSColors.onSurface(context)
+         val variant = BlueOSColors.onSurfaceVariant(context)
+         // one accent, like «Дата»: the big value
+@@ -304,6 +345,7 @@ class BlueOSWeatherWidgetView(context: Context) : LauncherAppWidgetHostView(cont
+         icon.color = variant
+         icon.live = K.on(cr, K.LIVE_WIDGETS) && K.on(cr, K.WEATHER_LIVE)
+         inertia = K.on(cr, K.LIVE_WIDGETS) && K.on(cr, K.HOME_INERTIA)
++        updateRunning()
+         val w = Weather.read(cr)
+         if (w == null) {
+             // 0.8.1: what's wrong and what to do
+@@ -341,24 +383,59 @@ class BlueOSWeatherWidgetView(context: Context) : LauncherAppWidgetHostView(cont
+ 
+     override fun onAttachedToWindow() {
+         super.onAttachedToWindow()
+-        bind()
++        if (!powerReceiverRegistered) {
++            val filter = android.content.IntentFilter().apply {
++                addAction(android.content.Intent.ACTION_SCREEN_ON)
++                addAction(android.content.Intent.ACTION_SCREEN_OFF)
++            }
++            context.registerReceiver(powerReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
++            powerReceiverRegistered = true
++        }
+         unobserve = K.observe(context, listOf(K.WEATHER, K.WEATHER_F, K.WEATHER_LIVE, K.LIVE_WIDGETS, K.WIDGET_MATERIAL,
+-            K.WIDGET_BLUR, "blueos_widget_transparency", K.HOME_INERTIA) + K.WIDGET_COLOR_ALL_KEYS) { bind() }
+-        motion = BlueOSMotion.acquire(context)
+-        Choreographer.getInstance().postFrameCallback(this)
++            K.WIDGET_BLUR, K.WIDGET_RADIUS, "blueos_widget_transparency", K.HOME_INERTIA) + K.WIDGET_COLOR_ALL_KEYS) { bind() }
++        bind()
++        updateRunning()
+     }
+ 
+     override fun onDetachedFromWindow() {
+         super.onDetachedFromWindow()
+         unobserve?.invoke(); unobserve = null
+-        motion?.invoke(); motion = null
+-        Choreographer.getInstance().removeFrameCallback(this)
++        if (powerReceiverRegistered) {
++            runCatching { context.unregisterReceiver(powerReceiver) }
++            powerReceiverRegistered = false
++        }
++        updateRunning(detaching = true)
++    }
++
++    override fun onWindowVisibilityChanged(visibility: Int) {
++        super.onWindowVisibilityChanged(visibility)
++        updateRunning()
++    }
++
++    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
++        super.onWindowFocusChanged(hasWindowFocus)
++        updateRunning()
++    }
++
++    override fun onVisibilityAggregated(isVisible: Boolean) {
++        super.onVisibilityAggregated(isVisible)
++        aggregatedVisible = isVisible
++        updateRunning()
+     }
+ 
+     // inertia: the live icon lags behind the phone's motion and springs back
+     override fun doFrame(frameTimeNanos: Long) {
+-        if (motion == null) return
+-        if (BlueOSOnScreen.visible(this) && BlueOSOnScreen.idleFrame(frameTimeNanos)) {
++        if (!running) return
++        if (!BlueOSOnScreen.visible(this)) {
++            if (isPresented()) {
++                removeCallbacks(offscreenRetry)
++                postDelayed(offscreenRetry, 120L)
++            } else {
++                updateRunning()
++            }
++            return
++        }
++        if (BlueOSOnScreen.idleFrame(frameTimeNanos)) {
+             val on = inertia
+             BlueOSOnScreen.nudge(icon, if (on) BlueOSMotion.jigX * 0.8f * dp else 0f, if (on) BlueOSMotion.jigY * 0.8f * dp else 0f)
+         }
+diff --git a/src/com/android/launcher3/blueos/BlueOSWidgetDecorator.kt b/src/com/android/launcher3/blueos/BlueOSWidgetDecorator.kt
+index 1e04f60..708b300 100644
+--- a/src/com/android/launcher3/blueos/BlueOSWidgetDecorator.kt
++++ b/src/com/android/launcher3/blueos/BlueOSWidgetDecorator.kt
+@@ -84,6 +84,80 @@ object BlueOSWidgetPreview {
+     }
+ }
+ 
++/**
++ * 1.1.1: what BlueOS's own widgets show right now, for the widget picker. Each one is really added for a moment to a
++ * host of its own (not to the home screen), its app fills it exactly as it would there, and it is removed at once.
++ * So a preview is never made up: no music = the widget's real «nothing plays».
++ */
++object BlueOSLivePreviews {
++    /** The home screen is 1024, the search bar 1025. */
++    private const val HOST_ID = 1026
++    /** An app that has to be started first needs a moment; after this the picker shows the plain layout. */
++    private const val WAIT_MS = 3000L
++    /** The picker asks for the previews one by one: they come from one round. */
++    private const val KEEP_MS = 8000L
++    private val packages = listOf("com.android.systemui", "com.android.deskclock", "org.lineageos.etar", "org.lineageos.glimpse")
++
++    private class Round(val started: Long,
++        val views: Map<android.content.ComponentName, java.util.concurrent.CompletableFuture<android.widget.RemoteViews>>)
++    private var round: Round? = null
++
++    private fun ours(info: android.appwidget.AppWidgetProviderInfo) =
++        info.provider.packageName in packages && ".BlueOS" in info.provider.className &&
++            info.profile == android.os.Process.myUserHandle()
++
++    /** The widget's current views, or null (not ours, or it didn't answer). Waits: never on the main thread. */
++    @JvmStatic
++    fun load(context: Context, info: android.appwidget.AppWidgetProviderInfo): android.widget.RemoteViews? {
++        if (!ours(info) || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return null
++        return try {
++            val r = synchronized(this) {
++                round?.takeIf { SystemClock.uptimeMillis() - it.started < KEEP_MS } ?: start(context.applicationContext).also { round = it }
++            }
++            val left = (r.started + WAIT_MS - SystemClock.uptimeMillis()).coerceAtLeast(0L)
++            r.views[info.provider]?.get(left, java.util.concurrent.TimeUnit.MILLISECONDS)
++        } catch (e: java.util.concurrent.TimeoutException) {
++            null
++        } catch (e: Exception) {
++            android.util.Log.w("BlueOSWidgetPreview", "live preview failed: ${info.provider}", e)
++            null
++        }
++    }
++
++    /** Never shown: only passes on what the widget's app sends. */
++    private class Catcher(c: Context, val onViews: (android.widget.RemoteViews) -> Unit) : AppWidgetHostView(c) {
++        override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) { remoteViews?.let(onViews) }
++    }
++
++    private fun start(c: Context): Round {
++        val views = HashMap<android.content.ComponentName, java.util.concurrent.CompletableFuture<android.widget.RemoteViews>>()
++        val ids = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.CompletableFuture<android.widget.RemoteViews>>()
++        val host = object : android.appwidget.AppWidgetHost(c, HOST_ID) {
++            override fun onCreateView(context: Context, id: Int, info: android.appwidget.AppWidgetProviderInfo?): AppWidgetHostView =
++                Catcher(context) { rv ->
++                    if (ids.remove(id)?.complete(rv) == true) deleteAppWidgetId(id)
++                }
++        }
++        host.deleteHost()                                   // the launcher was killed in the middle of the last round
++        host.startListening()
++        val started = SystemClock.uptimeMillis()
++        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
++            try { host.stopListening(); host.deleteHost() } catch (e: Exception) { android.util.Log.w("BlueOSWidgetPreview", "cleanup", e) }
++        }, WAIT_MS + 500)
++        val wm = android.appwidget.AppWidgetManager.getInstance(c)
++        for (p in packages) for (info in wm.getInstalledProvidersForPackage(p, android.os.Process.myUserHandle())) {
++            if (!ours(info)) continue
++            val id = host.allocateAppWidgetId()
++            if (!wm.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)) { host.deleteAppWidgetId(id); continue }
++            val f = java.util.concurrent.CompletableFuture<android.widget.RemoteViews>()
++            views[info.provider] = f
++            ids[id] = f
++            host.createView(c, id, info)
++        }
++        return Round(started, views)
++    }
++}
++
+ object BlueOSColors {
+     fun dark(c: Context) = BlueOSColorRoles.isDark()
+     fun card(c: Context) = BlueOSColorRoles.widgetSurfaceBase(c, dark(c))
+@@ -102,7 +176,17 @@ object BlueOSColors {
+     /** The card's image alpha exactly as the widget providers set it (BlueOSWidgetStyle.cardAlpha). */
+     fun cardAlpha(c: Context) =
+         (255 * (100 - K.int(c.contentResolver, K.WIDGET_TRANSPARENCY).coerceIn(0, 100)) + 50) / 100
+-    fun radius(c: Context) = c.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
++    fun systemRadius(c: Context) = c.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
++    /** «Скругление виджетов» (1.1.1), px; untouched = the system's own radius. */
++    @JvmStatic
++    fun radius(c: Context): Float {
++        val v = K.int(c.contentResolver, K.WIDGET_RADIUS)
++        return if (v == K.default(K.WIDGET_RADIUS)) systemRadius(c)
++            else v.coerceIn(0, 48) * c.resources.displayMetrics.density
++    }
++    /** «Скругление строки» of the search bar (1.1.1), 0…1 of half its height; untouched = 1, round ends as before. */
++    @JvmStatic
++    fun qsbRound(c: Context): Float = K.int(c.contentResolver, K.QSB_ROUND).coerceIn(0, 100) / 100f
+ }
+ 
+ /**
+@@ -145,6 +229,18 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+     private var running = false
+     private var motion: (() -> Unit)? = null
+     private var unobserve: (() -> Unit)? = null
++    private var screenReceiverRegistered = false
++    private val screenReceiver = object : android.content.BroadcastReceiver() {
++        override fun onReceive(context: Context, intent: android.content.Intent) {
++            updateRunning()
++        }
++    }
++    private val offscreenRetry = Runnable {
++        if (running) {
++            last = 0L
++            Choreographer.getInstance().postFrameCallback(this)
++        }
++    }
+     private var t = 0f
+     private var last = 0L
+ 
+@@ -177,7 +273,9 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+     private var cacheAt = 0L
+     private var onS = 0
+     private var accent = 0
++    private var still = false
+     private var corner = 0f
++    private var knownRadius = BlueOSColors.radius(ctx)
+     private var gleam = 0
+     private var shineTo = 0
+     private val power = ctx.getSystemService(PowerManager::class.java)
+@@ -230,6 +328,7 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+     private var qsbBlur = 0
+     private var qsbOpacity = 0f
+     private var qsbDark = false
++    private var qsbRound = 1f
+     private class GlareCache(var cx: Float, var cy: Float, var rad: Float, var color: Int, var shader: RadialGradient)
+     private val glareCaches = HashMap<View, GlareCache>()
+ 
+@@ -248,10 +347,11 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+             qsbBlur = K.int(cr, K.WIDGET_BLUR)
+             qsbOpacity = BlueOSColors.cardOpacity(ctx)
+             qsbDark = dark
++            qsbRound = BlueOSColors.qsbRound(ctx)
+         }
+-        val sig = "$qsbMat|$qsbBlur|$qsbOpacity|$qsbDark|${colorSig()}|${root.width}x${root.height}"
++        val sig = "$qsbMat|$qsbBlur|$qsbOpacity|$qsbDark|$qsbRound|${colorSig()}|${root.width}x${root.height}"
+         if (sig == qsbSignature && root.background != null) return
+-        val bg = BlueOSMaterial.background(root, qsbMat, root.height / 2f) ?: return    // the window isn't there yet
++        val bg = BlueOSMaterial.background(root, qsbMat, root.height / 2f * qsbRound) ?: return    // the window isn't there yet
+         root.background = bg
+         qsbSignature = sig
+     }
+@@ -285,6 +385,17 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         !(K.on(cr, K.LIVE_SAVER) && ctx.getSystemService(PowerManager::class.java).isPowerSaveMode)
+ 
+     /** After every RemoteViews apply: find our views again and apply the material. */
++    /** 1.1.1: only the look (card, colours, corners), still and without the blur: a preview in the widget picker. */
++    fun dressPreview() {
++        if (!isOurs) return
++        still = true
++        cards = findAll("blueos_widget_bg")
++        halo = find("blueos_halo")
++        roundCorners()
++        applyMaterial()
++        applyWidgetColors()
++    }
++
+     fun onUpdated() {
+         if (!isOurs) return
+         deskClock = pkg == "com.android.deskclock"
+@@ -297,6 +408,7 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         note = find("blueos_media_placeholder")
+         art = find("blueos_media_art")
+         toggles = listOf("blueos_toggle_flashlight", "blueos_toggle_dnd", "blueos_toggle_rotate", "blueos_toggle_dark", "blueos_toggle_saver").mapNotNull { find<View>(it) }
++        roundCorners()
+         applyMaterial()
+         applyWidgetColors()
+         attachWeatherIcons()
+@@ -405,6 +517,30 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         }
+     }
+ 
++    // 1.1.1 «Скругление виджетов»: the drawables that got our radius (weak: a widget update brings new ones)
++    private val roundedBg = java.util.WeakHashMap<View, Drawable>()
++    private val roundedSrc = java.util.WeakHashMap<View, Drawable>()
++
++    /** The card's shape and the outline that clips the widget come from its app with the system radius: give them ours. */
++    private fun roundCorners() {
++        val sys = BlueOSColors.systemRadius(ctx)
++        val r = BlueOSColors.radius(ctx)
++        fun fix(v: View, d: Drawable?, done: java.util.WeakHashMap<View, Drawable>) {
++            val g = d as? android.graphics.drawable.GradientDrawable ?: return
++            if (done[v] !== g && kotlin.math.abs(g.cornerRadius - sys) > 0.5f) return      // some other shape
++            if (kotlin.math.abs(g.cornerRadius - r) < 0.1f) return
++            (g.mutate() as android.graphics.drawable.GradientDrawable).cornerRadius = r
++            done[v] = g
++            v.invalidateOutline()
++        }
++        fun walk(v: View) {
++            if (v.clipToOutline && (v.id == android.R.id.background || pkg == "org.lineageos.glimpse")) fix(v, v.background, roundedBg)
++            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
++        }
++        for (i in 0 until host.childCount) walk(host.getChildAt(i))
++        for (c in cards) if (c is ImageView) fix(c, c.drawable, roundedSrc)
++    }
++
+     /** What the cards were last dressed for; a card without this tag (new views, a reapply) gets dressed again. */
+     private var signature = ""
+     private var lastColorSig = ""
+@@ -422,13 +558,15 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         val m = K.int(cr, K.WIDGET_MATERIAL)
+         val customBg = K.int(cr, K.COLOR_WIDGET_BG) != BlueOSColorRoles.WIDGET_BG_AUTO
+         val cs = colorSig()
+-        signature = "$m|${K.int(cr, K.WIDGET_BLUR)}|${BlueOSColors.cardOpacity(ctx)}|${BlueOSColors.dark(ctx)}|$cs"
++        signature = "$m|${K.int(cr, K.WIDGET_BLUR)}|${BlueOSColors.cardOpacity(ctx)}|${BlueOSColors.dark(ctx)}|${BlueOSColors.radius(ctx)}|$cs"
+         for (card in cards) {
+             val iv = card as? ImageView ?: continue
+             if (iv.getTag(TAG_ORIGINAL) == null) iv.setTag(TAG_ORIGINAL, iv.background ?: NO_BG)
+             val original = iv.getTag(TAG_ORIGINAL) as? Drawable
++            if (still && m == 0 && !customBg) continue              // the widget's own card, as its app set it
+             // matte without custom bg = widget's own card shape + blur; otherwise unified BlueOSMaterial surface
+-            val bg = if (m == 0 && !customBg) BlueOSMaterial.withBlur(host, original, BlueOSMaterial.blurRadius(ctx, 0))
++            val bg = if (still) BlueOSWidgetPreview.card(ctx)
++                     else if (m == 0 && !customBg) BlueOSMaterial.withBlur(host, original, BlueOSMaterial.blurRadius(ctx, 0))
+                      else BlueOSMaterial.background(host, m)
+             if (bg == null) { iv.setTag(TAG_APPLIED, null); continue }     // window not there yet: the pre-draw retries
+             if (m == 0 && !customBg) {
+@@ -676,42 +814,85 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         attached = on
+         if (on && unobserve == null) {
+             unobserve = K.observe(ctx, listOf(K.LIVE_WIDGETS, K.LIVE_SAVER, K.WIDGET_MATERIAL, K.WIDGET_BLUR, K.WEATHER,
+-                K.WEATHER_LIVE, "blueos_widget_transparency") + K.WIDGET_COLOR_ALL_KEYS) {
++                K.WEATHER_LIVE, K.WIDGET_RADIUS, K.QSB_ROUND, "blueos_widget_transparency") + K.WIDGET_COLOR_ALL_KEYS) {
+                 cacheAt = 0L
++                val r = BlueOSColors.radius(ctx)
++                if (r != knownRadius) { knownRadius = r; host.requestLayout() }     // any app's widget: its forced corners
+                 if (isOurs) onUpdated()
+-                if (isQsb) { qsbSignature = ""; host.invalidate() }
++                if (isQsb) {
++                    if (BlueOSColors.qsbRound(ctx) != qsbRound) host.requestLayout()       // its forced corners too
++                    qsbSignature = ""
++                    host.invalidate()
++                }
+             }
+             host.viewTreeObserver.addOnPreDrawListener(preDraw)
++            if (!screenReceiverRegistered) {
++                val filter = android.content.IntentFilter().apply {
++                    addAction(android.content.Intent.ACTION_SCREEN_ON)
++                    addAction(android.content.Intent.ACTION_SCREEN_OFF)
++                }
++                ctx.registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
++                screenReceiverRegistered = true
++            }
+             if (isOurs) onUpdated()                             // the blur needed the window
+         } else if (!on) {
+             unobserve?.invoke(); unobserve = null
+             host.viewTreeObserver.removeOnPreDrawListener(preDraw)
++            if (screenReceiverRegistered) {
++                runCatching { ctx.unregisterReceiver(screenReceiver) }
++                screenReceiverRegistered = false
++            }
+         }
+         updateRunning()
+     }
+ 
++    fun onWindowStateChanged() = updateRunning()
++
+     private fun updateRunning() {
+-        val want = attached && isOurs && live()
+-        if (want == running) return
++        val liveNow = live()
++        val presented = attached && host.isShown && host.windowVisibility == View.VISIBLE &&
++            host.hasWindowFocus() && power?.isInteractive != false
++        val want = isOurs && liveNow && presented
++        if (want == running) {
++            if (!liveNow && !want) resetLiveVisuals()
++            return
++        }
+         running = want
+         if (want) {
++            host.removeCallbacks(offscreenRetry)
+             last = 0L
+             Choreographer.getInstance().postFrameCallback(this)
+             if (motion == null) motion = BlueOSMotion.acquire(ctx, this)
+         } else {
++            host.removeCallbacks(offscreenRetry)
+             Choreographer.getInstance().removeFrameCallback(this)
+             motion?.invoke(); motion = null
+-            halo?.apply { rotation = 0f; translationX = 0f; translationY = 0f; alpha = 1f }
+-            haloRot = Float.NaN
+-            greeting?.paint?.shader = null; day?.paint?.shader = null
+-            greeting?.invalidate(); day?.invalidate()
+-            weatherIcons.forEach { (_, w) -> w.translationX = 0f; w.translationY = 0f }
+-            host.invalidate()
++            if (!liveNow) resetLiveVisuals()
+         }
+     }
+ 
++    private fun resetLiveVisuals() {
++        if (haloRot.isNaN() && greeting?.paint?.shader == null && day?.paint?.shader == null) return
++        halo?.apply { rotation = 0f; translationX = 0f; translationY = 0f; alpha = 1f }
++        haloRot = Float.NaN
++        greeting?.paint?.shader = null; day?.paint?.shader = null
++        greeting?.invalidate(); day?.invalidate()
++        weatherIcons.forEach { (_, w) -> w.translationX = 0f; w.translationY = 0f }
++        host.invalidate()
++    }
++
+     override fun doFrame(frameTimeNanos: Long) {
+         if (!running) return
++        if (!BlueOSOnScreen.visible(host) || power?.isInteractive == false) {
++            if (power?.isInteractive != false && host.windowVisibility == View.VISIBLE && host.hasWindowFocus()) {
++                last = 0L
++                host.removeCallbacks(offscreenRetry)
++                host.postDelayed(offscreenRetry, 120L)
++            } else {
++                updateRunning()
++            }
++            return
++        }
+         val burst = kotlin.math.abs(haloSwingV) > 1f || blackoutT >= 0f || sparkleT >= 0f
+         if (!burst && last != 0L && !BlueOSOnScreen.idleFrame(frameTimeNanos)) {
+             Choreographer.getInstance().postFrameCallback(this)
+@@ -721,8 +902,7 @@ class BlueOSWidgetDecorator(private val host: AppWidgetHostView) : Choreographer
+         val dt = if (last == 0L) 0f else ((frameTimeNanos - last) / 1e9f).coerceIn(0f, 0.1f)
+         last = frameTimeNanos
+         t += dt
+-        // 0.8: on the screen, not just «shown» — a widget on another page kept drawing (and so did the page in view)
+-        if (BlueOSOnScreen.visible(host) && power.isInteractive) step(dt)
++        step(dt)
+         Choreographer.getInstance().postFrameCallback(this)
+     }
+ 
+diff --git a/src/com/android/launcher3/qsb/OseWidgetOptionsProvider.kt b/src/com/android/launcher3/qsb/OseWidgetOptionsProvider.kt
+index 0e1902f..5cae8ec 100644
+--- a/src/com/android/launcher3/qsb/OseWidgetOptionsProvider.kt
++++ b/src/com/android/launcher3/qsb/OseWidgetOptionsProvider.kt
+@@ -16,15 +16,25 @@
+ 
+ package com.android.launcher3.qsb
+ 
++import android.app.AlertDialog
+ import android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE
++import android.provider.Settings
+ import android.util.Log
++import android.widget.LinearLayout
++import android.widget.SeekBar
++import android.widget.TextView
++import com.android.launcher3.AbstractFloatingView
+ import com.android.launcher3.BaseActivity
+ import com.android.launcher3.R
++import com.android.launcher3.blueos.BlueOSColors
+ import com.android.launcher3.logging.StatsLogManager
+ import com.android.launcher3.popup.PopupCategory
+ import com.android.launcher3.popup.PopupData
+ import com.android.launcher3.views.ActivityContext
++import java.text.NumberFormat
+ import javax.inject.Inject
++import kotlin.math.roundToInt
++import org.blueos.arona.BlueOSSettings
+ 
+ /** Provides option items when QSB is long pressed. */
+ open class OseWidgetOptionsProvider
+@@ -34,20 +44,87 @@ constructor(
+     private val activityContext: ActivityContext,
+ ) {
+ 
+-    open fun getOptionItems(): List<PopupData> {
+-        if (appWidgetSupportsReconfigure() && activityContext is BaseActivity) {
+-            val widgetSettingsItem =
+-                PopupData(
+-                    iconResId = R.drawable.ic_setting,
+-                    labelResId = R.string.gadget_setup_text,
+-                    category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
+-                    eventId = StatsLogManager.LauncherEvent.LAUNCHER_QSB_WIDGET_SETTINGS_TAP,
+-                ) { activityContext, _, _ ->
+-                    oseWidgetManager.startConfigActivity(activityContext as BaseActivity)
++    /** BlueOS 1.1.1: one item for everything; Google's own screen (it has no corners) is opened from the panel. */
++    open fun getOptionItems(): List<PopupData> =
++        listOf(
++            PopupData(
++                iconResId = R.drawable.ic_setting,
++                labelResId = R.string.gadget_setup_text,
++                category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
++                eventId = StatsLogManager.LauncherEvent.LAUNCHER_QSB_WIDGET_SETTINGS_TAP,
++            ) { activityContext, _, _ ->
++                AbstractFloatingView.closeAllOpenViews(activityContext)
++                showSettings(activityContext)
++            }
++        )
++
++    /** The panel hardly dims the screen: the bar changes while the slider moves. */
++    private fun showSettings(ac: ActivityContext) {
++        val dialog = AlertDialog.Builder(ac.asContext())
++        val c = dialog.context // the window's own text colours, not the home screen's
++        val dp = c.resources.displayMetrics.density
++        val percent = NumberFormat.getPercentInstance()
++        val now = (BlueOSColors.qsbRound(c) * STEPS).roundToInt()
++        val value = TextView(c).apply {
++            textSize = 14f
++            text = percent.format(now / STEPS.toDouble())
++        }
++        val name = TextView(c).apply {
++            textSize = 16f
++            setText(R.string.blueos_qsb_round)
++        }
++        val bar = SeekBar(c).apply {
++            max = STEPS
++            progress = now
++            contentDescription = name.text
++            setOnSeekBarChangeListener(
++                object : SeekBar.OnSeekBarChangeListener {
++                    override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
++                        value.text = percent.format(p / STEPS.toDouble())
++                        if (fromUser)
++                            Settings.Secure.putInt(
++                                c.contentResolver,
++                                BlueOSSettings.QSB_ROUND,
++                                p * 100 / STEPS,
++                            )
++                    }
++
++                    override fun onStartTrackingTouch(s: SeekBar) {}
++
++                    override fun onStopTrackingTouch(s: SeekBar) {}
+                 }
+-            return listOf(widgetSettingsItem)
++            )
++        }
++        val pad = (24 * dp).toInt()
++        val content =
++            LinearLayout(c).apply {
++                orientation = LinearLayout.VERTICAL
++                setPadding(pad, (12 * dp).toInt(), pad, (4 * dp).toInt())
++                addView(
++                    LinearLayout(c).apply {
++                        addView(name, LinearLayout.LayoutParams(0, -2, 1f))
++                        addView(value)
++                    }
++                )
++                addView(
++                    bar,
++                    LinearLayout.LayoutParams(-1, (48 * dp).toInt()).apply {
++                        // the slider's own side paddings: its line starts under the text
++                        marginStart = -bar.paddingStart / 2
++                        marginEnd = -bar.paddingEnd / 2
++                    },
++                )
++            }
++        dialog
++            .setTitle(R.string.gadget_setup_text)
++            .setView(content)
++            .setPositiveButton(android.R.string.ok, null)
++        if (appWidgetSupportsReconfigure() && ac is BaseActivity) {
++            dialog.setNeutralButton(R.string.blueos_qsb_google) { _, _ ->
++                oseWidgetManager.startConfigActivity(ac)
++            }
+         }
+-        return emptyList()
++        dialog.show().window?.setDimAmount(0.15f)
+     }
+ 
+     /**
+@@ -74,6 +151,7 @@ constructor(
+     }
+ 
+     companion object {
++        private const val STEPS = 20 // of 5 %
+         private const val TAG = "SearchWidgetOptionsProvider"
+         private const val DEBUG = false
+     }
+diff --git a/src/com/android/launcher3/qsb/OseWidgetView.kt b/src/com/android/launcher3/qsb/OseWidgetView.kt
+index fd30810..1600d1b 100644
+--- a/src/com/android/launcher3/qsb/OseWidgetView.kt
++++ b/src/com/android/launcher3/qsb/OseWidgetView.kt
+@@ -34,6 +34,7 @@ import com.android.launcher3.BubbleTextView
+ import com.android.launcher3.LauncherSettings.Favorites
+ import com.android.launcher3.R
+ import com.android.launcher3.allapps.AllAppsStore
++import com.android.launcher3.blueos.BlueOSColors
+ import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
+ import com.android.launcher3.model.data.AppInfo
+ import com.android.launcher3.model.data.ItemInfo
+@@ -111,6 +112,13 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+         closeActions.executeAllAndClear()
+     }
+ 
++    /** BlueOS 1.1.1 «Скругление строки»; untouched = as every widget. */
++    override fun getBlueOSCornerRadius(): Float {
++        val round = BlueOSColors.qsbRound(context)
++        return if (round >= 1f) super.getBlueOSCornerRadius()
++            else (getChildAt(0)?.height ?: height) / 2f * round
++    }
++
+     override fun shouldDelayChildPressedState(): Boolean {
+         // Delay the ripple effect on the widget view when swiping up from home screen
+         // to go to all apps.
+diff --git a/src/com/android/launcher3/widget/BaseLauncherAppWidgetHostView.java b/src/com/android/launcher3/widget/BaseLauncherAppWidgetHostView.java
+index 12a14c2..29ce871 100644
+--- a/src/com/android/launcher3/widget/BaseLauncherAppWidgetHostView.java
++++ b/src/com/android/launcher3/widget/BaseLauncherAppWidgetHostView.java
+@@ -48,7 +48,7 @@ public abstract class BaseLauncherAppWidgetHostView extends NavigableAppWidgetHo
+     protected final LayoutInflater mInflater;
+ 
+     private final Rect mEnforcedRectangle = new Rect();
+-    private final float mEnforcedCornerRadius;
++    private float mEnforcedCornerRadius;
+     private final ViewOutlineProvider mCornerRadiusEnforcementOutline = new ViewOutlineProvider() {
+         @Override
+         public void getOutline(View view, Outline outline) {
+@@ -102,8 +102,15 @@ public abstract class BaseLauncherAppWidgetHostView extends NavigableAppWidgetHo
+         mIsCornerRadiusEnforced = false;
+     }
+ 
++    /** BlueOS 1.1.1: the corners forced on the widget; the search bar has its own. */
++    protected float getBlueOSCornerRadius() {
++        return RoundedCornerEnforcement.computeEnforcedRadius(getContext());
++    }
++
+     @UiThread
+     private void enforceRoundedCorners() {
++        // BlueOS 1.1.1: the user may change it while the widget is on the screen
++        mEnforcedCornerRadius = getBlueOSCornerRadius();
+         if (mEnforcedCornerRadius <= 0) {
+             resetRoundedCorners();
+             return;
+diff --git a/src/com/android/launcher3/widget/DatabaseWidgetPreviewLoader.java b/src/com/android/launcher3/widget/DatabaseWidgetPreviewLoader.java
+index 26534e2..dced6cb 100644
+--- a/src/com/android/launcher3/widget/DatabaseWidgetPreviewLoader.java
++++ b/src/com/android/launcher3/widget/DatabaseWidgetPreviewLoader.java
+@@ -139,6 +139,15 @@ public class DatabaseWidgetPreviewLoader {
+                 android.util.Log.w("BlueOSWidgetPreview", "preview failed", e);
+             }
+         }
++        // BlueOS 1.1.1: our widgets as they really are now (the track that plays, the battery, the date), not
++        // the bare layout, which said «nothing plays» over the music
++        if (widgetInfo != null) {
++            result.remoteViews = com.android.launcher3.blueos.BlueOSLivePreviews.load(mContext, widgetInfo);
++            if (result.remoteViews != null) {
++                result.providerInfo = widgetInfo;
++                return result;
++            }
++        }
+         if (BuildCompat.isAtLeastV() && widgetInfo != null
+                 && ((widgetInfo.generatedPreviewCategories & WIDGET_CATEGORY_HOME_SCREEN) != 0)) {
+             result.remoteViews = new WidgetManagerHelper(mContext)
+diff --git a/src/com/android/launcher3/widget/LauncherAppWidgetHostView.java b/src/com/android/launcher3/widget/LauncherAppWidgetHostView.java
+index 4f5ddab..06c9d2c 100644
+--- a/src/com/android/launcher3/widget/LauncherAppWidgetHostView.java
++++ b/src/com/android/launcher3/widget/LauncherAppWidgetHostView.java
+@@ -373,6 +373,19 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
+     protected void onWindowVisibilityChanged(int visibility) {
+         super.onWindowVisibilityChanged(visibility);
+         maybeRegisterAutoAdvance();
++        mBlueOS.onWindowStateChanged();
++    }
++
++    @Override
++    public void onWindowFocusChanged(boolean hasWindowFocus) {
++        super.onWindowFocusChanged(hasWindowFocus);
++        mBlueOS.onWindowStateChanged();
++    }
++
++    @Override
++    public void onVisibilityAggregated(boolean isVisible) {
++        super.onVisibilityAggregated(isVisible);
++        mBlueOS.onWindowStateChanged();
+     }
+ 
+     private void checkIfAutoAdvance() {
+diff --git a/src/com/android/launcher3/widget/RoundedCornerEnforcement.java b/src/com/android/launcher3/widget/RoundedCornerEnforcement.java
+index a966a07..e2e4a37 100644
+--- a/src/com/android/launcher3/widget/RoundedCornerEnforcement.java
++++ b/src/com/android/launcher3/widget/RoundedCornerEnforcement.java
+@@ -18,7 +18,6 @@ package com.android.launcher3.widget;
+ 
+ import android.appwidget.AppWidgetHostView;
+ import android.content.Context;
+-import android.content.res.Resources;
+ import android.graphics.Rect;
+ import android.view.View;
+ import android.view.ViewGroup;
+@@ -93,8 +92,8 @@ public class RoundedCornerEnforcement {
+      * in the given context.
+      */
+     public static float computeEnforcedRadius(@NonNull Context context) {
+-        Resources res = context.getResources();
+-        return res.getDimension(android.R.dimen.system_app_widget_background_radius);
++        // BlueOS 1.1.1 "Widget corners"; untouched = system_app_widget_background_radius
++        return com.android.launcher3.blueos.BlueOSColors.radius(context);
+     }
+ 
+     private static List<View> findViewsWithId(View view, @IdRes int viewId) {
+diff --git a/src/com/android/launcher3/widget/custom/CustomWidgetManager.java b/src/com/android/launcher3/widget/custom/CustomWidgetManager.java
+index 6389931..724c9d8 100644
+--- a/src/com/android/launcher3/widget/custom/CustomWidgetManager.java
++++ b/src/com/android/launcher3/widget/custom/CustomWidgetManager.java
+@@ -210,6 +210,10 @@ public class CustomWidgetManager implements PluginListener<CustomWidgetPlugin> {
+ 
+         info.provider = cn;
+         info.initialLayout = 0;
++        // BlueOS: custom-widget/* providers are internal to Launcher3 and cannot be bound by
++        // SystemUI's AppWidgetManager on the lockscreen widgets hub.
++        info.widgetCategory = AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN
++                | AppWidgetProviderInfo.WIDGET_CATEGORY_NOT_KEYGUARD;
+         mInfos.add(info);
+         return info;
+     }
+diff --git a/src/com/android/launcher3/widgetpicker/repository/WidgetsRepositoryImpl.kt b/src/com/android/launcher3/widgetpicker/repository/WidgetsRepositoryImpl.kt
+index 5b156ff..85224fb 100644
+--- a/src/com/android/launcher3/widgetpicker/repository/WidgetsRepositoryImpl.kt
++++ b/src/com/android/launcher3/widgetpicker/repository/WidgetsRepositoryImpl.kt
+@@ -85,6 +85,10 @@ constructor(
+     private val _widgetItemsByPackage = MutableStateFlow<List<WidgetApp>>(emptyList())
+ 
+     override fun initialize(options: InitializationOptions) {
++        // BlueOS 1.1.1: previews of our widgets look like the widgets on the home screen
++        com.android.launcher3.widgetpicker.ui.components.WidgetPreviewHostView.dresser = { host ->
++            com.android.launcher3.blueos.BlueOSWidgetDecorator(host)::dressPreview
++        }
+         // TODO(b/419495339): Remove the model executor requirement from widgets model and replace
+         // with scope.launch
+         MODEL_EXECUTOR.execute {
+diff --git a/tests/multivalentTests/src/com/android/launcher3/qsb/OseWidgetOptionsProviderTest.kt b/tests/multivalentTests/src/com/android/launcher3/qsb/OseWidgetOptionsProviderTest.kt
+index e3ffd35..b3aae48 100644
+--- a/tests/multivalentTests/src/com/android/launcher3/qsb/OseWidgetOptionsProviderTest.kt
++++ b/tests/multivalentTests/src/com/android/launcher3/qsb/OseWidgetOptionsProviderTest.kt
+@@ -108,9 +108,9 @@ class OseWidgetOptionsProviderTest {
+     }
+ 
+     @Test
+-    fun `getOptionItems returns empty list when reconfigure is NOT supported`() {
++    fun `getOptionItems returns the settings item even when reconfigure is NOT supported`() {
+         doReturn(false).`when`(underTest).appWidgetSupportsReconfigure()
+ 
+-        assertTrue(underTest.getOptionItems().isEmpty())
++        assertTrue(underTest.getOptionItems().size == 1)
+     }
+ }

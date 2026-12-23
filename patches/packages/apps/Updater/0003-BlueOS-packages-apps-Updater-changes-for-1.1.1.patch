@@ -1,0 +1,435 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: m89wppy <106643038+m89wppy@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 23:12:12 +0100
+Subject: [PATCH 3/3] BlueOS: packages/apps/Updater changes for 1.1.1
+
+Change-Id: Iadf2e562bc6c0dc856646e9ea9386903269cab31
+---
+ .../updater/UpdatesScaffoldActivity.kt        |   2 +-
+ .../updater/deviceinfo/BlueOSCharacter.kt     | 178 ++++++++++++++----
+ .../updater/deviceinfo/UpdaterCard.kt         |   2 +-
+ .../updater/updatescheck/UpdatesCheck.kt      |   3 +-
+ app/src/main/res/values-es/blueos_strings.xml |  10 +
+ app/src/main/res/values-hi/blueos_strings.xml |  10 +
+ app/src/main/res/values-ja/blueos_strings.xml |  10 +
+ app/src/main/res/values-ko/blueos_strings.xml |  10 +
+ app/src/main/res/values-ru/blueos_strings.xml |  10 +
+ .../main/res/values-zh-rCN/blueos_strings.xml |  10 +
+ app/src/main/res/values/blueos_strings.xml    |  10 +
+ 11 files changed, 218 insertions(+), 37 deletions(-)
+
+diff --git a/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt b/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+index c86083f..fd6c584 100644
+--- a/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
++++ b/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+@@ -315,7 +315,7 @@ private fun UpdatesActionPane(
+     // BlueOS 0.9: what Arona / Plana says (and how she looks) follows the page's state
+     val mood = BlueOSMood.of(updatesCheckUiState.displayedState, updates)
+     androidx.compose.runtime.SideEffect { BlueOSUpdaterMood.mood = mood }
+-    val talking = remember { blueOSCharacterShown() }
++    val talking = blueOSCharacterShown()
+ 
+     Column(modifier = modifier) {
+         if (talking) BlueOSLine(mood = mood, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+diff --git a/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt b/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
+index 306936b..a47a060 100644
+--- a/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
++++ b/app/src/main/java/org/lineageos/updater/deviceinfo/BlueOSCharacter.kt
+@@ -5,6 +5,9 @@
+ 
+ package org.lineageos.updater.deviceinfo
+ 
++import android.os.Handler
++import android.os.Looper
++import android.view.View
+ import androidx.annotation.StringRes
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+@@ -13,9 +16,12 @@ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Surface
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.DisposableEffect
++import androidx.compose.runtime.key
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.rememberUpdatedState
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+@@ -28,6 +34,7 @@ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.viewinterop.AndroidView
+ import com.android.settingslib.spa.framework.theme.SettingsDimension
+ import org.blueos.arona.AronaReplies
++import org.blueos.arona.AronaTouch
+ import org.blueos.arona.AronaView
+ import org.blueos.arona.BlueOSSettings
+ import org.blueos.arona.Character
+@@ -37,20 +44,24 @@ import org.lineageos.updater.data.UpdateStatus
+ import org.lineageos.updater.updatescheck.UpdatesCheckState
+ 
+ /**
+- * BlueOS 0.9 (approved mockup mockups/blueos-0.9-updater.html): Arona or Plana — whoever the user chose for the lock
+- * screen — peeks out of the header and says what is going on. Her face follows the line (the lock screen's mapping,
+- * [AronaReplies.face]); no voice: this is a settings page. Without the characters' files (a public build) she isn't
+- * there and the page shows the system's own texts.
++ * The selected lock-screen character peeks out of the header and comments on the update status.
++ * The expression follows the status using [AronaReplies.face]. This is a silent settings page;
++ * when no character assets are available, the updater keeps its own text.
+  */
+-enum class BlueOSMood(@StringRes val arona: Int, @StringRes val plana: Int, val sfx: String) {
+-    CHECKING(R.string.blueos_a_checking, R.string.blueos_p_checking, "Think"),
+-    NONE(R.string.blueos_a_none, R.string.blueos_p_none, "Respond"),
+-    AVAILABLE(R.string.blueos_a_available, R.string.blueos_p_available, "Twinkle"),
+-    DOWNLOAD(R.string.blueos_a_download, R.string.blueos_p_download, "Respond"),
+-    INSTALL(R.string.blueos_a_install, R.string.blueos_p_install, "Exclaim"),
+-    READY(R.string.blueos_a_ready, R.string.blueos_p_ready, "Twinkle"),
+-    FAILED(R.string.blueos_a_failed, R.string.blueos_p_failed, "Sweat"),
+-    ERROR(R.string.blueos_a_error, R.string.blueos_p_error, "Sweat");
++enum class BlueOSMood(
++    @StringRes val arona: Int,
++    @StringRes val plana: Int,
++    @StringRes val bluechan: Int,
++    val sfx: String,
++) {
++    CHECKING(R.string.blueos_a_checking, R.string.blueos_p_checking, R.string.blueos_b_checking, "Think"),
++    NONE(R.string.blueos_a_none, R.string.blueos_p_none, R.string.blueos_b_none, "Respond"),
++    AVAILABLE(R.string.blueos_a_available, R.string.blueos_p_available, R.string.blueos_b_available, "Twinkle"),
++    DOWNLOAD(R.string.blueos_a_download, R.string.blueos_p_download, R.string.blueos_b_download, "Respond"),
++    INSTALL(R.string.blueos_a_install, R.string.blueos_p_install, R.string.blueos_b_install, "Exclaim"),
++    READY(R.string.blueos_a_ready, R.string.blueos_p_ready, R.string.blueos_b_ready, "Twinkle"),
++    FAILED(R.string.blueos_a_failed, R.string.blueos_p_failed, R.string.blueos_b_failed, "Sweat"),
++    ERROR(R.string.blueos_a_error, R.string.blueos_p_error, R.string.blueos_b_error, "Sweat");
+ 
+     companion object {
+         /** What the page is about now: the busiest update first, then the check itself. */
+@@ -75,41 +86,140 @@ enum class BlueOSMood(@StringRes val arona: Int, @StringRes val plana: Int, val
+ /** The page's current mood, set by the action pane, read by her view in the header. */
+ object BlueOSUpdaterMood {
+     var mood by mutableStateOf(BlueOSMood.NONE)
++    var touchReply by mutableStateOf<String?>(null)
++        private set
++    private val handler = Handler(Looper.getMainLooper())
++    private var replyOwner: Any? = null
++    private var pendingClear: Runnable? = null
++
++    fun showTouchReply(owner: Any, text: String, duration: Long) {
++        if (text.isBlank()) return
++        pendingClear?.let { handler.removeCallbacks(it) }
++        replyOwner = owner
++        touchReply = text
++        pendingClear = Runnable { clearTouchReply(owner) }.also {
++            handler.postDelayed(it, duration)
++        }
++    }
++
++    fun clearTouchReply(owner: Any) {
++        if (replyOwner !== owner) return
++        pendingClear?.let { handler.removeCallbacks(it) }
++        pendingClear = null
++        replyOwner = null
++        touchReply = null
++    }
+ }
+ 
+ /** Whether a character's files are on this phone (she is shown at all). */
+-fun blueOSCharacterShown(): Boolean = Character.anyAvailable
++@Composable
++fun blueOSCharacterShown(): Boolean = selectedCharacter().available
+ 
+-/** Her upper body, alive (idle, blinking); the face follows [BlueOSUpdaterMood]. */
+ @Composable
+-fun BlueOSCharacter(modifier: Modifier = Modifier) {
++private fun selectedCharacter(): Character {
+     val context = LocalContext.current
+-    val who = remember { Character.current(context.contentResolver) }
++    val resolver = context.contentResolver
++    var who by remember(resolver) { mutableStateOf(Character.current(resolver)) }
++    DisposableEffect(context) {
++        val unregister = BlueOSSettings.observe(context, listOf(BlueOSSettings.CHARACTER)) {
++            who = Character.current(resolver)
++        }
++        who = Character.current(resolver)
++        onDispose { unregister() }
++    }
++    return who
++}
++
++/** Their upper body, alive (idle, blinking); the face follows [BlueOSUpdaterMood]. */
++@Composable
++fun BlueOSCharacter(modifier: Modifier = Modifier) {
++    val who = selectedCharacter()
+     val mood = BlueOSUpdaterMood.mood
+-    AndroidView(
+-        factory = { ctx ->
+-            AronaView(ctx, warmUpVoices = false).apply {
+-                viewport = Character.ARONA.upperBody                    // keeps the upper body for Plana too
+-                character = who
+-            }
+-        },
+-        update = { view ->
+-            val line = AronaReplies.Line(null, mood.sfx, "", "", "", "")
+-            view.face(AronaReplies.face(AronaReplies.Kind.TAP, line, who), 600_000L)
+-        },
+-        modifier = modifier,
+-    )
++    val expression = remember(who, mood) {
++        val line = AronaReplies.Line(null, mood.sfx, "", "", "", "")
++        AronaReplies.face(AronaReplies.Kind.TAP, line, who)
++    }
++    val latestExpression = rememberUpdatedState(expression)
++    val speaking = BlueOSUpdaterMood.touchReply != null
++    val tapDescription = if (who == Character.BLUECHAN) stringResource(R.string.blueos_bluechan_tap) else null
++    key(who) {
++        val owner = remember { Any() }
++        // Do not restart the Spine expression or stack delayed callbacks on recomposition.
++        val applied = remember { arrayOfNulls<String>(1) }
++        AndroidView(
++            factory = { ctx ->
++                AronaView(ctx, warmUpVoices = false).apply {
++                    character = who
++                    // Preserve the established Updater crop for Arona and Plana.
++                    viewport = if (who == Character.BLUECHAN) who.upperBody else Character.ARONA.upperBody
++                    onReady = {
++                        val next = latestExpression.value
++                        if (next == null) clearFace() else face(next, 600_000L)
++                        applied[0] = next
++                    }
++                    if (who == Character.BLUECHAN) {
++                        val sprite = this
++                        // updater_app cannot discover the audio services. Keep gesture animation and
++                        // the line, but do not attempt voice/SFX or warm-up in this settings page.
++                        val touch = AronaTouch(
++                            sprite,
++                            host = { sprite },
++                            chip = null,
++                            grab = { sprite.parent?.requestDisallowInterceptTouchEvent(it) },
++                            muted = { true },
++                            onLineShown = { line, _, duration ->
++                                val lang = BlueOSSettings.lang(ctx.contentResolver)
++                                applied[0] = null
++                                BlueOSUpdaterMood.showTouchReply(owner, line.text(lang), duration)
++                            },
++                        )
++                        isClickable = true
++                        isFocusable = true
++                        setOnClickListener {
++                            // Accessibility/keyboard action; pointer gestures are handled by AronaTouch.
++                            touch.say(AronaReplies.Kind.TAP, silent = true)
++                        }
++                        setOnTouchListener { _, event -> touch.onTouch(event) }
++                        addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
++                            override fun onViewAttachedToWindow(view: View) = Unit
++                            override fun onViewDetachedFromWindow(view: View) {
++                                touch.cancelInteraction()
++                                BlueOSUpdaterMood.clearTouchReply(owner)
++                            }
++                        })
++                    }
++                }
++            },
++            update = { view ->
++                view.contentDescription = tapDescription
++                if (!speaking && view.isReady && applied[0] != expression) {
++                    if (expression == null) view.clearFace() else view.face(expression, 600_000L)
++                    applied[0] = expression
++                }
++            },
++            modifier = modifier,
++        )
++    }
+ }
+ 
+-/** Her line under the header, as the lock screen's bubble: «Арона: …». */
++/** Their status line under the header. Updater never plays a voice. */
+ @Composable
+ fun BlueOSLine(mood: BlueOSMood, modifier: Modifier = Modifier) {
+     val context = LocalContext.current
+-    val who = remember { Character.current(context.contentResolver) }
+-    val name = stringResource(if (who == Character.PLANA) R.string.blueos_name_plana else R.string.blueos_name_arona)
++    val who = selectedCharacter()
++    val name = stringResource(when (who) {
++        Character.ARONA -> R.string.blueos_name_arona
++        Character.PLANA -> R.string.blueos_name_plana
++        Character.BLUECHAN -> R.string.blueos_name_bluechan
++    })
+     val text = BlueOSSettings.applyUserName(
+         context.contentResolver,
+-        stringResource(if (who == Character.PLANA) mood.plana else mood.arona),
++        (if (who == Character.BLUECHAN) BlueOSUpdaterMood.touchReply else null)
++            ?: stringResource(when (who) {
++                Character.ARONA -> mood.arona
++                Character.PLANA -> mood.plana
++                Character.BLUECHAN -> mood.bluechan
++            }),
+     )
+     val cs = MaterialTheme.colorScheme
+     Surface(
+diff --git a/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt b/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
+index 59ae99f..33e762d 100644
+--- a/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
++++ b/app/src/main/java/org/lineageos/updater/deviceinfo/UpdaterCard.kt
+@@ -74,7 +74,7 @@ fun UpdaterCard(
+         fontSize = 72.sp,
+         lineHeight = 72.sp,
+     )
+-    val showHer = remember { blueOSCharacterShown() }
++    val showHer = blueOSCharacterShown()
+     Card(
+         modifier = modifier.fillMaxWidth(),
+         shape = shape,
+diff --git a/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt b/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
+index 85a4ba5..27548ee 100644
+--- a/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
++++ b/app/src/main/java/org/lineageos/updater/updatescheck/UpdatesCheck.kt
+@@ -49,6 +49,7 @@ import com.android.settingslib.spa.framework.theme.SettingsDimension
+ import com.android.settingslib.spa.widget.ui.SettingsBody
+ import kotlinx.coroutines.delay
+ import org.lineageos.updater.R
++import org.lineageos.updater.deviceinfo.blueOSCharacterShown
+ import org.lineageos.updater.ui.Lottie
+ import java.util.Date
+ 
+@@ -102,7 +103,7 @@ fun UpdatesCheck(
+     ) {
+         // BlueOS 0.9: LineageOS' animations are gone; Arona / Plana says what happens (BlueOSLine). Without the
+         // characters' files the system's own text is shown instead.
+-        val talking = remember { org.lineageos.updater.deviceinfo.blueOSCharacterShown() }
++        val talking = blueOSCharacterShown()
+         when (uiState.displayedState) {
+             UpdatesCheckState.Idle -> Unit
+             UpdatesCheckState.Checking -> {
+diff --git a/app/src/main/res/values-es/blueos_strings.xml b/app/src/main/res/values-es/blueos_strings.xml
+index 7050cc6..30ddddd 100644
+--- a/app/src/main/res/values-es/blueos_strings.xml
++++ b/app/src/main/res/values-es/blueos_strings.xml
+@@ -24,4 +24,14 @@
+     <string name="blueos_p_ready">Instalada. Es necesario reiniciar.</string>
+     <string name="blueos_p_failed">Error en la instalación. Inténtalo de nuevo.</string>
+     <string name="blueos_p_error">Sin conexión con el servidor. Comprueba internet.</string>
++    <string name="blueos_name_bluechan">Blue-chan</string>
++    <string name="blueos_b_checking">Un momento, estoy buscando actualizaciones…</string>
++    <string name="blueos_b_none">¡Ya tienes la última versión!</string>
++    <string name="blueos_b_available">¡Hay una nueva versión de BlueOS!</string>
++    <string name="blueos_b_download">Descarga de la actualización. Puedes seguir usando el teléfono.</string>
++    <string name="blueos_b_install">Estoy preparando la actualización. Puedes seguir usando el teléfono.</string>
++    <string name="blueos_b_ready">La actualización está lista. Reinicia el teléfono para terminar.</string>
++    <string name="blueos_b_failed">No se pudo instalar la actualización. ¿Probamos otra vez?</string>
++    <string name="blueos_b_error">No pude buscar actualizaciones. Comprueba tu conexión a Internet.</string>
++    <string name="blueos_bluechan_tap">Blue-chan. Toca para ver una respuesta.</string>
+ </resources>
+diff --git a/app/src/main/res/values-hi/blueos_strings.xml b/app/src/main/res/values-hi/blueos_strings.xml
+index 4bed3cb..0429d0c 100644
+--- a/app/src/main/res/values-hi/blueos_strings.xml
++++ b/app/src/main/res/values-hi/blueos_strings.xml
+@@ -24,4 +24,14 @@
+     <string name="blueos_p_ready">इंस्टॉल हो गया। रीस्टार्ट आवश्यक है।</string>
+     <string name="blueos_p_failed">इंस्टॉल विफल रहा। कृपया फिर से प्रयास करें।</string>
+     <string name="blueos_p_error">सर्वर से कनेक्शन नहीं हो सका। इंटरनेट जाँचें।</string>
++    <string name="blueos_name_bluechan">ब्लू-चान</string>
++    <string name="blueos_b_checking">एक पल, मैं अपडेट देख रही हूँ…</string>
++    <string name="blueos_b_none">तुम्हारे पास पहले से नया वाला वर्शन है!</string>
++    <string name="blueos_b_available">BlueOS का नया वर्शन आ गया है!</string>
++    <string name="blueos_b_download">अपडेट डाउनलोड हो रहा है। तुम फ़ोन इस्तेमाल कर सकते हो।</string>
++    <string name="blueos_b_install">अपडेट तैयार कर रही हूँ। तुम फ़ोन इस्तेमाल कर सकते हो।</string>
++    <string name="blueos_b_ready">अपडेट तैयार है। पूरा करने के लिए फ़ोन रीस्टार्ट करो।</string>
++    <string name="blueos_b_failed">अपडेट इंस्टॉल नहीं हुआ। फिर से कोशिश करें?</string>
++    <string name="blueos_b_error">अपडेट चेक नहीं हो पाया। अपना इंटरनेट कनेक्शन देख लो।</string>
++    <string name="blueos_bluechan_tap">ब्लू-चान। जवाब देखने के लिए टैप करें।</string>
+ </resources>
+diff --git a/app/src/main/res/values-ja/blueos_strings.xml b/app/src/main/res/values-ja/blueos_strings.xml
+index f2dff1d..aaf77d0 100644
+--- a/app/src/main/res/values-ja/blueos_strings.xml
++++ b/app/src/main/res/values-ja/blueos_strings.xml
+@@ -25,4 +25,14 @@
+     <string name="blueos_p_ready">インストール完了。再起動が必要です。</string>
+     <string name="blueos_p_failed">インストールに失敗しました。もう一度お試しください。</string>
+     <string name="blueos_p_error">サーバーに接続できません。インターネット接続を確認してください。</string>
++    <string name="blueos_name_bluechan">ブルーちゃん</string>
++    <string name="blueos_b_checking">ちょっと待ってね、アップデートを確認中…</string>
++    <string name="blueos_b_none">もう最新版だよ！</string>
++    <string name="blueos_b_available">BlueOS の新しいバージョンがあるよ！</string>
++    <string name="blueos_b_download">アップデートのダウンロード中も、スマホは使えるよ。</string>
++    <string name="blueos_b_install">アップデートを準備中だよ。そのままスマホは使えるよ。</string>
++    <string name="blueos_b_ready">準備できたよ。スマホを再起動すれば完了だよ。</string>
++    <string name="blueos_b_failed">アップデートできなかったよ。もう一度試してみる？</string>
++    <string name="blueos_b_error">アップデートを確認できなかったよ。ネット接続を確認してね。</string>
++    <string name="blueos_bluechan_tap">ブルーちゃん。返事を見るにはタップしてね。</string>
+ </resources>
+diff --git a/app/src/main/res/values-ko/blueos_strings.xml b/app/src/main/res/values-ko/blueos_strings.xml
+index d535744..3240624 100644
+--- a/app/src/main/res/values-ko/blueos_strings.xml
++++ b/app/src/main/res/values-ko/blueos_strings.xml
+@@ -24,4 +24,14 @@
+     <string name="blueos_p_ready">설치가 완료되었어요. 다시 시작이 필요해요.</string>
+     <string name="blueos_p_failed">설치에 실패했어요. 다시 시도해 주세요.</string>
+     <string name="blueos_p_error">서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.</string>
++    <string name="blueos_name_bluechan">블루쨩</string>
++    <string name="blueos_b_checking">잠깐만, 업데이트를 확인하고 있어…</string>
++    <string name="blueos_b_none">이미 최신 버전이야!</string>
++    <string name="blueos_b_available">BlueOS 새 버전이 나왔어!</string>
++    <string name="blueos_b_download">업데이트를 다운로드하는 동안에도 휴대폰을 쓸 수 있어.</string>
++    <string name="blueos_b_install">업데이트를 준비 중이야. 휴대폰은 계속 쓸 수 있어.</string>
++    <string name="blueos_b_ready">업데이트 준비가 끝났어. 휴대폰을 재시작하면 완료돼.</string>
++    <string name="blueos_b_failed">업데이트를 설치하지 못했어. 다시 해 볼까?</string>
++    <string name="blueos_b_error">업데이트를 확인하지 못했어. 인터넷 연결을 확인해 줘.</string>
++    <string name="blueos_bluechan_tap">블루쨩. 눌러서 답변을 확인하세요.</string>
+ </resources>
+diff --git a/app/src/main/res/values-ru/blueos_strings.xml b/app/src/main/res/values-ru/blueos_strings.xml
+index c6a9a20..868a34e 100644
+--- a/app/src/main/res/values-ru/blueos_strings.xml
++++ b/app/src/main/res/values-ru/blueos_strings.xml
+@@ -25,4 +25,14 @@
+     <string name="blueos_p_ready">Установка завершена. Нужен перезапуск.</string>
+     <string name="blueos_p_failed">Ошибка установки. Повторите попытку.</string>
+     <string name="blueos_p_error">Нет связи с сервером. Проверьте интернет.</string>
++    <string name="blueos_name_bluechan">Блю-тян</string>
++    <string name="blueos_b_checking">Секунду, проверяю обновления…</string>
++    <string name="blueos_b_none">У тебя уже последняя версия!</string>
++    <string name="blueos_b_available">Есть новая версия BlueOS!</string>
++    <string name="blueos_b_download">Загрузка обновления. Телефоном можно пользоваться.</string>
++    <string name="blueos_b_install">Готовлю обновление. Телефоном можно пользоваться.</string>
++    <string name="blueos_b_ready">Обновление готово. Перезагрузи телефон, чтобы закончить.</string>
++    <string name="blueos_b_failed">Не удалось установить обновление. Попробуем ещё раз?</string>
++    <string name="blueos_b_error">Не удалось проверить обновления. Проверь подключение к интернету.</string>
++    <string name="blueos_bluechan_tap">Блю-тян. Коснись, чтобы увидеть реплику.</string>
+ </resources>
+diff --git a/app/src/main/res/values-zh-rCN/blueos_strings.xml b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+index 448a845..3a34ccb 100644
+--- a/app/src/main/res/values-zh-rCN/blueos_strings.xml
++++ b/app/src/main/res/values-zh-rCN/blueos_strings.xml
+@@ -24,4 +24,14 @@
+     <string name="blueos_p_ready">安装完成，需要重启生效。</string>
+     <string name="blueos_p_failed">安装失败，请重试。</string>
+     <string name="blueos_p_error">无法连接服务器，请检查网络。</string>
++    <string name="blueos_name_bluechan">蓝酱</string>
++    <string name="blueos_b_checking">稍等，我正在检查更新……</string>
++    <string name="blueos_b_none">已经是最新版本啦！</string>
++    <string name="blueos_b_available">BlueOS 有新版本啦！</string>
++    <string name="blueos_b_download">下载更新期间，你可以继续使用手机。</string>
++    <string name="blueos_b_install">正在准备更新，你可以继续使用手机。</string>
++    <string name="blueos_b_ready">更新已准备好，重启手机就能完成。</string>
++    <string name="blueos_b_failed">没能安装更新，要再试一次吗？</string>
++    <string name="blueos_b_error">没能检查更新，请确认网络连接。</string>
++    <string name="blueos_bluechan_tap">蓝酱。轻触查看回复。</string>
+ </resources>
+diff --git a/app/src/main/res/values/blueos_strings.xml b/app/src/main/res/values/blueos_strings.xml
+index c25f8d6..d6bbc8a 100644
+--- a/app/src/main/res/values/blueos_strings.xml
++++ b/app/src/main/res/values/blueos_strings.xml
+@@ -25,4 +25,14 @@
+     <string name="blueos_p_ready">Installed. A restart is needed.</string>
+     <string name="blueos_p_failed">The install failed. Please try again.</string>
+     <string name="blueos_p_error">No connection to the server. Check the internet.</string>
++    <string name="blueos_name_bluechan">Blue-chan</string>
++    <string name="blueos_b_checking">One moment, I’m checking for updates…</string>
++    <string name="blueos_b_none">You’re already up to date!</string>
++    <string name="blueos_b_available">There’s a new version of BlueOS!</string>
++    <string name="blueos_b_download">Update download. You can keep using your phone.</string>
++    <string name="blueos_b_install">Getting the update ready. You can keep using your phone.</string>
++    <string name="blueos_b_ready">The update is ready. Restart your phone to finish.</string>
++    <string name="blueos_b_failed">The update couldn’t be installed. Want to try again?</string>
++    <string name="blueos_b_error">I couldn’t check for updates. Please check your internet connection.</string>
++    <string name="blueos_bluechan_tap">Blue-chan. Tap to see a reply.</string>
+ </resources>

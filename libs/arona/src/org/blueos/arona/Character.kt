@@ -67,7 +67,8 @@ enum class Character(
         /** Preserve the legacy Arona/Plana fallback. The bundled mascot is always opt-in (ID 2). */
         @JvmStatic
         fun current(cr: ContentResolver): Character {
-            val id = BlueOSSettings.int(cr, BlueOSSettings.CHARACTER)
+            val id = BlueOSRotation.now(cr, BlueOSRotation.Kind.CHARACTER)?.firstOrNull()?.toIntOrNull()
+                ?: BlueOSSettings.int(cr, BlueOSSettings.CHARACTER)
             val chosen = entries.firstOrNull { it.id == id } ?: ARONA
             if (chosen.available) return chosen
             return when {

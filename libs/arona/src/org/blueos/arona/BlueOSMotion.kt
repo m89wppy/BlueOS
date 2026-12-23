@@ -84,8 +84,11 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
     private var impactPeak = 0f
     private var stillSince = 0L
 
-    // settings, re-read twice a second (not per sensor event)
-    private var cfgAt = 0L
+    // settings, observed via ContentObserver (zero Binder IPC per sensor event)
+    private var unobserve: (() -> Unit)? = null
+    private var stepReg = false
+    private var proxReg = false
+    private var framePosted = false
     private var shakeOn = true
     private var shakeSteps = true
     private var shakeBig = true
@@ -116,25 +119,65 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
         if (sm != null) return
         val m = app.getSystemService(SensorManager::class.java) ?: return
         sm = m
-        cfgAt = 0L
+        readConfig()
+        unobserve = BlueOSSettings.observe(
+            app,
+            listOf(
+                BlueOSSettings.SHAKE, BlueOSSettings.SHAKE_STEPS, BlueOSSettings.SHAKE_BIG, BlueOSSettings.SHAKE_SENS,
+                BlueOSSettings.FALL, BlueOSSettings.FALL_POCKET, BlueOSSettings.FALL_SENS, BlueOSSettings.INERTIA_STR,
+            ),
+        ) { readConfig() }
         m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { m.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-        m.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)?.let { m.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
-        m.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { m.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        syncAuxSensors()
         lastFrame = 0L
+        scheduleFrame()
+    }
+
+    private fun syncAuxSensors() {
+        val m = sm ?: return
+        val wantStep = shakeOn && shakeSteps
+        if (wantStep != stepReg) {
+            m.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)?.let { s ->
+                if (wantStep) m.registerListener(this, s, SensorManager.SENSOR_DELAY_NORMAL)
+                else m.unregisterListener(this, s)
+                stepReg = wantStep
+            }
+        }
+        val wantProx = fallOn && fallPocket
+        if (wantProx != proxReg) {
+            m.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { s ->
+                if (wantProx) m.registerListener(this, s, SensorManager.SENSOR_DELAY_NORMAL)
+                else {
+                    m.unregisterListener(this, s)
+                    near = false
+                }
+                proxReg = wantProx
+            }
+        }
+    }
+
+    private fun scheduleFrame() {
+        if (framePosted || sm == null) return
+        framePosted = true
         Choreographer.getInstance().postFrameCallback(this)
     }
 
     private fun unregister() {
+        unobserve?.invoke()
+        unobserve = null
         sm?.unregisterListener(this)
         sm = null
+        stepReg = false
+        proxReg = false
+        near = false
+        framePosted = false
         Choreographer.getInstance().removeFrameCallback(this)
         jigX = 0f; jigY = 0f; vx = 0f; vy = 0f
+        lastFrame = 0L
         freeFallSince = 0L; impactDeadline = 0L; stillSince = 0L
     }
 
-    private fun config(now: Long) {
-        if (now - cfgAt < 500) return
-        cfgAt = now
+    private fun readConfig() {
         val cr = app.contentResolver
         shakeOn = BlueOSSettings.on(cr, BlueOSSettings.SHAKE)
         shakeSteps = BlueOSSettings.on(cr, BlueOSSettings.SHAKE_STEPS)
@@ -144,6 +187,7 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
         fallPocket = BlueOSSettings.on(cr, BlueOSSettings.FALL_POCKET)
         fallSens = BlueOSSettings.int(cr, BlueOSSettings.FALL_SENS).coerceIn(0, 100)
         inertiaStr = BlueOSSettings.int(cr, BlueOSSettings.INERTIA_STR).coerceIn(0, 100)
+        syncAuxSensors()
     }
 
     private val debug get() = Log.isLoggable(TAG, Log.DEBUG)
@@ -160,7 +204,6 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
     }
 
     private fun accel(a: FloatArray, now: Long) {
-        config(now)
         for (i in 0..2) grav[i] = grav[i] * 0.8f + a[i] * 0.2f
         // tilt from gravity (≈ ±30° = full scale), 40° forward is "straight" when holding a phone
         tiltTX = (-grav[0] / (G * 0.5f)).coerceIn(-1f, 1f)
@@ -168,6 +211,10 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
         tiltTY = ((40f - pitch) / 30f).coerceIn(-1f, 1f)
         linX = (a[0] - grav[0]) / G
         linY = (a[1] - grav[1]) / G
+        val dead = 0.25f - 0.12f * (inertiaStr / 100f)
+        if (abs(tiltTX - tilt[0]) >= 0.001f || abs(tiltTY - tilt[1]) >= 0.001f || hypot(linX, linY) > dead || now < boostUntil) {
+            scheduleFrame()
+        }
 
         // shake
         ringV[ringPos] = if (abs(linX) > abs(linY)) linX else linY
@@ -260,6 +307,7 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
     }
 
     override fun doFrame(frameTimeNanos: Long) {
+        framePosted = false
         if (sm == null) return
         val dt = if (lastFrame == 0L) 0.016f else ((frameTimeNanos - lastFrame) / 1e9f).coerceIn(0.001f, 0.05f)
         lastFrame = frameTimeNanos
@@ -274,7 +322,8 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
         val mag = hypot(ax, ay)
         val f = if (mag > dead) (mag - dead) / mag else 0f
         ax *= f; ay *= f
-        val boost = if (SystemClock.uptimeMillis() < boostUntil) 2.4f else 1f
+        val now = SystemClock.uptimeMillis()
+        val boost = if (now < boostUntil) 2.4f else 1f
         val gain = (2f + 16f * s) * boost
         val lim = (4f + 36f * s) * boost
         // the phone accelerates right/up → objects lag left/down (screen y is down, sensor y is up)
@@ -282,7 +331,17 @@ object BlueOSMotion : SensorEventListener, Choreographer.FrameCallback {
         vy += (-jigY * 140f - vy * 8f + ay * gain * 140f) * dt
         jigX = (jigX + vx * dt).coerceIn(-lim, lim)
         jigY = (jigY + vy * dt).coerceIn(-lim, lim)
-        Choreographer.getInstance().postFrameCallback(this)
+        val settled = abs(tiltTX - tilt[0]) < 0.001f && abs(tiltTY - tilt[1]) < 0.001f &&
+            abs(jigX) < 0.01f && abs(jigY) < 0.01f &&
+            abs(vx) < 0.2f && abs(vy) < 0.2f &&
+            mag <= dead && now >= boostUntil
+        if (settled) {
+            tilt[0] = tiltTX; tilt[1] = tiltTY
+            jigX = 0f; jigY = 0f; vx = 0f; vy = 0f
+            lastFrame = 0L
+        } else {
+            scheduleFrame()
+        }
     }
 }
 
@@ -309,6 +368,25 @@ object BlueOSBeat {
 
     /** Screen px: the lock screen's clock, greeting and date together; set by the lock screen while [wantTopBlock]. */
     @Volatile @JvmField var topBlock: android.graphics.RectF? = null
+
+    /** 1.1.1 battery: nobody drew from here for this long = the spectrum rests (no capture, no ticks). */
+    const val IDLE_MS = 3_000L
+
+    /** uptimeMillis of the last [use]. */
+    @Volatile @JvmField var lastUse = 0L
+
+    /** Music plays, but nothing on the screen shows it; the next [use] wakes the spectrum through [onWanted]. */
+    @Volatile @JvmField var resting = false
+    @Volatile @JvmField var onWanted: Runnable? = null
+
+    /** Whatever draws the spectrum calls this with every frame. Any thread. */
+    fun use() {
+        lastUse = SystemClock.uptimeMillis()
+        if (resting) {
+            resting = false
+            onWanted?.run()
+        }
+    }
 
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<Runnable>()
 
@@ -370,6 +448,19 @@ object BlueOSOnScreen {
             return true
         }
         return false
+    }
+
+    /**
+     * 1.1.1 battery: posts [cb] after a frame drawn on the [phaseBucket30] beat. The vsync in between draws nothing, so
+     * the thread sleeps through it. Only right after the first vsync of a pair, else (and when late) the next vsync as
+     * usual: the frames come at the same moments as before.
+     */
+    @JvmStatic
+    fun postNext30(cb: Choreographer.FrameCallback, frameTimeNanos: Long) {
+        val firstOfPair = (((frameTimeNanos + 8_333_333L) / 16_666_667L) and 1L) == 0L
+        val delay = 18L - (System.nanoTime() - frameTimeNanos) / 1_000_000L
+        if (firstOfPair && delay in 1L..18L) Choreographer.getInstance().postFrameCallbackDelayed(cb, delay)
+        else Choreographer.getInstance().postFrameCallback(cb)
     }
 
     @JvmStatic
@@ -800,7 +891,8 @@ object BlueOSIslandBridge {
         if (!snap.visible || snap.rotation != currentRotation) return null
         if (packageName in snap.primaryPkgs) {
             val r = android.graphics.RectF(snap.primaryRect)
-            return IslandCloseTarget(r, kotlin.math.min(r.width(), r.height()) * 0.5f, false, packageName)
+            val round = BlueOSSettings.int(cr, BlueOSSettings.ISLAND_CORNER).coerceIn(0, 100) / 100f
+            return IslandCloseTarget(r, kotlin.math.min(r.width(), r.height()) * 0.5f * round, false, packageName)
         }
         if (packageName in snap.secondaryPkgs) {
             val sr = snap.secondaryRect
