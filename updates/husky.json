@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1797596110,
+    "type": "UNOFFICIAL",
+    "version": "1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1-husky-20261218.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1-husky/BlueOS-1.1-husky-20261218.zip",
+        "size": 1844125533,
+        "sha256": "f9b7b5358f9b34cd4ea08582a82a904392b3c798f1c57cae123e4bfc6a39f583",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4603:128270,payload.bin:4603:1844117731,payload_properties.txt:1844122392:156,apex_info.pb:2014:1748,care_map.pb:3809:747,metadata:69:666,metadata.pb:803:1163"
+      }
+    ]
+  }
+]

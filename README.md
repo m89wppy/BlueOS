@@ -20,8 +20,12 @@ A fan-made Android 17 ROM inspired by **Blue Archive**, built on **LineageOS 24.
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-bluejay) | [Install](docs/install/INSTALL.md) |
 | **OnePlus 9 Pro** (`lemonadep`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-lemonadep) | [Install](docs/install/INSTALL-OnePlus9Pro.md) |
+| **Google Pixel 8 Pro** (`husky`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-husky) | [Install](docs/install/INSTALL-Pixel8Pro.md) |
 | **Google Pixel 6** (`oriole`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
 | **Nothing Phone (1)** (`Spacewar`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-Spacewar) | [Install](docs/install/INSTALL-NothingPhone1.md) |
+| **Samsung Galaxy S10+** (`beyond2lte`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-beyond2lte) | [Install](docs/install/INSTALL-GalaxyS10Plus.md) |
+| **Samsung Galaxy M52 5G** (`m52xq`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-m52xq) | [Install](docs/install/INSTALL-GalaxyM52.md) |
+| **OnePlus 15** (`infiniti`) | [BlueOS 1.1 (untested)](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-infiniti) | [Install](docs/install/INSTALL-OnePlus15.md) |
 | **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](docs/install/INSTALL-S20FE.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](docs/install/INSTALL-RedmiNote8.md) |
 | **Xiaomi 12 Pro** (`zeus`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](docs/install/INSTALL-Xiaomi12Pro.md) |

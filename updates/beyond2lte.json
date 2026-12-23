@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1797768016,
+    "type": "UNOFFICIAL",
+    "version": "1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1-beyond2lte-20261220.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1-beyond2lte/BlueOS-1.1-beyond2lte-20261220.zip",
+        "size": 1609526918,
+        "sha256": "647a1ea0cf05940fdf6aa7a2e88fd01c67f5309e1856429f2e9b64cbcbedd8a7",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "metadata:69:346,metadata.pb:483:232"
+      }
+    ]
+  }
+]

@@ -20,8 +20,12 @@
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-bluejay) | [Установка](docs/install/INSTALL.ru.md) |
 | **OnePlus 9 Pro** (`lemonadep`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-lemonadep) | [Установка](docs/install/INSTALL-OnePlus9Pro.ru.md) |
+| **Google Pixel 8 Pro** (`husky`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-husky) | [Установка](docs/install/INSTALL-Pixel8Pro.ru.md) |
 | **Google Pixel 6** (`oriole`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole) | [Установка](docs/install/INSTALL-Pixel6.ru.md) |
 | **Nothing Phone (1)** (`Spacewar`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-Spacewar) | [Установка](docs/install/INSTALL-NothingPhone1.ru.md) |
+| **Samsung Galaxy S10+** (`beyond2lte`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-beyond2lte) | [Установка](docs/install/INSTALL-GalaxyS10Plus.ru.md) |
+| **Samsung Galaxy M52 5G** (`m52xq`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-m52xq) | [Установка](docs/install/INSTALL-GalaxyM52.ru.md) |
+| **OnePlus 15** (`infiniti`) | [BlueOS 1.1 (не проверена)](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-infiniti) | [Установка](docs/install/INSTALL-OnePlus15.ru.md) |
 | **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Установка](docs/install/INSTALL-S20FE.ru.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Установка](docs/install/INSTALL-RedmiNote8.ru.md) |
 | **Xiaomi 12 Pro** (`zeus`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Установка](docs/install/INSTALL-Xiaomi12Pro.ru.md) |

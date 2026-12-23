@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1797712340,
+    "type": "UNOFFICIAL",
+    "version": "1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1-m52xq-20261219.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1-m52xq/BlueOS-1.1-m52xq-20261219.zip",
+        "size": 1717994149,
+        "sha256": "891e897570038afe0da6b50d83e607f030711e6a29e09fb393c3fcaab65bd57d",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "metadata:69:325,metadata.pb:462:205"
+      }
+    ]
+  }
+]
