@@ -2,7 +2,7 @@
 
 [English](INSTALL-S20FE.md) | **Русский**
 
-Эта инструкция и этот zip — только для **Galaxy S20 FE на Snapdragon 865** (кодовое имя `r8q`), сборка в [релизе BlueOS 1.0 для S20 FE](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q). Сборку проверили на своём S20 FE тестеры: загружается и работает. Если найдёте ошибку,
+Эта инструкция и этот zip — только для **Galaxy S20 FE на Snapdragon 865** (кодовое имя `r8q`), сборка в [релизе BlueOS 1.1.1 для S20 FE](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-r8q). Сборку проверили на своём S20 FE тестеры: загружается и работает. Если найдёте ошибку,
 откройте Issue.
 
 Проверьте модель: «Настройки» → «Сведения о телефоне» → «Номер модели».
@@ -34,12 +34,12 @@
 ## Что скачать
 | Файл | Зачем |
 |---|---|
-| `BlueOS-1.0-r8q-20261202.zip` | сама прошивка, его не распаковывать |
+| `BlueOS-1.1.1-r8q-20261227.zip` | сама прошивка, его не распаковывать |
 | `recovery.img` | recovery BlueOS — нужен именно он: recovery LineageOS эту прошивку не примет |
 | `vbmeta.img` | для первой установки |
 | `SHA256SUMS` | контрольные суммы — проверить, что файлы скачались целиком |
 
-Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.0-r8q-20261202.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
+Проверка: Windows (PowerShell) — `Get-FileHash .\BlueOS-1.1.1-r8q-20261227.zip`, Linux/macOS — `sha256sum -c SHA256SUMS`.
 Суммы должны совпасть. Не совпали — скачайте заново, не прошивайте.
 
 ## Перед началом
@@ -89,7 +89,7 @@ samloader flash --partition RECOVERY recovery.img --no-reboot
 2. Назад → **Apply update → Apply from ADB**.
 3. На компьютере:
 ```
-adb -d sideload BlueOS-1.0-r8q-20261202.zip
+adb -d sideload BlueOS-1.1.1-r8q-20261227.zip
 ```
    Может остановиться на 47 % или написать «failed to read command» — это нормально. На телефоне должно быть
    сообщение, что установка завершена.

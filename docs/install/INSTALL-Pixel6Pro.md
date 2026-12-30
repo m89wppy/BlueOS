@@ -26,11 +26,11 @@ Testers checked the build on their own Pixel 6 Pro: it boots and works. If you f
 ## What to download
 | File | What for |
 |---|---|
-| `BlueOS-0.8.1-raven-20261105.zip` | the ROM itself, don't unpack it |
+| `BlueOS-1.1.1-raven-20261228.zip` | the ROM itself, don't unpack it |
 | `boot.img`, `dtbo.img`, `vendor_boot.img` | for the first install: the boot partition and the BlueOS recovery |
 | `SHA256SUMS` | checksums, to check that the files downloaded completely |
 
-Check: Windows (PowerShell) `Get-FileHash .\BlueOS-0.8.1-raven-20261105.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
+Check: Windows (PowerShell) `Get-FileHash .\BlueOS-1.1.1-raven-20261228.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
 The sums must match. If they don't, download again and don't flash.
 
 ## Before you start
@@ -67,7 +67,7 @@ If there is no BlueOS logo, stop here.
 2. Back → **Apply update → Apply from ADB**.
 3. On the computer:
 ```
-adb sideload BlueOS-0.8.1-raven-20261105.zip
+adb sideload BlueOS-1.1.1-raven-20261228.zip
 ```
    It may stop at 47 % or print «failed to read command»: that's normal. The phone should say «Install completed».
 4. If recovery asks whether to reboot to install add-ons, answer «No»: Google Play is already included.

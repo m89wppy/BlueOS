@@ -19,20 +19,21 @@ A fan-made Android 17 ROM inspired by **Blue Archive**, built on **LineageOS 24.
 | Device | Release | Guide |
 | --- | --- | --- |
 | **Google Pixel 6a** (`bluejay`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-bluejay) | [Install](docs/install/INSTALL.md) |
+| **Google Pixel 6** (`oriole`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
+| **Google Pixel 6 Pro** (`raven`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-raven) | [Install](docs/install/INSTALL-Pixel6Pro.md) |
 | **OnePlus 9 Pro** (`lemonadep`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-lemonadep) | [Install](docs/install/INSTALL-OnePlus9Pro.md) |
+| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-r8q) | [Install](docs/install/INSTALL-S20FE.md) |
+| **Nothing Phone (2a)** (`Pacman`) | [BlueOS 1.1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-Pacman) | [Install](docs/install/INSTALL-NothingPhone2a.md) |
 | **Google Pixel 8 Pro** (`husky`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-husky) | [Install](docs/install/INSTALL-Pixel8Pro.md) |
-| **Google Pixel 6** (`oriole`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-oriole) | [Install](docs/install/INSTALL-Pixel6.md) |
 | **Nothing Phone (1)** (`Spacewar`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-Spacewar) | [Install](docs/install/INSTALL-NothingPhone1.md) |
 | **Samsung Galaxy S10+** (`beyond2lte`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-beyond2lte) | [Install](docs/install/INSTALL-GalaxyS10Plus.md) |
 | **Samsung Galaxy M52 5G** (`m52xq`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-m52xq) | [Install](docs/install/INSTALL-GalaxyM52.md) |
 | **OnePlus 15** (`infiniti`) | [BlueOS 1.1 (untested)](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-infiniti) | [Install](docs/install/INSTALL-OnePlus15.md) |
-| **Samsung Galaxy S20 FE Snapdragon** (`r8q`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q) | [Install](docs/install/INSTALL-S20FE.md) |
+| **TrebleDroid GSI** (`arm64_bvN4`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-gsi-treble) | [DSU guide](docs/install/GSI.md) |
 | **Xiaomi Redmi Note 8 / 8T** (`ginkgo`, `willow`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-ginkgo) | [Install](docs/install/INSTALL-RedmiNote8.md) |
 | **Xiaomi 12 Pro** (`zeus`) | [BlueOS 1.0](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-zeus) | [Install](docs/install/INSTALL-Xiaomi12Pro.md) |
-| **TrebleDroid GSI** (`arm64_bvN4`) | [BlueOS 1.1](https://github.com/m89wppy/BlueOS/releases/tag/v1.1-gsi-treble) | [DSU guide](docs/install/GSI.md) |
 | **POCO X3 Pro** (`vayu`, `bhima`) | [BlueOS 0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-vayu) | [Install](docs/install/INSTALL-POCOX3Pro.md) |
 | **Xiaomi Mi 9 Transparent Edition** (`cepheus`) | [BlueOS 0.9.0](https://github.com/m89wppy/BlueOS/releases/tag/v0.9.0-cepheus) | [Install](docs/install/INSTALL-Mi9.md) |
-| **Google Pixel 6 Pro** (`raven`) | [BlueOS 0.8.1](https://github.com/m89wppy/BlueOS/releases/tag/v0.8.1-raven) | [Install](docs/install/INSTALL-Pixel6Pro.md) |
 
 Back up your data before flashing — unlocking the bootloader and formatting wipe the phone. GSI compatibility varies by device.
 

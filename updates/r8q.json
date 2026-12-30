@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1798349578,
+    "type": "UNOFFICIAL",
+    "version": "1.1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1.1-r8q-20261227.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1.1-r8q/BlueOS-1.1.1-r8q-20261227.zip",
+        "size": 1774145176,
+        "sha256": "6aac6ea4cdca2e5c4668b5dbae32af7ae06a5114be0948317662543d4d826328",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "metadata:69:318,metadata.pb:455:196"
+      }
+    ]
+  }
+]

@@ -2,7 +2,7 @@
 
 **English** | [Русский](INSTALL-S20FE.ru.md)
 
-This guide and this zip are **only for the Galaxy S20 FE with Snapdragon 865** (codename `r8q`), build in the [BlueOS 1.0 S20 FE release](https://github.com/m89wppy/BlueOS/releases/tag/v1.0-r8q). Testers checked the build on their S20 FE: it boots and works. If you find a bug, open an Issue.
+This guide and this zip are **only for the Galaxy S20 FE with Snapdragon 865** (codename `r8q`), build in the [BlueOS 1.1.1 S20 FE release](https://github.com/m89wppy/BlueOS/releases/tag/v1.1.1-r8q). Testers checked the build on their S20 FE: it boots and works. If you find a bug, open an Issue.
 
 Check your model: Settings → About phone → Model number.
 
@@ -25,12 +25,12 @@ Official LineageOS for the S20 FE is currently still on Android 16. BlueOS for i
 ## What to download
 | File | What for |
 |---|---|
-| `BlueOS-1.0-r8q-20261202.zip` | the ROM itself (do not extract it) |
+| `BlueOS-1.1.1-r8q-20261227.zip` | the ROM itself (do not extract it) |
 | `recovery.img` | BlueOS recovery — you must use this one; LineageOS recovery will reject this zip |
 | `vbmeta.img` | for the first install |
 | `SHA256SUMS` | checksums, to check that the files downloaded completely |
 
-Check: Windows (PowerShell) `Get-FileHash .\BlueOS-1.0-r8q-20261202.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
+Check: Windows (PowerShell) `Get-FileHash .\BlueOS-1.1.1-r8q-20261227.zip`, Linux/macOS `sha256sum -c SHA256SUMS`.
 The sums must match. If they don't, download again and don't flash.
 
 ## Before you start
@@ -73,7 +73,7 @@ samloader flash --partition RECOVERY recovery.img --no-reboot
 2. Back → **Apply update → Apply from ADB**.
 3. On the computer:
 ```
-adb -d sideload BlueOS-1.0-r8q-20261202.zip
+adb -d sideload BlueOS-1.1.1-r8q-20261227.zip
 ```
    It may stop at 47 % or print «failed to read command» — that's normal. The phone should show that installation completed.
 4. If recovery asks about rebooting for add-ons, choose **No** — Google Play is already included.

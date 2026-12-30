@@ -46,7 +46,7 @@ def main():
     if not a.url.startswith("https://"):
         sys.exit("the url must be https:// (the Updater refuses anything else)")
     name = os.path.basename(a.zip)
-    m = re.match(r"BlueOS-([0-9][0-9.]*)-([a-z0-9_]+)-", name)
+    m = re.match(r"BlueOS-([0-9][0-9.]*)-([A-Za-z0-9_]+)-", name)
     if not m:
         sys.exit("not a BlueOS zip name: " + name)
     version, device = m.group(1), m.group(2)

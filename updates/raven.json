@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1798414563,
+    "type": "UNOFFICIAL",
+    "version": "1.1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1.1-raven-20261228.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1.1-raven/BlueOS-1.1.1-raven-20261228.zip",
+        "size": 1780986665,
+        "sha256": "3767750b3042bbe8a98749f9429cb36fd15a5a63707f3a94b126270437efe400",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4336:123689,payload.bin:4336:1780979130,payload_properties.txt:1780983524:156,apex_info.pb:1935:1669,care_map.pb:3651:638,metadata:69:669,metadata.pb:806:1081"
+      }
+    ]
+  }
+]

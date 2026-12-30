@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1798320805,
+    "type": "UNOFFICIAL",
+    "version": "1.1.1",
+    "files": [
+      {
+        "filename": "BlueOS-1.1.1-Pacman-20261226.zip",
+        "url": "https://github.com/m89wppy/BlueOS/releases/download/v1.1.1-Pacman/BlueOS-1.1.1-Pacman-20261226.zip",
+        "size": 1941030191,
+        "sha256": "69875f26e42fd01d143f3402208d5e8385611c9be134682c044cd60e6d745221",
+        "os_sdk_level": 37,
+        "os_patch_level": "2026-12-01",
+        "ota_property_files": "payload_metadata.bin:4993:79165,payload.bin:4993:1941022000,payload_properties.txt:1941027051:155,apex_info.pb:2284:1584,care_map.pb:3915:1031,metadata:69:673,metadata.pb:810:1426"
+      }
+    ]
+  }
+]
